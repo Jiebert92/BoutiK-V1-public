@@ -1,0 +1,867 @@
+--- B34/Opaline_DEV/android-client/app/build.gradle.kts
++++ B56/Opaline_DEV/android-client/app/build.gradle.kts
+@@ -6,8 +6,8 @@
+         applicationId = "cm.multicommerce.client.riskprototype"
+         minSdk = 26
+         targetSdk = 36
+-        versionCode = 62
+-        versionName = "0.4.2-AUDIT-B34"
++        versionCode = 64
++        versionName = "0.4.4-AUDIT-B56"
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+     }
+     buildFeatures { compose = true }
+--- B34/Opaline_DEV/android-client/app/src/androidTest/java/cm/multicommerce/client/ViewportB56Test.kt
++++ B56/Opaline_DEV/android-client/app/src/androidTest/java/cm/multicommerce/client/ViewportB56Test.kt
+@@ -0,0 +1,27 @@
++package cm.multicommerce.client
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.material3.Text
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.createComposeRule
++import androidx.compose.ui.test.junit4.StateRestorationTester
++import androidx.compose.ui.unit.dp
++import org.junit.Rule
++import org.junit.Test
++class ViewportB56Test {
++ @get:Rule val compose=createComposeRule()
++ @Test fun zoomStateRestoresWithoutMovingWorld(){
++  val restore=StateRestorationTester(compose)
++  restore.setContent {MaterialTheme {FloorViewport("room-a",200.dp,0.5,0.5){w,h ->Text("world:${w.value}:${h.value}")}}}
++  compose.onNodeWithTag("floor-zoom-in").performClick()
++  compose.onNodeWithTag("floor-zoom-level").assertTextEquals("125 %")
++  compose.onNodeWithText("world:960.0:720.0").assertExists()
++  restore.emulateSavedInstanceStateRestore()
++  compose.onNodeWithTag("floor-zoom-level").assertTextEquals("125 %")
++ }
++ @Test fun zoomRemainsBounded(){
++  compose.setContent {MaterialTheme {FloorViewport("room-a",200.dp,null,null){_,_ ->Text("room")}}}
++  repeat(10){compose.onNodeWithTag("floor-zoom-in").performClick()}
++  compose.onNodeWithTag("floor-zoom-level").assertTextEquals("300 %")
++  compose.onNodeWithTag("floor-zoom-in").assertIsNotEnabled()
++ }
++}
+--- B34/Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/CommerceViewModel.kt
++++ B56/Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/CommerceViewModel.kt
+@@ -85,7 +85,7 @@
+         gate.close()
+         workspace.clear()
+         state=CommerceUiState()
+-        worker.execute {repository.close()}
++        worker.execute {try {repository.clearDocumentExports()} finally {repository.close()}}
+         worker.shutdown()
+     }
+     class Factory(private val repository: ()->LocalCommerce,private val sessionActive: ()->Boolean): ViewModelProvider.Factory {
+--- B34/Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/FloorPlanScreens.kt
++++ B56/Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/FloorPlanScreens.kt
+@@ -13,6 +13,9 @@
+ import androidx.compose.foundation.verticalScroll
+ import androidx.compose.material3.*
+ import androidx.compose.runtime.*
++import androidx.compose.runtime.saveable.rememberSaveable
++import androidx.compose.ui.semantics.*
++import androidx.compose.ui.platform.testTag
+ import androidx.compose.ui.Alignment
+ import androidx.compose.ui.Modifier
+ import androidx.compose.ui.draw.clip
+@@ -263,9 +266,10 @@
+     val showPanel = focused != null && !ui.floorOrganize && !ui.floorSelecting
+     Spacer(Modifier.height(8.dp))
+     BoxWithConstraints(Modifier.fillMaxWidth()) {
+-        val wide = maxWidth >= 900.dp
++        val wide = ViewportPolicy.floorPanels(maxWidth.value.toDouble(),LocalOpalineWindowHeight.current.value.toDouble(),LocalDensity.current.fontScale.toDouble())
+         val room: @Composable () -> Unit = {
+             FloorRoomCanvas(
++                roomKey=zone,
+                 tables = zoneTables,
+                 sessionByTable = sessionByTable,
+                 orders = orders,
+@@ -277,7 +281,7 @@
+                 focusedTable = ui.floorTable,
+                 selectedTables = if(selectingTables)selectedTables.toSet() else emptySet(),
+                 now = now,
+-                planHeight = if (wide) 560.dp else if (maxWidth >= 600.dp) 540.dp else 430.dp,
++                planHeight = ViewportPolicy.viewportHeight(LocalOpalineWindowHeight.current.value.toDouble()).toFloat().dp,
+                 onTableClick = { table ->
+                     if(selectingTables && !ui.floorOrganize) {
+                         val id=table.optString("id");if(id in selectedTables)selectedTables.remove(id) else if(selectedTables.size<12)selectedTables.add(id)
+@@ -464,6 +468,7 @@
+ /** The room itself: a warm floor panel on which the drawn tables sit. */
+ @Composable
+ private fun FloorRoomCanvas(
++    roomKey: String,
+     tables: List<JSONObject>,
+     sessionByTable: Map<String, JSONObject>,
+     orders: List<JSONObject>,
+@@ -482,16 +487,18 @@
+     onSaveSeatArrangement: (JSONObject, List<Double>) -> Unit,
+     onTransferChair: (FloorChairDrop)->Unit
+ ) {
+-    BoxWithConstraints(
+-        Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+-            .background(Brush.verticalGradient(listOf(
+-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.30f),
+-                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+-            )))
+-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp))
+-    ) {
+-        val planWidth = maxWidth
+-        Box(Modifier.fillMaxWidth().height(planHeight)) {
++    var listMode by rememberSaveable(roomKey){mutableStateOf(false)}
++    Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(8.dp)) {
++        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
++            FilterChip(selected=!listMode,onClick={listMode=false},label={Text(androidx.compose.ui.res.stringResource(R.string.b56_plan))},modifier=Modifier.heightIn(min=48.dp))
++            FilterChip(selected=listMode,onClick={listMode=true},label={Text(androidx.compose.ui.res.stringResource(R.string.b56_list))},modifier=Modifier.heightIn(min=48.dp).testTag("floor-list-mode"))
++        }
++        if(listMode)FloorAccessibleList(tables,sessionByTable,orders,seatByKey,groupByKey,focusedTable,selection,organize,onTableClick,onSeatClick,onSavePosition)
++        else {
++        val focused=tables.firstOrNull {it.optString("id")==focusedTable}?.floorData()
++        val position=focused?.let {d ->FloorPlanLogic.positionOf(if(d.has("fx"))d.optDouble("fx") else null,if(d.has("fy"))d.optDouble("fy") else null,d.optInt("x"),d.optInt("y"))}
++        FloorViewport(roomKey,planHeight,position?.first,position?.second) {planWidth,planHeight ->
++        Box(Modifier.requiredSize(planWidth,planHeight)) {
+             Canvas(Modifier.fillMaxSize()) {
+             val linked=tables.mapNotNull {table ->
+                 val session=sessionByTable[table.optString("id")] ?: return@mapNotNull null
+@@ -545,6 +552,8 @@
+             }
+             if (tables.isEmpty()) Text(androidx.compose.ui.res.stringResource(R.string.ui_5adca8035e4e), Modifier.align(Alignment.Center), color = MaterialTheme.colorScheme.onSurfaceVariant)
+         }
++    }
++    }
+     }
+ }
+ 
+@@ -739,6 +748,11 @@
+                         with(density) { (centerY - chairBox / 2).toPx() }.roundToInt() + chairDrag.y.roundToInt()
+                     )
+                 }.size(chairBox)
++                    .semantics {
++                        contentDescription="${table.optString("label")} · place $seatNo · ${state.name}"
++                        role=androidx.compose.ui.semantics.Role.Button
++                                                onClick {onSeatClick(seatNo);true}
++                    }
+                     .then(
+                         if (organize) Modifier.pointerInput(table.optString("id"),table.optString("data"),seatNo,"tap") {detectTapGestures(onTap={onSeatClick(seatNo)})}.pointerInput(table.optString("id"),table.optString("data"),planWidth,planHeight, seatNo) {
+                             detectDragGestures(
+@@ -1171,3 +1185,54 @@
+         confirmButton = { TextButton(onClick = { ui.floorGroup = null }) { Text(androidx.compose.ui.res.stringResource(R.string.ui_711e5f2e198d)) } }
+     )
+ }
++
++/** Searchable non-spatial route: same callbacks, permissions and seat identities as the plan. */
++@Composable private fun FloorAccessibleList(tables: List<JSONObject>,sessions: Map<String,JSONObject>,orders: List<JSONObject>,seats: Map<String,JSONObject>,groups: Map<String,JSONObject>,focused: String?,selection: List<String>,organize: Boolean,onTable: (JSONObject)->Unit,onSeat: (JSONObject,Int)->Unit,onSavePosition: (JSONObject,Double,Double)->Unit) {
++    var query by rememberSaveable {mutableStateOf("")}
++    var positionTable by remember {mutableStateOf<JSONObject?>(null)}
++    var selectedTable by rememberSaveable {mutableStateOf(focused)}
++    var page by rememberSaveable {mutableIntStateOf(0)}
++    val filtered=tables.filter {it.optString("label").contains(query,true)}.sortedBy {it.optString("label")}
++    val lastPage=((filtered.size-1).coerceAtLeast(0))/20
++    LaunchedEffect(query,filtered.size){page=page.coerceIn(0,lastPage)}
++    Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
++        OpalineField(query,{query=it;page=0},androidx.compose.ui.res.stringResource(R.string.b56_search_table))
++        Text(androidx.compose.ui.res.stringResource(R.string.b56_list_help),style=MaterialTheme.typography.bodySmall)
++        Column(Modifier.fillMaxWidth().heightIn(max=300.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(4.dp)) {
++            filtered.drop(page.coerceIn(0,lastPage)*20).take(20).forEach {table ->
++                val id=table.optString("id");val capacity=table.floorData().optInt("capacity").coerceIn(0,24)
++                OutlinedButton(onClick={selectedTable=id},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).semantics {selected=selectedTable==id}) {
++                    Text("${table.optString("label")} · $capacity places · ${if(sessions[id]==null)"libre" else "séance ouverte"}")
++                }
++            }
++        }
++        if(filtered.isEmpty())Text(androidx.compose.ui.res.stringResource(R.string.b56_no_table))
++        Row {TextButton(enabled=page>0,onClick={page--},modifier=Modifier.heightIn(min=48.dp)){Text(androidx.compose.ui.res.stringResource(R.string.b56_previous))};Text("${page.coerceIn(0,lastPage)+1}/${lastPage+1}",Modifier.align(Alignment.CenterVertically));TextButton(enabled=page<lastPage,onClick={page++},modifier=Modifier.heightIn(min=48.dp)){Text(androidx.compose.ui.res.stringResource(R.string.b56_next))}}
++        tables.firstOrNull {it.optString("id")==selectedTable}?.let {table ->
++            val id=table.optString("id");val session=sessions[id];val sessionId=session?.optString("id");val label=table.optString("label")
++            Button(onClick={onTable(table)},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(androidx.compose.ui.res.stringResource(R.string.b56_table_actions,label))}
++            if(organize)OutlinedButton(onClick={positionTable=table},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp)){Text(androidx.compose.ui.res.stringResource(R.string.b56_position))}
++            Column(Modifier.fillMaxWidth().heightIn(max=320.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(6.dp)) {
++                (1..table.floorData().optInt("capacity").coerceIn(0,24)).forEach {number ->
++                    val seat=FloorPlanLogic.seatLabel(label,number);val key="$sessionId|$seat"
++                    val state=FloorPlanLogic.seatState(seats[key]?.optString("status"),if(sessionId==null)emptyList() else orders.filter {it.optString("session")==sessionId}.floorOrders(),seat)
++                    val group=groups[key] ?: groups["$sessionId|"]
++                    OutlinedButton(onClick={onSeat(table,number)},modifier=Modifier.fillMaxWidth().heightIn(min=48.dp).semantics {selected=key in selection}) {
++                        Text("$seat · ${when(state){FloorSeatState.FREE->"libre";FloorSeatState.SEATED->"installé";FloorSeatState.ORDERED->"commandé";FloorSeatState.SERVED->"servi";else->state.name}}${group?.let {" · groupe "+it.optString("label",it.optString("id"))}.orEmpty()}")
++                    }
++                }
++            }
++        }
++    }
++    positionTable?.let {table ->
++        val d=table.floorData();val current=FloorPlanLogic.positionOf(if(d.has("fx"))d.optDouble("fx") else null,if(d.has("fy"))d.optDouble("fy") else null,d.optInt("x"),d.optInt("y"))
++        var x by rememberSaveable(table.optString("id")){mutableFloatStateOf(current.first.toFloat())}
++        var y by rememberSaveable(table.optString("id")){mutableFloatStateOf(current.second.toFloat())}
++        AlertDialog(onDismissRequest={positionTable=null},title={Text(androidx.compose.ui.res.stringResource(R.string.b56_position))},text={Column {
++            Text(androidx.compose.ui.res.stringResource(R.string.b56_position_help))
++            Text("X : ${(x*100).toInt()} %");Slider(value=x,onValueChange={x=it},valueRange=0f..1f,steps=19)
++            Text("Y : ${(y*100).toInt()} %");Slider(value=y,onValueChange={y=it},valueRange=0f..1f,steps=19)
++        }},confirmButton={TextButton(onClick={onSavePosition(table,x.toDouble(),y.toDouble());positionTable=null}){Text(androidx.compose.ui.res.stringResource(R.string.b56_save))}},dismissButton={TextButton(onClick={positionTable=null}){Text(androidx.compose.ui.res.stringResource(R.string.b56_cancel))}})
++    }
++
++}
+--- B34/Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/FloorViewport.kt
++++ B56/Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/FloorViewport.kt
+@@ -0,0 +1,65 @@
++package cm.multicommerce.client
++
++import androidx.compose.foundation.*
++import androidx.compose.foundation.layout.*
++import androidx.compose.foundation.shape.RoundedCornerShape
++import androidx.compose.material3.*
++import androidx.compose.runtime.*
++import androidx.compose.runtime.saveable.rememberSaveable
++import androidx.compose.ui.Alignment
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.draw.clip
++import androidx.compose.ui.graphics.TransformOrigin
++import androidx.compose.ui.graphics.graphicsLayer
++import androidx.compose.ui.platform.LocalDensity
++import androidx.compose.ui.platform.testTag
++import androidx.compose.ui.res.stringResource
++import androidx.compose.ui.semantics.*
++import androidx.compose.ui.unit.Dp
++import androidx.compose.ui.unit.dp
++import kotlinx.coroutines.launch
++
++/** Fixed logical world + bounded scroll camera. No pinch required, no DB writes. */
++@Composable fun FloorViewport(roomKey: String,height: Dp,focusX: Double?,focusY: Double?,content: @Composable (Dp,Dp)->Unit) {
++ val scope=rememberCoroutineScope();val density=LocalDensity.current
++ var zoomValue by rememberSaveable(roomKey){mutableFloatStateOf(1f)}
++ val horizontal=key(roomKey){rememberScrollState()};val vertical=key(roomKey){rememberScrollState()}
++ val worldWidth=ViewportPolicy.WORLD_WIDTH.toFloat().dp;val worldHeight=ViewportPolicy.WORLD_HEIGHT.toFloat().dp
++ BoxWithConstraints(Modifier.fillMaxWidth()) {
++  val viewportWidth=maxWidth;val viewportHeight=height.coerceIn(180.dp,560.dp)
++  val zoom=ViewportPolicy.zoom(zoomValue.toDouble()).toFloat()
++  fun move(dx: Float,dy: Float){scope.launch {horizontal.scrollTo((horizontal.value+with(density){dx.dp.toPx()}).toInt().coerceIn(0,horizontal.maxValue));vertical.scrollTo((vertical.value+with(density){dy.dp.toPx()}).toInt().coerceIn(0,vertical.maxValue))}}
++  fun origin(){scope.launch{horizontal.scrollTo(0);vertical.scrollTo(0)}}
++  Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
++   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
++    OutlinedButton(enabled=zoom>0.25f,onClick={zoomValue=ViewportPolicy.zoom(zoom/1.25).toFloat()},modifier=Modifier.weight(1f).heightIn(min=48.dp).testTag("floor-zoom-out")){Text(stringResource(R.string.b56_zoom_out))}
++    Text("${(zoom*100).toInt()} %",Modifier.align(Alignment.CenterVertically).testTag("floor-zoom-level").semantics{liveRegion=LiveRegionMode.Polite})
++    OutlinedButton(enabled=zoom<3f,onClick={zoomValue=ViewportPolicy.zoom(zoom*1.25).toFloat()},modifier=Modifier.weight(1f).heightIn(min=48.dp).testTag("floor-zoom-in")){Text(stringResource(R.string.b56_zoom_in))}
++   }
++   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
++    TextButton(onClick={zoomValue=ViewportPolicy.fit(viewportWidth.value.toDouble(),viewportHeight.value.toDouble()).toFloat();origin()},modifier=Modifier.weight(1f).heightIn(min=48.dp)){Text(stringResource(R.string.b56_fit))}
++    TextButton(onClick={zoomValue=1f;origin()},modifier=Modifier.weight(1f).heightIn(min=48.dp)){Text(stringResource(R.string.b56_reset))}
++    TextButton(enabled=focusX!=null&&focusY!=null,onClick={scope.launch {
++     val x=with(density){ViewportPolicy.center(focusX ?: 0.5,worldWidth.value.toDouble(),viewportWidth.value.toDouble(),zoom.toDouble()).toFloat().dp.toPx()}.toInt()
++     val y=with(density){ViewportPolicy.center(focusY ?: 0.5,worldHeight.value.toDouble(),viewportHeight.value.toDouble(),zoom.toDouble()).toFloat().dp.toPx()}.toInt()
++     horizontal.scrollTo(x.coerceIn(0,horizontal.maxValue));vertical.scrollTo(y.coerceIn(0,vertical.maxValue))
++    }},modifier=Modifier.weight(1f).heightIn(min=48.dp)){Text(stringResource(R.string.b56_center))}
++   }
++   Text(stringResource(R.string.b56_camera_help),style=MaterialTheme.typography.bodySmall)
++   Box(Modifier.fillMaxWidth().height(viewportHeight).clip(RoundedCornerShape(14.dp))
++    .background(MaterialTheme.colorScheme.surfaceVariant).border(1.dp,MaterialTheme.colorScheme.outlineVariant,RoundedCornerShape(14.dp))
++    .testTag("floor-viewport").horizontalScroll(horizontal).verticalScroll(vertical)) {
++    Box(Modifier.requiredSize(worldWidth*zoom,worldHeight*zoom)) {
++     Box(Modifier.wrapContentSize(Alignment.TopStart,unbounded=true).requiredSize(worldWidth,worldHeight)
++      .graphicsLayer {scaleX=zoom;scaleY=zoom;transformOrigin=TransformOrigin(0f,0f)}) {content(worldWidth,worldHeight)}
++    }
++   }
++   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
++    TextButton(enabled=horizontal.value>0,onClick={move(-160f,0f)},modifier=Modifier.weight(1f).heightIn(min=48.dp)){Text(stringResource(R.string.b56_left))}
++    TextButton(enabled=vertical.value>0,onClick={move(0f,-160f)},modifier=Modifier.weight(1f).heightIn(min=48.dp)){Text(stringResource(R.string.b56_up))}
++    TextButton(enabled=vertical.value<vertical.maxValue,onClick={move(0f,160f)},modifier=Modifier.weight(1f).heightIn(min=48.dp)){Text(stringResource(R.string.b56_down))}
++    TextButton(enabled=horizontal.value<horizontal.maxValue,onClick={move(160f,0f)},modifier=Modifier.weight(1f).heightIn(min=48.dp)){Text(stringResource(R.string.b56_right))}
++   }
++  }
++ }
++}
+--- B34/Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/GovernanceScreens.kt
++++ B56/Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/GovernanceScreens.kt
+@@ -8,7 +8,14 @@
+ import org.json.JSONObject
+ import java.time.LocalDate
+ 
++class InvoiceProfileDraft {
++    val template=mutableStateOf(InvoiceTemplate.entries.first().name)
++    val name=mutableStateOf("");val company=mutableStateOf("");val address=mutableStateOf("");val city=mutableStateOf("");val phone=mutableStateOf("");val reason=mutableStateOf("")
++    var loaded=false;var revision=-1L;var dirty by mutableStateOf(false)
++    fun clear(){template.value=InvoiceTemplate.entries.first().name;name.value="";company.value="";address.value="";city.value="";phone.value="";reason.value="";loaded=false;revision=-1;dirty=false}
++}
+ class GovernanceWorkspace {
++    val invoiceDraft=InvoiceProfileDraft()
+     var operating by mutableStateOf<JSONObject?>(null)
+     var invoice by mutableStateOf<JSONObject?>(null)
+     var references by mutableStateOf<JSONObject?>(null)
+@@ -16,7 +23,7 @@
+     var tab by mutableIntStateOf(0)
+     var selected by mutableStateOf<String?>(null)
+     var message by mutableStateOf("")
+-    fun clear(){operating=null;invoice=null;references=null;form?.clear();form=null;tab=0;selected=null;message=""}
++    fun clear(){invoiceDraft.clear();operating=null;invoice=null;references=null;form?.clear();form=null;tab=0;selected=null;message=""}
+ }
+ fun governanceError(e: Throwable): String=when(e.message) {
+     "INVOICE_PROFILE_LOCKED" -> "Ce profil est verrouillé. Le propriétaire doit le déverrouiller avec un motif."
+@@ -119,21 +126,26 @@
+ @Composable fun InvoiceGovernancePanel(commerce: CommerceViewModel,shop: InvoiceShop,appearance: Int,onSelected: (String)->Unit) {
+     val ui=commerce.workspace.governance;val repo=commerce.repository;val busy=commerce.state.busy
+     val canWrite="mode.manage" in repo.actor.permissions
+-    var template by remember(repo.actor.store){mutableStateOf(InvoiceTemplate.CLASSIQUE.name)}
+-    var name by remember(repo.actor.store){mutableStateOf(shop.name)};var company by remember(repo.actor.store){mutableStateOf(shop.company)}
+-    var address by remember(repo.actor.store){mutableStateOf(shop.address)};var city by remember(repo.actor.store){mutableStateOf(shop.city)};var phone by remember(repo.actor.store){mutableStateOf(shop.phone)}
+-    var reason by remember(repo.actor.store){mutableStateOf("")};var unlock by remember {mutableStateOf(false)}
+-    fun refresh(){commerce.read(CommerceQuery.InvoiceProfile,{row ->
+-        ui.invoice=row;template=row.getString("template");val profile=JSONObject(row.optString("profile","{}"))
+-        name=profile.optString("name").ifBlank {shop.name};company=profile.optString("company").ifBlank {shop.company};address=profile.optString("address").ifBlank {shop.address};city=profile.optString("city").ifBlank {shop.city};phone=profile.optString("phone").ifBlank {shop.phone};onSelected(template)
++    val draft=ui.invoiceDraft
++    var template by draft.template;var name by draft.name;var company by draft.company
++    var address by draft.address;var city by draft.city;var phone by draft.phone;var reason by draft.reason
++    var unlock by remember {mutableStateOf(false)};var discard by remember {mutableStateOf(false)}
++    fun refresh(force: Boolean=false){commerce.read(CommerceQuery.InvoiceProfile,{row ->
++        ui.invoice=row
++        if(!draft.loaded || force || (!draft.dirty && draft.revision!=row.getLong("revision"))) {
++            template=row.getString("template");val profile=JSONObject(row.optString("profile","{}"))
++            name=profile.optString("name").ifBlank {shop.name};company=profile.optString("company").ifBlank {shop.company};address=profile.optString("address").ifBlank {shop.address};city=profile.optString("city").ifBlank {shop.city};phone=profile.optString("phone").ifBlank {shop.phone}
++            draft.revision=row.getLong("revision");draft.loaded=true;draft.dirty=false;reason=""
++        }
++        onSelected(row.getString("template"))
+     },{ui.message=governanceError(it)})}
+     LaunchedEffect(repo.actor.store){refresh()}
+     val row=ui.invoice;val locked=row?.optInt("locked")==1;val editable=canWrite && !locked && !busy && row!=null
+     fun save(lock: Boolean) {
+-        val op=newId();val rev=row?.getLong("revision") ?: return
++        val op=newId();val rev=draft.revision;if(!draft.loaded)return
+         val model=template;val profile=json("name" to name,"company" to company,"address" to address,"city" to city,"phone" to phone,"code" to shop.code).toString();val why=reason
+         commerce.execute({repo.saveInvoiceProfile(op,rev,model,profile,lock,why);Unit}){result ->
+-            if(result.commandSucceeded){ui.message="Profil enregistré. Les factures déjà émises restent inchangées.";refresh()}
++            if(result.commandSucceeded){ui.message="Profil enregistré. Les factures déjà émises restent inchangées.";refresh(true)}
+             else ui.message=governanceError(result.commandError ?: IllegalStateException("SAVE_FAILED"))
+         }
+     }
+@@ -141,14 +153,16 @@
+         Text(androidx.compose.ui.res.stringResource(R.string.ui_29d620ec4f6a),style=MaterialTheme.typography.titleLarge)
+         Text(if(locked)"Verrouillé : les nouvelles factures utilisent ce profil." else "Configuration en cours. Vérifiez l’aperçu puis enregistrez et verrouillez.")
+         InvoiceTemplate.values().toList().chunked(3).forEach {models -> Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+-            models.forEach {model -> FilterChip(selected=template==model.name,enabled=editable,onClick={template=model.name},label={Text(model.label)},modifier=Modifier.weight(1f))}
++            models.forEach {model -> FilterChip(selected=template==model.name,enabled=editable,onClick={template=model.name;draft.dirty=true},label={Text(model.label)},modifier=Modifier.weight(1f))}
+         }}
+-        OpalineField(name,{name=it},"Nom commercial",enabled=editable);OpalineField(company,{company=it},"Entreprise",enabled=editable)
+-        OpalineField(address,{address=it},"Adresse",enabled=editable);OpalineField(city,{city=it},"Ville",enabled=editable);OpalineField(phone,{phone=it},"Téléphone",enabled=editable)
++        OpalineField(name,{name=it;draft.dirty=true},"Nom commercial",enabled=editable);OpalineField(company,{company=it;draft.dirty=true},"Entreprise",enabled=editable)
++        OpalineField(address,{address=it;draft.dirty=true},"Adresse",enabled=editable);OpalineField(city,{city=it;draft.dirty=true},"Ville",enabled=editable);OpalineField(phone,{phone=it;draft.dirty=true},"Téléphone",enabled=editable)
+         InvoiceDocumentView(InvoiceDocument.sample(shop.copy(name=name,company=company,address=address,city=city,phone=phone)),InvoiceTemplate.fromName(template),appearance,Modifier.fillMaxWidth())
+-        if(canWrite && !locked){OpalineField(reason,{reason=it},"Motif de configuration");Row {TextButton(enabled=editable && reason.isNotBlank(),onClick={save(false)}){Text(androidx.compose.ui.res.stringResource(R.string.ui_33440c6513d2))};Button(enabled=editable && name.isNotBlank() && reason.isNotBlank(),onClick={save(true)}){Text(androidx.compose.ui.res.stringResource(R.string.ui_9be39c879194))}}}
++        if(canWrite && !locked){OpalineField(reason,{reason=it;draft.dirty=true},"Motif de configuration");Row {TextButton(enabled=editable && reason.isNotBlank(),onClick={save(false)}){Text(androidx.compose.ui.res.stringResource(R.string.ui_33440c6513d2))};Button(enabled=editable && name.isNotBlank() && reason.isNotBlank(),onClick={save(true)}){Text(androidx.compose.ui.res.stringResource(R.string.ui_9be39c879194))}}}
+         if(locked && repo.actor.role=="OWNER")OutlinedButton(enabled=!busy,onClick={reason="";unlock=true}){Text(androidx.compose.ui.res.stringResource(R.string.ui_839405e1c040))}
+-        TextButton(enabled=!busy,onClick={refresh()}){Text(androidx.compose.ui.res.stringResource(R.string.ui_78508dfd8199))};OpalineError(ui.message)
++        TextButton(enabled=!busy,onClick={if(draft.dirty)discard=true else refresh(true)}){Text(androidx.compose.ui.res.stringResource(R.string.ui_78508dfd8199))};OpalineError(ui.message)
+     }
+-    if(unlock)AlertDialog(onDismissRequest={if(!busy)unlock=false},title={Text(androidx.compose.ui.res.stringResource(R.string.ui_755025785566))},text={Column {Text(androidx.compose.ui.res.stringResource(R.string.ui_4f9a0fb4d96b));OpalineField(reason,{reason=it},"Motif obligatoire")}},confirmButton={TextButton(enabled=!busy && reason.isNotBlank(),onClick={val op=newId();val rev=row!!.getLong("revision");val why=reason;commerce.execute({repo.unlockInvoiceProfile(op,rev,why);Unit}){result ->if(result.commandSucceeded){unlock=false;refresh()}else ui.message=governanceError(result.commandError ?: IllegalStateException("SAVE_FAILED"))}}){Text(androidx.compose.ui.res.stringResource(R.string.ui_3e1eafe5296a))}},dismissButton={TextButton(enabled=!busy,onClick={unlock=false}){Text(androidx.compose.ui.res.stringResource(R.string.ui_c92d829d3fc1))}})
++    if(unlock)AlertDialog(onDismissRequest={if(!busy)unlock=false},title={Text(androidx.compose.ui.res.stringResource(R.string.ui_755025785566))},text={Column {Text(androidx.compose.ui.res.stringResource(R.string.ui_4f9a0fb4d96b));OpalineField(reason,{reason=it;draft.dirty=true},"Motif obligatoire")}},confirmButton={TextButton(enabled=!busy && reason.isNotBlank(),onClick={val op=newId();val rev=row!!.getLong("revision");val why=reason;commerce.execute({repo.unlockInvoiceProfile(op,rev,why);Unit}){result ->if(result.commandSucceeded){unlock=false;refresh(true)}else ui.message=governanceError(result.commandError ?: IllegalStateException("SAVE_FAILED"))}}){Text(androidx.compose.ui.res.stringResource(R.string.ui_3e1eafe5296a))}},dismissButton={TextButton(enabled=!busy,onClick={unlock=false}){Text(androidx.compose.ui.res.stringResource(R.string.ui_c92d829d3fc1))}})
++    if(discard)AlertDialog(onDismissRequest={discard=false},title={Text(androidx.compose.ui.res.stringResource(R.string.b56_discard_title))},text={Text(androidx.compose.ui.res.stringResource(R.string.b56_discard_help))},confirmButton={TextButton(onClick={discard=false;refresh(true)}){Text(androidx.compose.ui.res.stringResource(R.string.b56_reload))}},dismissButton={TextButton(onClick={discard=false}){Text(androidx.compose.ui.res.stringResource(R.string.b56_keep))}})
++
+ }
+--- B34/Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/LocalCommerce.kt
++++ B56/Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/LocalCommerce.kt
+@@ -2739,6 +2739,9 @@
+         auth(if(entity in setOf("CHARGE","EXPENSE"))"cost.read" else "stock.read");documentTarget(entity,target,subId)
+         return json("documents" to JSONArray(rows("SELECT d.id,d.name,d.mime,d.size,d.sha256,d.actor,d.at FROM binary_documents d WHERE d.store=? AND d.entity=? AND d.target=? AND d.sub_id=? AND NOT EXISTS(SELECT 1 FROM binary_document_voids v WHERE v.store=d.store AND v.document=d.id) ORDER BY d.at DESC",actor.store,entity,target,subId ?: "").map {mapJson(it)}))
+     }
++    internal fun clearDocumentExports() {
++        java.io.File(contextForReads.cacheDir,"exports/documents").listFiles()?.filter {it.isFile}?.forEach {it.delete()}
++    }
+     @Synchronized fun documentBytes(id: String): Pair<String,ByteArray> {
+         val row=one("SELECT * FROM binary_documents d WHERE d.store=? AND d.id=? AND NOT EXISTS(SELECT 1 FROM binary_document_voids v WHERE v.store=d.store AND v.document=d.id)",actor.store,id) ?: error("DOCUMENT_UNKNOWN")
+         auth(if(row["entity"] in setOf("CHARGE","EXPENSE"))"cost.read" else "stock.read")
+--- B34/Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/OpalineComponents.kt
++++ B56/Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/OpalineComponents.kt
+@@ -48,6 +48,7 @@
+ import androidx.compose.ui.window.DialogProperties
+ 
+ val LocalOpalineWindowWidth = compositionLocalOf { 0.dp }
++val LocalOpalineWindowHeight = compositionLocalOf { 0.dp }
+ val LocalOpalineRights = compositionLocalOf { AccessPolicy.permissions }
+ /** MOD-001/002: display-mode configuration of the active store; null = not loaded yet (nothing is hidden). */
+ val LocalOpalineModeConfig = compositionLocalOf<ModePolicy.StoreModeConfig?> { null }
+@@ -183,7 +184,7 @@
+         // no permanent bottom bar eats screen space when menus are not in use.
+         var drawerOpen by remember { mutableStateOf(false) }
+         var railEnvDialog by remember { mutableStateOf(false) }
+-        CompositionLocalProvider(LocalOpalineWindowWidth provides maxWidth,LocalOpalineRights provides rights,LocalOpalineModeConfig provides modeConfig) {
++        CompositionLocalProvider(LocalOpalineWindowWidth provides maxWidth,LocalOpalineWindowHeight provides maxHeight,LocalOpalineRights provides rights,LocalOpalineModeConfig provides modeConfig) {
+         Row(Modifier.fillMaxSize()) {
+             if(tablet) {
+                 val railShape=RoundedCornerShape(topEnd=25.dp,bottomEnd=25.dp)
+--- B34/Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/OpalineLayouts.kt
++++ B56/Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/OpalineLayouts.kt
+@@ -221,7 +221,7 @@
+ }
+ 
+ @Composable fun OpalineTwoPanels(primary: @Composable ()->Unit,secondary: @Composable ()->Unit) {
+-    val expanded=opalineExpanded(LocalOpalineWindowWidth.current.value.toInt(),LocalDensity.current.fontScale)
++    val expanded=ViewportPolicy.twoPanels(LocalOpalineWindowWidth.current.value.toDouble(),LocalOpalineWindowHeight.current.value.toDouble(),LocalDensity.current.fontScale.toDouble())
+     if(expanded)Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(20.dp)) {
+         Box(Modifier.weight(1.2f)){primary()};Box(Modifier.weight(1f)){secondary()}
+     } else Column(verticalArrangement=Arrangement.spacedBy(15.dp)) {primary();secondary()}
+@@ -237,7 +237,7 @@
+     // bouton « Voir le panier »).
+     checkoutLabel: String? = null,checkoutEnabled: Boolean = true,onCheckout: ()->Unit = {}) {
+     var showBasket by rememberSaveable { mutableStateOf(false) }
+-    val expanded=LocalOpalineWindowWidth.current>=720.dp && LocalDensity.current.fontScale<1.5f
++    val expanded=ViewportPolicy.salePanels(LocalOpalineWindowWidth.current.value.toDouble(),LocalOpalineWindowHeight.current.value.toDouble(),LocalDensity.current.fontScale.toDouble())
+     BackHandler(enabled=showBasket && !expanded) {showBasket=false}
+     if(expanded) {
+         Row(Modifier.weight(1f).fillMaxWidth().testTag("sale-expanded"),horizontalArrangement=Arrangement.spacedBy(20.dp)) {
+@@ -292,7 +292,7 @@
+     detailEmptyBody: String="Son détail et ses actions apparaîtront ici.") {
+     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
+     val chosen=items.firstOrNull { keyOf(it)==selectedId }
+-    val expanded=opalineExpanded(LocalOpalineWindowWidth.current.value.toInt(),LocalDensity.current.fontScale)
++    val expanded=ViewportPolicy.twoPanels(LocalOpalineWindowWidth.current.value.toDouble(),LocalOpalineWindowHeight.current.value.toDouble(),LocalDensity.current.fontScale.toDouble())
+     BackHandler(enabled=chosen!=null && !expanded){selectedId=null}
+     val list: @Composable ColumnScope.()->Unit = {
+         header()
+--- B34/Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/ViewportPolicy.java
++++ B56/Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/ViewportPolicy.java
+@@ -0,0 +1,14 @@
++package cm.multicommerce.client;
++/** Pure viewport math: camera state never changes table/seat coordinates. */
++public final class ViewportPolicy {
++ private ViewportPolicy(){}
++ public static final double WORLD_WIDTH=960.0,WORLD_HEIGHT=720.0,MIN_ZOOM=0.25,MAX_ZOOM=3.0;
++ public static double zoom(double z){return Double.isFinite(z)?Math.max(MIN_ZOOM,Math.min(MAX_ZOOM,z)):1.0;}
++ public static double fit(double width,double height){if(!Double.isFinite(width)||!Double.isFinite(height)||width<=0||height<=0)return 1;return zoom(Math.min(width/WORLD_WIDTH,height/WORLD_HEIGHT));}
++ public static double scroll(double position,double viewport,double world,double scale){if(!Double.isFinite(position)||!Double.isFinite(viewport)||!Double.isFinite(world)||viewport<0||world<0)return 0;return Math.max(0,Math.min(Math.max(0,world*zoom(scale)-viewport),position));}
++ public static double center(double fraction,double world,double viewport,double scale){double f=Double.isFinite(fraction)?Math.max(0,Math.min(1,fraction)):0.5;return scroll(f*world*zoom(scale)-viewport/2,viewport,world,scale);}
++ public static boolean twoPanels(double width,double height,double font){return Double.isFinite(width)&&Double.isFinite(height)&&Double.isFinite(font)&&width>=900&&height>=480&&font>0&&font<1.5;}
++ public static boolean salePanels(double width,double height,double font){return Double.isFinite(width)&&Double.isFinite(height)&&Double.isFinite(font)&&width>=720&&height>=480&&font>0&&font<1.5;}
++ public static boolean floorPanels(double width,double height,double font){return twoPanels(width,height,font);}
++ public static double viewportHeight(double available){return Double.isFinite(available)?Math.max(180,Math.min(560,available-220)):320;}
++}
+--- B34/Opaline_DEV/android-client/app/src/main/res/values/strings_b56.xml
++++ B56/Opaline_DEV/android-client/app/src/main/res/values/strings_b56.xml
+@@ -0,0 +1,29 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="b56_plan">Plan</string>
++    <string name="b56_list">Liste accessible</string>
++    <string name="b56_zoom_out">Réduire</string>
++    <string name="b56_zoom_in">Agrandir</string>
++    <string name="b56_fit">Vue entière</string>
++    <string name="b56_reset">100 %</string>
++    <string name="b56_center">Centrer</string>
++    <string name="b56_left">Gauche</string>
++    <string name="b56_right">Droite</string>
++    <string name="b56_up">Haut</string>
++    <string name="b56_down">Bas</string>
++    <string name="b56_camera_help">Faites défiler le plan ou utilisez les boutons. Le zoom ne déplace aucune table. Utilisez la liste pour des cibles plus grandes.</string>
++    <string name="b56_search_table">Rechercher une table</string>
++    <string name="b56_list_help">Choisissez une table, puis une place. Les actions et permissions sont identiques au plan.</string>
++    <string name="b56_no_table">Aucune table ne correspond à la recherche.</string>
++    <string name="b56_previous">Précédent</string>
++    <string name="b56_next">Suivant</string>
++    <string name="b56_table_actions">Actions de la table %1$s</string>
++    <string name="b56_position">Positionner sans glisser</string>
++    <string name="b56_position_help">Réglez la position puis enregistrez. Les mêmes contrôles de collision et permissions que le plan sont appliqués.</string>
++    <string name="b56_save">Enregistrer</string>
++    <string name="b56_cancel">Annuler</string>
++    <string name="b56_discard_title">Abandonner la saisie ?</string>
++    <string name="b56_discard_help">Le profil enregistré sera rechargé. Vos modifications non enregistrées seront perdues.</string>
++    <string name="b56_reload">Abandonner et recharger</string>
++    <string name="b56_keep">Conserver la saisie</string>
++</resources>
+--- B34/Opaline_DEV/android-client/app/src/main/res/values-en/strings_b56.xml
++++ B56/Opaline_DEV/android-client/app/src/main/res/values-en/strings_b56.xml
+@@ -0,0 +1,29 @@
++<?xml version="1.0" encoding="utf-8"?>
++<resources>
++    <string name="b56_plan">Plan</string>
++    <string name="b56_list">Accessible list</string>
++    <string name="b56_zoom_out">Zoom out</string>
++    <string name="b56_zoom_in">Zoom in</string>
++    <string name="b56_fit">Fit room</string>
++    <string name="b56_reset">100 %</string>
++    <string name="b56_center">Center</string>
++    <string name="b56_left">Left</string>
++    <string name="b56_right">Right</string>
++    <string name="b56_up">Up</string>
++    <string name="b56_down">Down</string>
++    <string name="b56_camera_help">Scroll the plan or use the buttons. Zoom never moves tables. Use the list for larger targets.</string>
++    <string name="b56_search_table">Search tables</string>
++    <string name="b56_list_help">Choose a table, then a seat. Actions and permissions are the same as in the plan.</string>
++    <string name="b56_no_table">No table matches the search.</string>
++    <string name="b56_previous">Previous</string>
++    <string name="b56_next">Next</string>
++    <string name="b56_table_actions">Actions for table %1$s</string>
++    <string name="b56_position">Position without dragging</string>
++    <string name="b56_position_help">Set the position, then save. The same collision and permission checks as the plan apply.</string>
++    <string name="b56_save">Save</string>
++    <string name="b56_cancel">Cancel</string>
++    <string name="b56_discard_title">Discard changes?</string>
++    <string name="b56_discard_help">The saved profile will reload. Unsaved changes will be lost.</string>
++    <string name="b56_reload">Discard and reload</string>
++    <string name="b56_keep">Keep editing</string>
++</resources>
+--- B34/Opaline_DEV/tests-jvm/ViewportChecks.java
++++ B56/Opaline_DEV/tests-jvm/ViewportChecks.java
+@@ -0,0 +1,18 @@
++import cm.multicommerce.client.ViewportPolicy;
++public class ViewportChecks {
++ static int n=0;static void check(boolean b){n++;if(!b)throw new AssertionError("viewport check "+n);}
++ public static void main(String[] args){
++  check(ViewportPolicy.zoom(Double.NaN)==1);check(ViewportPolicy.zoom(Double.POSITIVE_INFINITY)==1);check(ViewportPolicy.zoom(-1)==.25);check(ViewportPolicy.zoom(100)==3);
++  check(ViewportPolicy.fit(0,0)==1);check(ViewportPolicy.fit(960,720)==1);check(ViewportPolicy.fit(320,240)==1.0/3);
++  for(int w:new int[]{320,360,600,719,720,899,900,1200,1600})for(int h:new int[]{320,479,480,600,900})for(double f:new double[]{1,1.3,1.49,1.5,2,Double.NaN}){
++   check(ViewportPolicy.twoPanels(w,h,f)==(w>=900&&h>=480&&f<1.5));check(ViewportPolicy.salePanels(w,h,f)==(w>=720&&h>=480&&f<1.5));check(ViewportPolicy.floorPanels(w,h,f)==ViewportPolicy.twoPanels(w,h,f));
++  }
++  for(int i=-100;i<=1100;i++)for(double z:new double[]{.25,.5,1,1.25,2,3}){
++   double v=ViewportPolicy.center(i/1000.0,960,320,z);check(Double.isFinite(v));check(v>=0);check(v<=Math.max(0,960*z-320));
++   double p=ViewportPolicy.scroll(i,320,960,z);check(p>=0&&p<=Math.max(0,960*z-320));
++  }
++  check(ViewportPolicy.center(Double.NaN,960,320,1)==320);check(ViewportPolicy.scroll(Double.NaN,320,960,1)==0);
++  check(ViewportPolicy.viewportHeight(320)==180);check(ViewportPolicy.viewportHeight(900)==560);check(ViewportPolicy.viewportHeight(Double.NaN)==320);
++  System.out.println("PASS "+n+" production viewport assertions");
++ }
++}
+--- B34/Opaline_DEV/tools/qualify_b56.py
++++ B56/Opaline_DEV/tools/qualify_b56.py
+@@ -0,0 +1,30 @@
++from pathlib import Path
++import unittest,json,sys,time,hashlib,shutil,os,importlib.util,xml.etree.ElementTree as ET
++ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT));sys.path.insert(0,str(ROOT/'tools'))
++from check_c6_delimiters import check
++class EvidenceResult(unittest.TextTestResult):
++ def __init__(self,*a,**k):super().__init__(*a,**k);self.passed=[]
++ def addSuccess(self,test):super().addSuccess(test);self.passed.append(test.id())
++def main():
++ out=ROOT/'evidence/AUDIT-B56';out.mkdir(parents=True,exist_ok=True)
++ source={str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted((ROOT/'android-client').rglob('*')) if p.is_file() and p.suffix in {'.kt','.java','.xml','.kts','.sql','.json','.properties'} and 'build' not in p.parts}
++ (out/'source-manifest.json').write_text(json.dumps(source,indent=2))
++ lexical={};xml={}
++ for p in sorted((ROOT/'android-client').rglob('*.kt')):
++  try:check(p.read_text());lexical[str(p.relative_to(ROOT))]='PASS_LEXICAL_ONLY'
++  except Exception as e:lexical[str(p.relative_to(ROOT))]=str(e)
++ for p in sorted((ROOT/'android-client/app/src').rglob('*.xml')):
++  try:ET.parse(p);xml[str(p.relative_to(ROOT))]='PASS_XML_ONLY'
++  except Exception as e:xml[str(p.relative_to(ROOT))]=str(e)
++ (out/'lexical.json').write_text(json.dumps(lexical,indent=2));(out/'xml.json').write_text(json.dumps(xml,indent=2))
++ start=time.monotonic()
++ with (out/'full_final.log').open('w') as log:
++  old=sys.stdout;sys.stdout=log
++  try:r=unittest.TextTestRunner(stream=log,verbosity=2,resultclass=EvidenceResult).run(unittest.defaultTestLoader.discover(str(ROOT/'tools'),pattern='test_*.py'))
++  finally:sys.stdout=old
++ result={'tests_run':r.testsRun,'passed':len(r.passed),'failures':len(r.failures),'errors':len(r.errors),'skipped':len(r.skipped),'duration_seconds':round(time.monotonic()-start,3),'passed_tests':r.passed,'skipped_tests':[{'test':t.id(),'reason':reason} for t,reason in r.skipped],'failed_tests':[{'test':t.id(),'trace':trace} for t,trace in r.failures+r.errors]}
++ (out/'unit-results.json').write_text(json.dumps(result,indent=2))
++ gates={'source_tests':'PASS' if r.wasSuccessful() else 'FAIL','lexical':'PASS' if all(v=='PASS_LEXICAL_ONLY' for v in lexical.values()) else 'FAIL','xml':'PASS' if all(v=='PASS_XML_ONLY' for v in xml.values()) else 'FAIL','kotlin_ast':'NOT_RUN' if importlib.util.find_spec('tree_sitter') else 'BLOCKED_ENV_TREE_SITTER_MISSING','android_build':'NOT_RUN','android_lint':'NOT_RUN','android_instrumentation':'NOT_RUN','device_visual_accessibility_performance':'NOT_RUN','environment':{n:shutil.which(n) for n in ['java','javac','gradle','kotlinc','adb']},'release_status':'NOT_CERTIFIED_ANDROID','note':'Unit tests, lexical balance and XML validity are not Android compilation or device certification.'}
++ (out/'qualification.json').write_text(json.dumps(gates,indent=2));print(json.dumps({k:v for k,v in result.items() if not isinstance(v,list)}));print(json.dumps(gates))
++ return 0 if r.wasSuccessful() and gates['lexical']=='PASS' and gates['xml']=='PASS' else 1
++if __name__=='__main__':sys.exit(main())
+--- B34/Opaline_DEV/tools/source_resources.py
++++ B56/Opaline_DEV/tools/source_resources.py
+@@ -0,0 +1,11 @@
++from pathlib import Path
++import re,json,xml.etree.ElementTree as ET
++ROOT=Path(__file__).resolve().parents[1]
++def source_with_strings(path):
++ strings={}
++ for p in (ROOT/'android-client/app/src/main/res/values').glob('*.xml'):
++  for e in ET.parse(p).getroot().findall('string'):strings[e.attrib['name']]=''.join(e.itertext()).replace("\\'", "'")
++ def value(m):
++  if m[1] not in strings:raise AssertionError('Missing resource '+m[1])
++  return json.dumps(strings[m[1]],ensure_ascii=False)
++ return re.sub(r'(?:androidx\.compose\.ui\.res\.)?stringResource\(R\.string\.(\w+)\)',value,Path(path).read_text())
+--- B34/Opaline_DEV/tools/test_audit01_sources.py
++++ B56/Opaline_DEV/tools/test_audit01_sources.py
+@@ -42,12 +42,12 @@
+     for command,body in commands(previous).items():
+      if command=='snapshot':continue # role-scoped projection is verified separately
+      self.assertIn(command,commands(current))
+-     reviewed=json.loads((ROOT/'evidence/BLOC03/reviewed-command-sha256.json').read_text()) | json.loads((ROOT/'evidence/BLOC05/reviewed-command-sha256.json').read_text()) | json.loads((ROOT/'evidence/BLOC06/reviewed-command-sha256.json').read_text()) | json.loads((ROOT/'evidence/BLOC07/reviewed-command-sha256.json').read_text())
++     reviewed=json.loads((ROOT/'evidence/BLOC03/reviewed-command-sha256.json').read_text()) | json.loads((ROOT/'evidence/BLOC05/reviewed-command-sha256.json').read_text()) | json.loads((ROOT/'evidence/BLOC06/reviewed-command-sha256.json').read_text()) | json.loads((ROOT/'evidence/BLOC07/reviewed-command-sha256.json').read_text()) | json.loads((ROOT/'evidence/AUDIT-B56/reviewed-command-sha256.json').read_text())
+      if command in reviewed:
+       self.assertEqual(reviewed[command],hashlib.sha256(normalize_command(commands(current)[command]).encode()).hexdigest(),command)
+      else:self.assertEqual(normalize_command(body),normalize_command(commands(current)[command]),command)
+    else:
+-    reviewed_files=json.loads((ROOT/'evidence/BLOC06/reviewed-files-sha256.json').read_text())
++    reviewed_files=json.loads((ROOT/'evidence/BLOC06/reviewed-files-sha256.json').read_text()) | json.loads((ROOT/'evidence/AUDIT-B56/reviewed-files-sha256.json').read_text())
+     self.assertEqual(reviewed_files.get(name,sha),hashlib.sha256((ROOT/name).read_bytes()).hexdigest(),name)
+  def test_medium_dashboard_not_compressed_expanded(self):
+   # Refonte : la présentation moyenne garde ses 2 colonnes de compteurs
+--- B34/Opaline_DEV/tools/test_audit56.py
++++ B56/Opaline_DEV/tools/test_audit56.py
+@@ -0,0 +1,33 @@
++from pathlib import Path
++import unittest,tempfile,subprocess,re,json,hashlib,xml.etree.ElementTree as ET
++ROOT=Path(__file__).resolve().parents[1];K=ROOT/'android-client/app/src/main/java/cm/multicommerce/client'
++class Audit56(unittest.TestCase):
++ def test_production_viewport_policy(self):
++  with tempfile.TemporaryDirectory() as d:
++   for cmd in [['javac','--release','17','-d',d,str(K/'ViewportPolicy.java'),str(ROOT/'tests-jvm/ViewportChecks.java')],['java','-cp',d,'ViewportChecks']]:
++    p=subprocess.run(cmd,capture_output=True,text=True,timeout=30);self.assertEqual(0,p.returncode,p.stdout+p.stderr)
++    if cmd[0]=='java':print(p.stdout.strip())
++ def test_camera_does_not_mutate_business(self):
++  s=(K/'FloorViewport.kt').read_text()
++  for forbidden in ['LocalCommerce','repo.','onSavePosition','execute(','updateFloorTable','documentBytes']:self.assertNotIn(forbidden,s)
++  for token in ['rememberSaveable(roomKey)','horizontalScroll(horizontal)','verticalScroll(vertical)','TransformOrigin(0f,0f)','ViewportPolicy.zoom','ViewportPolicy.fit','ViewportPolicy.center']:self.assertIn(token,s)
++ def test_accessible_route_reuses_callbacks(self):
++  s=(K/'FloorPlanScreens.kt').read_text().split('@Composable private fun FloorAccessibleList',1)[1]
++  for token in ['onSeat(table,number)','onTable(table)','onSavePosition(table,x.toDouble(),y.toDouble())','heightIn(min=48.dp)','take(20)','valueRange=0f..1f']:self.assertIn(token,s)
++  self.assertNotIn('repo.',s)
++ def test_window_policy_wired(self):
++  s=(K/'OpalineLayouts.kt').read_text();self.assertIn('ViewportPolicy.twoPanels',s);self.assertIn('ViewportPolicy.salePanels',s);self.assertIn('LocalOpalineWindowHeight provides maxHeight',(K/'OpalineComponents.kt').read_text());self.assertIn('ViewportPolicy.floorPanels',(K/'FloorPlanScreens.kt').read_text())
++ def test_invoice_draft_keeps_original_revision(self):
++  s=(K/'GovernanceScreens.kt').read_text()
++  for t in ['val invoiceDraft=InvoiceProfileDraft()','invoiceDraft.clear()','var name by draft.name','val rev=draft.revision','!draft.dirty && draft.revision','if(draft.dirty)discard=true','refresh(true)']:self.assertIn(t,s)
++ def test_document_cache_cleanup_before_repository_close(self):
++  s=(K/'CommerceViewModel.kt').read_text();self.assertIn('try {repository.clearDocumentExports()} finally {repository.close()}',s)
++  s=(K/'LocalCommerce.kt').read_text().split('internal fun clearDocumentExports()',1)[1].split('@Synchronized fun documentBytes',1)[0];self.assertIn('exports/documents',s);self.assertNotIn('attachments',s)
++ def test_new_resources_exist_in_both_languages(self):
++  a={e.attrib['name'] for e in ET.parse(ROOT/'android-client/app/src/main/res/values/strings_b56.xml').getroot()};b={e.attrib['name'] for e in ET.parse(ROOT/'android-client/app/src/main/res/values-en/strings_b56.xml').getroot()};self.assertEqual(a,b)
++  for p in [K/'FloorViewport.kt',K/'FloorPlanScreens.kt',K/'GovernanceScreens.kt']:
++   for name in re.findall(r'R.string.(b56_\w+)',p.read_text()):self.assertIn(name,a)
++ def test_review_ledger_remains_exact(self):
++  from command_integrity import commands,normalize_command
++  m=commands((K/'LocalCommerce.kt').read_text());ledger=json.loads((ROOT/'evidence/AUDIT-B56/reviewed-command-sha256.json').read_text())
++  for n,h in ledger.items():self.assertEqual(h,hashlib.sha256(normalize_command(m[n]).encode()).hexdigest(),n)
+--- B34/Opaline_DEV/tools/test_commerce_execution.py
++++ B56/Opaline_DEV/tools/test_commerce_execution.py
+@@ -20,8 +20,8 @@
+   self.assertIn('if(!sessionActive()) {state=CommerceUiState();return@post}',s)
+  def test_vm_closes_repository_after_queued_work(self):
+   s=(K/'CommerceViewModel.kt').read_text()
+-  self.assertLess(s.index('gate.close()'),s.index('worker.execute {repository.close()}'))
+-  self.assertLess(s.index('worker.execute {repository.close()}'),s.index('worker.shutdown()'))
++  self.assertLess(s.index('gate.close()'),s.index('worker.execute {try {repository.clearDocumentExports()} finally {repository.close()}}'))
++  self.assertLess(s.index('worker.execute {try {repository.clearDocumentExports()} finally {repository.close()}}'),s.index('worker.shutdown()'))
+  def test_read_requests_freeze_arguments_before_worker(self):
+   s=(K/'MainActivity.kt').read_text()
+   self.assertIn('read(CommerceQuery.Invoices(invoiceSearch.trim(),invoiceStart,invoiceEnd,invoiceFilter))',s)
+--- B34/Opaline_DEV/tools/test_cost_integration.py
++++ B56/Opaline_DEV/tools/test_cost_integration.py
+@@ -1,3 +1,4 @@
++import importlib.util
+ from pathlib import Path
+ import unittest,re,sqlite3,json
+ ROOT=Path(__file__).resolve().parents[1]
+@@ -6,6 +7,7 @@
+ class CostIntegrationTests(unittest.TestCase):
+  def test_schema_version_sixteen_and_upgrade(self):
+   s=(K/'LocalCommerce.kt').read_text();self.assertIn('EncryptedOpenHelper(ctx,name,22)',s);self.assertIn('oldVersion in 1..21 && newVersion==22',s);self.assertIn('if(oldVersion<5)add("cost_schema.sql")',s)
++ @unittest.skipUnless(importlib.util.find_spec("tree_sitter") is not None, "BLOCKED_ENV: tree_sitter missing; native syntax/SQL gate remains required")
+  def test_literal_sql_prepares_and_bind_counts_match(self):
+   from tree_sitter import Language,Parser
+   import tree_sitter_kotlin
+@@ -65,6 +67,7 @@
+   # activité commerciale exportable PDF/CSV) ; l'écran commercial (page 6)
+   # et l'écran des coûts (page 15) restent atteignables.
+   s=(K/'MainActivity.kt').read_text();self.assertIn('6 -> CommercialScreen(commerce)',s);self.assertIn('OpalinePageHeader("Rapports")',s);self.assertIn('CostScreen(commerce,security.state.overview?.stores',s)
++ @unittest.skipUnless(importlib.util.find_spec("tree_sitter") is not None, "BLOCKED_ENV: tree_sitter missing; native syntax/SQL gate remains required")
+  def test_all_kotlin_files_parse(self):
+   from tree_sitter import Language,Parser
+   import tree_sitter_kotlin
+--- B34/Opaline_DEV/tools/test_floor_corrections12.py
++++ B56/Opaline_DEV/tools/test_floor_corrections12.py
+@@ -1,3 +1,4 @@
++from source_resources import source_with_strings
+ from pathlib import Path
+ import unittest,subprocess,tempfile,sqlite3,json,re
+ ROOT=Path(__file__).resolve().parents[1]
+@@ -10,27 +11,27 @@
+    run=subprocess.run(['java','-cp',d,'FloorLayoutPolicyChecks'],capture_output=True,text=True,timeout=20)
+    self.assertEqual(0,run.returncode,run.stdout+run.stderr);print(run.stdout.strip());self.assertIn('production geometry assertions',run.stdout)
+  def test_permissions_revision_and_transaction_boundary(self):
+-  s=(K/'LocalCommerce.kt').read_text().split('@Synchronized fun transferFloorChair(',1)[1].split('@Synchronized fun createFloorZone(',1)[0]
++  s=source_with_strings(K/'LocalCommerce.kt').split('@Synchronized fun transferFloorChair(',1)[1].split('@Synchronized fun createFloorZone(',1)[0]
+   for token in ['command("catalog.write"','sourceRevision','targetRevision','SECTOR_REVISION','sourceActive','targetActive','FLOOR_CHAIR_TRANSFERRED_OUT','FLOOR_CHAIR_TRANSFERRED_IN']:self.assertIn(token,s)
+   self.assertEqual(2,s.count('UPDATE sector_documents SET data=?'))
+  def test_rotation_persists_without_capacity_change(self):
+-  s=(K/'LocalCommerce.kt').read_text().split('@Synchronized fun rotateFloorTable(',1)[1].split('@Synchronized fun transferFloorChair(',1)[0]
++  s=source_with_strings(K/'LocalCommerce.kt').split('@Synchronized fun rotateFloorTable(',1)[1].split('@Synchronized fun transferFloorChair(',1)[0]
+   self.assertIn('FloorLayoutPolicy.snapRotation(degrees)',s);self.assertIn('data.put("rotation",angle)',s);self.assertNotIn('put("capacity"',s)
+  def test_table_guards_are_in_document_branch_not_details(self):
+-  s=(K/'LocalCommerce.kt').read_text();details=s.split('"DETAILS" -> {',1)[1].split('"DOCUMENT" -> {',1)[0]
++  s=source_with_strings(K/'LocalCommerce.kt');details=s.split('"DETAILS" -> {',1)[1].split('"DOCUMENT" -> {',1)[0]
+   self.assertNotIn('if(kind=="TABLE"',details)
+   doc=s.split('"DOCUMENT" -> {',1)[1].split('"SPLIT" -> {',1)[0]
+   self.assertIn('FLOOR_ACTIVE_TABLE_STRUCTURE',doc);self.assertIn('FLOOR_DUPLICATE_TABLE_LABEL',doc)
+  def test_ui_routes_rotation_and_transfer(self):
+-  s=(K/'SectorScreens.kt').read_text();self.assertIn('repo.rotateFloorTable(',s);self.assertIn('repo.transferFloorChair(',s)
+-  ui=(K/'FloorPlanScreens.kt').read_text()
++  s=source_with_strings(K/'SectorScreens.kt');self.assertIn('repo.rotateFloorTable(',s);self.assertIn('repo.transferFloorChair(',s)
++  ui=source_with_strings(K/'FloorPlanScreens.kt')
+   for token in ['Tourner +45°','Tourner −45°','Transférer cette chaise ?','currentChairDrop(seatNo,roomX,roomY)','FloorLayoutPolicy.dropParam','rotate(angle.toFloat())']:self.assertIn(token,ui)
+  def test_same_geometry_for_render_and_drop(self):
+-  s=(K/'FloorPlanScreens.kt').read_text();self.assertIn('val dimensions=floorDimensions(table)',s);self.assertIn('val dimensions=floorDimensions(target)',s)
++  s=source_with_strings(K/'FloorPlanScreens.kt');self.assertIn('val dimensions=floorDimensions(table)',s);self.assertIn('val dimensions=floorDimensions(target)',s)
+  def test_zero_chair_table_is_not_drawn_with_phantom_chair(self):
+-  s=(K/'FloorPlanScreens.kt').read_text();self.assertIn('val capacity = data.optInt("capacity", 0).coerceIn(0, 24)',s)
++  s=source_with_strings(K/'FloorPlanScreens.kt');self.assertIn('val capacity = data.optInt("capacity", 0).coerceIn(0, 24)',s)
+  def test_physical_transfer_does_not_mutate_bills(self):
+-  s=(K/'LocalCommerce.kt').read_text().split('@Synchronized fun transferFloorChair(',1)[1].split('@Synchronized fun createFloorZone(',1)[0]
++  s=source_with_strings(K/'LocalCommerce.kt').split('@Synchronized fun transferFloorChair(',1)[1].split('@Synchronized fun createFloorZone(',1)[0]
+   self.assertNotIn('UPDATE sector_orders',s);self.assertNotIn('UPDATE sector_sessions',s)
+  def test_sql_pair_rolls_back_on_second_write_failure(self):
+   db=sqlite3.connect(':memory:');db.execute('CREATE TABLE sector_documents(id TEXT PRIMARY KEY,store TEXT,data TEXT,revision INTEGER)')
+--- B34/Opaline_DEV/tools/test_journey_delivery.py
++++ B56/Opaline_DEV/tools/test_journey_delivery.py
+@@ -1,3 +1,4 @@
++from source_resources import source_with_strings
+ from pathlib import Path
+ import unittest,sqlite3,re
+ ROOT=Path(__file__).resolve().parents[1]
+@@ -24,20 +25,20 @@
+     raise RuntimeError('abort')
+   self.assertEqual(0,self.db.execute('SELECT COUNT(*) FROM purchase_fx').fetchone()[0])
+  def test_both_entry_points_are_wired(self):
+-  s=(K/'CatalogScreens.kt').read_text()
++  s=source_with_strings(K/'CatalogScreens.kt')
+   for token in ['SupplyJourneyState(true)','SupplyJourneyState(false)','SupplyJourney(commerce,draft,view,sector']:self.assertIn(token,s)
+- def test_drafts_clear_with_session(self):self.assertIn('directJourney=null;orderJourney=null;supplyKind=null',(K/'CatalogScreens.kt').read_text())
+- def test_settings_panel_is_invoked(self):self.assertIn('FxSettingsPanel(storeId,canManageFx)',(K/'OpalineSettings.kt').read_text())
++ def test_drafts_clear_with_session(self):self.assertIn('directJourney=null;orderJourney=null;supplyKind=null',source_with_strings(K/'CatalogScreens.kt'))
++ def test_settings_panel_is_invoked(self):self.assertIn('FxSettingsPanel(storeId,canManageFx)',source_with_strings(K/'OpalineSettings.kt'))
+  def test_customer_creation_at_checkout_is_international(self):
+-  s=(K/'MainActivity.kt').read_text();self.assertIn('InternationalCustomerDialog',s);self.assertIn('repository.addInternationalCustomer',s)
++  s=source_with_strings(K/'MainActivity.kt');self.assertIn('InternationalCustomerDialog',s);self.assertIn('repository.addInternationalCustomer',s)
+  def test_supplier_country_is_not_shop_default(self):
+-  s=(K/'CommercialScreens.kt').read_text();self.assertIn('InternationalFields(country,currency,phone',s)
++  s=source_with_strings(K/'CommercialScreens.kt');self.assertIn('InternationalFields(country,currency,phone',s)
+  def test_transaction_contains_permissions_and_snapshots(self):
+-  s=(K/'LocalCommerce.kt').read_text().split('@Synchronized fun saveSupplyJourney(',1)[1].split('@Synchronized fun addCustomer(',1)[0]
++  s=source_with_strings(K/'LocalCommerce.kt').split('@Synchronized fun saveSupplyJourney(',1)[1].split('@Synchronized fun addCustomer(',1)[0]
+   for token in ['command("buy.write"','auth("receive.validate")','auth("supplier.accounts")','auth("cost.write")','INSERT INTO purchase_fx','INSERT INTO purchase_order_lines','INSERT INTO cost_direct_shares']:self.assertIn(token,s)
+  def test_phone_and_tablet_layouts(self):
+-  s=(K/'JourneyFrame.kt').read_text()
++  s=source_with_strings(K/'JourneyFrame.kt')
+   for token in ['width>=900','safeDrawingPadding()','imePadding()','Modifier.weight(1f).fillMaxHeight()','Votre récapitulatif']:self.assertIn(token,s)
+  def test_presets_are_dimension_specific(self):
+-  s=(K/'CatalogPresets.kt').read_text();self.assertIn('baseUnit=="kg"',s);self.assertIn('baseUnit=="litre"',s);self.assertNotIn('PackagingPreset("Palette",1,1',s)
++  s=source_with_strings(K/'CatalogPresets.kt');self.assertIn('baseUnit=="kg"',s);self.assertIn('baseUnit=="litre"',s);self.assertNotIn('PackagingPreset("Palette",1,1',s)
+ if __name__=='__main__':unittest.main()
+--- B34/Opaline_DEV/tools/test_read_sources.py
++++ B56/Opaline_DEV/tools/test_read_sources.py
+@@ -8,7 +8,7 @@
+   from command_integrity import normalize_repository
+   source=normalize_repository((K/'LocalCommerce.kt').read_text())
+   expected=json.loads((ROOT/'evidence/CP-FUNC07/previous-command-sha256.json').read_text())
+-  reviewed=json.loads((ROOT/'evidence/BLOC03/reviewed-command-sha256.json').read_text()) | json.loads((ROOT/'evidence/BLOC05/reviewed-command-sha256.json').read_text()) | json.loads((ROOT/'evidence/BLOC06/reviewed-command-sha256.json').read_text()) | json.loads((ROOT/'evidence/BLOC07/reviewed-command-sha256.json').read_text())
++  reviewed=json.loads((ROOT/'evidence/BLOC03/reviewed-command-sha256.json').read_text()) | json.loads((ROOT/'evidence/BLOC05/reviewed-command-sha256.json').read_text()) | json.loads((ROOT/'evidence/BLOC06/reviewed-command-sha256.json').read_text()) | json.loads((ROOT/'evidence/BLOC07/reviewed-command-sha256.json').read_text()) | json.loads((ROOT/'evidence/AUDIT-B56/reviewed-command-sha256.json').read_text())
+   for name,digest in expected.items():
+    digest=reviewed.get(name,digest)
+    m=re.search(r'    @Synchronized fun '+name+r'\(',source)
+--- B34/Opaline_DEV/tools/test_sector_integration.py
++++ B56/Opaline_DEV/tools/test_sector_integration.py
+@@ -37,7 +37,7 @@
+  def test_fresh_no_date_not_destroyed(self):s=self.m['sectorCommand'];self.assertIn('SectorPolicy.conservation',s);self.assertNotIn('DELETE FROM supplies',s)
+  def test_recipe_exact_scaling(self):self.assertIn('SectorPolicy.scaled(',self.m['sectorCommand'])
+  def test_old_commands_unchanged_unless_explicitly_reviewed(self):
+-  before=json.loads((ROOT/'evidence/BLOC07/previous-command-sha256.json').read_text());reviewed=json.loads((ROOT/'evidence/BLOC07/reviewed-command-sha256.json').read_text())
++  before=json.loads((ROOT/'evidence/BLOC07/previous-command-sha256.json').read_text());reviewed=json.loads((ROOT/'evidence/BLOC07/reviewed-command-sha256.json').read_text()) | json.loads((ROOT/'evidence/AUDIT-B56/reviewed-command-sha256.json').read_text())
+   for n,sha in before.items():self.assertEqual(reviewed.get(n,sha),hashlib.sha256(normalize_command(self.m[n]).encode()).hexdigest(),n)
+  def test_native_sector_navigation(self):self.assertIn('SectorScreen(commerce,sector=session.store.sector',(K/'MainActivity.kt').read_text())
+  def test_photo_data_is_file_with_db_reference_vf5(self):
+--- B34/Opaline_DEV/tools/test_stock_integration.py
++++ B56/Opaline_DEV/tools/test_stock_integration.py
+@@ -1,57 +1,58 @@
++from source_resources import source_with_strings
+ from pathlib import Path
+ import unittest,json
+ ROOT=Path(__file__).resolve().parents[1];K=ROOT/'android-client/app/src/main/java/cm/multicommerce/client'
+ class StockIntegrationTests(unittest.TestCase):
+  def test_v16_schema_is_active(self):
+-  s=(K/'LocalCommerce.kt').read_text();self.assertIn('EncryptedOpenHelper(ctx,name,22)',s);self.assertIn('oldVersion in 1..21 && newVersion==22',s);self.assertIn('if(oldVersion<6)add("stock_schema.sql")',s)
++  s=source_with_strings(K/'LocalCommerce.kt');self.assertIn('EncryptedOpenHelper(ctx,name,22)',s);self.assertIn('oldVersion in 1..21 && newVersion==22',s);self.assertIn('if(oldVersion<6)add("stock_schema.sql")',s)
+  def test_new_mutations_use_transaction_permission_wrapper(self):
+   from command_integrity import commands
+-  methods=commands((K/'LocalCommerce.kt').read_text())
++  methods=commands(source_with_strings(K/'LocalCommerce.kt'))
+   for name in ['isolateStock','decideStockRisk','isolateExpiredStock','locateStock','initializeStock','requestStockTransfer','respondStockTransfer','cancelStockTransfer','dispatchStockTransfer','receiveStockTransfer','reportTransitIncident','startStocktake','saveStocktakeLine','finishStocktake']:
+    self.assertIn('return command(',methods[name],name)
+  def test_transfer_targets_require_narrow_authorization(self):
+-  s=(K/'LocalCommerce.kt').read_text().split('@Synchronized fun transferTargets(',1)[1].split('@Synchronized fun requestStockTransfer(',1)[0]
++  s=source_with_strings(K/'LocalCommerce.kt').split('@Synchronized fun transferTargets(',1)[1].split('@Synchronized fun requestStockTransfer(',1)[0]
+   self.assertLess(s.index('transferAuthorizer!!.invoke'),s.index('SELECT i.product'))
+  def test_transfer_scope_does_not_weaken_normal_authorization(self):
+-  s=(K/'SecurityRepository.kt').read_text();scope=s.split('@Synchronized fun authorizeTransferScope(',1)[1].split('private fun owner(',1)[0]
++  s=source_with_strings(K/'SecurityRepository.kt');scope=s.split('@Synchronized fun authorizeTransferScope(',1)[1].split('private fun owner(',1)[0]
+   self.assertIn('setOf("stock.transfer.send","stock.transfer.receive")',scope);self.assertIn('store(sid).company==store(t.store).company',scope);self.assertIn('permission in rights(role)',scope)
+-  self.assertIn('security.repository.authorizeTransferScope(session.token,store,permission)',(K/'MainActivity.kt').read_text())
++  self.assertIn('security.repository.authorizeTransferScope(session.token,store,permission)',source_with_strings(K/'MainActivity.kt'))
+  def test_risk_decision_precedes_pending_debit(self):
+-  s=(K/'LocalCommerce.kt').read_text().split('@Synchronized fun decideStockRisk(',1)[1].split('@Synchronized fun isolateExpiredStock(',1)[0]
++  s=source_with_strings(K/'LocalCommerce.kt').split('@Synchronized fun decideStockRisk(',1)[1].split('@Synchronized fun isolateExpiredStock(',1)[0]
+   self.assertLess(s.index('INSERT INTO stock_risk_decisions'),s.index('"TO_DECIDE",-qty'))
+  def test_expiry_does_not_confirm_loss(self):
+-  s=(K/'LocalCommerce.kt').read_text().split('@Synchronized fun isolateExpiredStock(',1)[1].split('@Synchronized fun locateStock(',1)[0]
++  s=source_with_strings(K/'LocalCommerce.kt').split('@Synchronized fun isolateExpiredStock(',1)[1].split('@Synchronized fun locateStock(',1)[0]
+   self.assertIn('"lossConfirmed" to false',s);self.assertNotIn('INSERT INTO stock_risk_decisions',s)
+  def test_fresh_without_date_never_automatically_discarded(self):
+   s=(K/'StockPolicy.java').read_text();self.assertIn('date!=null&&!date.isEmpty()',s)
+  def test_initialization_requires_empty_store(self):
+-  s=(K/'LocalCommerce.kt').read_text().split('@Synchronized fun initializeStock(',1)[1].split('private fun transferRow(',1)[0]
++  s=source_with_strings(K/'LocalCommerce.kt').split('@Synchronized fun initializeStock(',1)[1].split('private fun transferRow(',1)[0]
+   self.assertIn('SELECT COUNT(*) FROM movements WHERE store=?',s);self.assertIn('STOCK_ALREADY_INITIALIZED',s)
+  def test_transfer_never_overwrites_destination_price(self):
+-  s=(K/'LocalCommerce.kt').read_text().split('@Synchronized fun requestStockTransfer(',1)[1].split('private fun stocktakeRow(',1)[0]
++  s=source_with_strings(K/'LocalCommerce.kt').split('@Synchronized fun requestStockTransfer(',1)[1].split('private fun stocktakeRow(',1)[0]
+   self.assertNotIn('UPDATE catalog_items',s);self.assertNotIn('UPDATE products',s);self.assertIn('"originCost" to originCost',s)
+  def test_transfer_remaining_accounts_for_incidents(self):
+-  s=(K/'LocalCommerce.kt').read_text().split('private fun transferRemaining(',1)[1].split('private fun transferUpdate(',1)[0]
++  s=source_with_strings(K/'LocalCommerce.kt').split('private fun transferRemaining(',1)[1].split('private fun transferUpdate(',1)[0]
+   self.assertIn('stock_transfer_receipts',s);self.assertIn('stock_transfer_incidents',s)
+  def test_legacy_counts_now_open_risk_cases(self):
+   from command_integrity import commands
+-  methods=commands((K/'LocalCommerce.kt').read_text())
++  methods=commands(source_with_strings(K/'LocalCommerce.kt'))
+   for name in ['countStock','finishInventory']:self.assertIn('riskInsert(',methods[name]);self.assertIn('auth("stock.risk.decide")',methods[name])
+  def test_stocktake_rejects_movement_conflict_before_writes(self):
+-  s=(K/'LocalCommerce.kt').read_text().split('@Synchronized fun finishStocktake(',1)[1].split('@Synchronized fun stocktakeView(',1)[0]
++  s=source_with_strings(K/'LocalCommerce.kt').split('@Synchronized fun finishStocktake(',1)[1].split('@Synchronized fun stocktakeView(',1)[0]
+   self.assertLess(s.index('STOCKTAKE_RECOUNT_REQUIRED'),s.index('stockMove('));self.assertIn('STOCKTAKE_PENDING_DECISION_REQUIRED',s)
+  def test_stock_state_is_session_owned_and_cleared(self):
+-  s=(K/'CommerceWorkspaceState.kt').read_text();self.assertIn('val stockOps=StockWorkspace()',s);self.assertIn('stockOps.clear()',s)
+-  s=(K/'StockScreens.kt').read_text();self.assertIn('transferDraft?.clear()',s);self.assertIn('form?.clear()',s)
++  s=source_with_strings(K/'CommerceWorkspaceState.kt');self.assertIn('val stockOps=StockWorkspace()',s);self.assertIn('stockOps.clear()',s)
++  s=source_with_strings(K/'StockScreens.kt');self.assertIn('transferDraft?.clear()',s);self.assertIn('form?.clear()',s)
+  def test_ui_routes_and_legacy_consultation_preserved(self):
+   # La consultation détaillée survit comme fiche produit ouverte depuis
+   # un lot (« Voir la fiche du produit », chantier 2 ter).
+-  s=(K/'MainActivity.kt').read_text();self.assertIn('StockOperationsScreen(commerce,security.state.overview?.stores',s)
+-  s=(K/'StockScreens.kt').read_text();self.assertIn('Text("Voir la fiche du produit")',s);self.assertIn('Fiche du produit',s)
++  s=source_with_strings(K/'MainActivity.kt');self.assertIn('StockOperationsScreen(commerce,security.state.overview?.stores',s)
++  s=source_with_strings(K/'StockScreens.kt');self.assertIn('Text("Voir la fiche du produit")',s);self.assertIn('Fiche du produit',s)
+  def test_fefo_does_not_sell_or_change_valuation(self):
+-  s=(K/'LocalCommerce.kt').read_text().split('@Synchronized fun stockFefo(',1)[1].split('@Synchronized fun initializeStock(',1)[0]
++  s=source_with_strings(K/'LocalCommerce.kt').split('@Synchronized fun stockFefo(',1)[1].split('@Synchronized fun initializeStock(',1)[0]
+   self.assertIn('"valuationMethodChanged" to false',s);self.assertNotIn('write(',s)
+  def test_cost_data_redacted_for_stock_only_readers(self):
+-  s=(K/'LocalCommerce.kt').read_text().split('@Synchronized fun stockOperationsView(',1)[1].split('private fun costPeriod(',1)[0]
++  s=source_with_strings(K/'LocalCommerce.kt').split('@Synchronized fun stockOperationsView(',1)[1].split('private fun costPeriod(',1)[0]
+   self.assertIn('if(!allowed("cost.read"))it.remove("cost_json")',s);self.assertIn('if(allowed("cost.read"))one("SELECT * FROM stock_transfer_costs',s)
+ if __name__=='__main__':unittest.main()
+--- B34/Opaline_DEV/tools/test_workspace_lifecycle.py
++++ B56/Opaline_DEV/tools/test_workspace_lifecycle.py
+@@ -10,7 +10,7 @@
+   # chargement unique, modèle de facture dérivé des prefs) — la liste
+   # exacte est assertée : aucun champ de session ne doit s'y rajouter
+   # en local, et aucun nouvel état local ne doit y apparaître sans revue.
+-  self.assertEqual(['coveredSectors','invoiceLoadTried','invoiceTemplateName',
++  self.assertEqual(['coveredSectors','createInternationalCustomer','invoiceLoadTried','invoiceTemplateName',
+    'reportLoadTried','saleSheetCatalog','saleSheetError','saleSheetItem',
+    'saleSheetQty','searchOpen','settingsCountry','settingsCurrency'],
+    sorted(set(re.findall(r'var (\w+) by remember(?:Saveable)?',source))))
+--- B34/Opaline_DEV/tools/validate_android_b56.sh
++++ B56/Opaline_DEV/tools/validate_android_b56.sh
+@@ -0,0 +1,22 @@
++#!/bin/sh
++# Build/lint/unit tests are separate from device acceptance. No production data is changed.
++set -eu
++ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
++mkdir -p "$ROOT/evidence/AUDIT-B56/local-android"
++cd "$ROOT/android-client"
++sh ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug > "$ROOT/evidence/AUDIT-B56/local-android/build.log" 2>&1 || {
++  cat "$ROOT/evidence/AUDIT-B56/local-android/build.log"
++  printf '%s\n' 'ANDROID_BUILD_FAILED_OR_BLOCKED. No release certification.'
++  exit 1
++}
++printf '%s\n' 'BUILD_LINT_UNIT_PASS. Device acceptance still required.'
++if [ "${RUN_DEVICE_TESTS:-0}" = 1 ]; then
++  sh ./gradlew :app:connectedDebugAndroidTest > "$ROOT/evidence/AUDIT-B56/local-android/instrumentation.log" 2>&1 || {
++    cat "$ROOT/evidence/AUDIT-B56/local-android/instrumentation.log"
++    printf '%s\n' 'DEVICE_TESTS_FAILED_OR_BLOCKED. No release certification.'
++    exit 2
++  }
++  printf '%s\n' 'INSTRUMENTATION_PASS. Complete manual acceptance matrix before deployment.'
++else
++  printf '%s\n' 'DEVICE_TESTS_NOT_RUN. Set RUN_DEVICE_TESTS=1 with a test device/emulator to run them.'
++fi

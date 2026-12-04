@@ -1,0 +1,62 @@
+test_document_scope_signature_and_hash (test_audit_b34.IntegrationChecks.test_document_scope_signature_and_hash) ... ok
+test_document_wired_to_hosts (test_audit_b34.IntegrationChecks.test_document_wired_to_hosts) ... ok
+test_expense_atomic (test_audit_b34.IntegrationChecks.test_expense_atomic) ... ok
+test_generic_void_cannot_bypass_expense (test_audit_b34.IntegrationChecks.test_generic_void_cannot_bypass_expense) ... ok
+test_iso_runtime_sets (test_audit_b34.IntegrationChecks.test_iso_runtime_sets) ... ok
+test_language_not_ledger (test_audit_b34.IntegrationChecks.test_language_not_ledger) ... ok
+test_lexical_all_kotlin (test_audit_b34.IntegrationChecks.test_lexical_all_kotlin) ... ok
+test_new_mutations_transactional (test_audit_b34.IntegrationChecks.test_new_mutations_transactional) ... ok
+test_no_external_uri_as_document_storage (test_audit_b34.IntegrationChecks.test_no_external_uri_as_document_storage) ... ok
+test_payment_no_second_cost_source (test_audit_b34.IntegrationChecks.test_payment_no_second_cost_source) ... ok
+test_profile_lock_and_revision (test_audit_b34.IntegrationChecks.test_profile_lock_and_revision) ... ok
+test_reference_consumers (test_audit_b34.IntegrationChecks.test_reference_consumers) ... ok
+test_renderers_use_snapshot_template (test_audit_b34.IntegrationChecks.test_renderers_use_snapshot_template) ... ok
+test_reports_distinguish_partial_periods (test_audit_b34.IntegrationChecks.test_reports_distinguish_partial_periods) ... ok
+test_resource_parity_and_references (test_audit_b34.IntegrationChecks.test_resource_parity_and_references) ... ok
+test_sale_snapshots_only_locked_profile (test_audit_b34.IntegrationChecks.test_sale_snapshots_only_locked_profile) ... ok
+test_translation_coverage_honest (test_audit_b34.IntegrationChecks.test_translation_coverage_honest) ... ok
+test_version22 (test_audit_b34.IntegrationChecks.test_version22) ... ok
+test_void_uses_reversal_not_delete (test_audit_b34.IntegrationChecks.test_void_uses_reversal_not_delete) ... ok
+test_governance_policy (test_audit_b34.ProductionJavaChecks.test_governance_policy) ... ok
+test_all_literal_sql_prepares (test_audit_b34.SqlChecks.test_all_literal_sql_prepares) ... ok
+test_bad_cadence (test_audit_b34.SqlChecks.test_bad_cadence) ... ok
+test_bad_method (test_audit_b34.SqlChecks.test_bad_method) ... ok
+test_bad_scope (test_audit_b34.SqlChecks.test_bad_scope) ... ok
+test_chunk_immutable (test_audit_b34.SqlChecks.test_chunk_immutable) ... ok
+test_document_bad_type (test_audit_b34.SqlChecks.test_document_bad_type) ... ok
+test_document_chunk_cap (test_audit_b34.SqlChecks.test_document_chunk_cap) ... ok
+test_document_chunk_roundtrip (test_audit_b34.SqlChecks.test_document_chunk_roundtrip) ... ok
+test_document_empty (test_audit_b34.SqlChecks.test_document_empty) ... ok
+test_document_immutable (test_audit_b34.SqlChecks.test_document_immutable) ... ok
+test_document_metadata (test_audit_b34.SqlChecks.test_document_metadata) ... ok
+test_document_size_cap (test_audit_b34.SqlChecks.test_document_size_cap) ... ok
+test_document_void_is_auditable (test_audit_b34.SqlChecks.test_document_void_is_auditable) ... ok
+test_duplicate_occurrence (test_audit_b34.SqlChecks.test_duplicate_occurrence) ... ok
+test_expense_counted_once (test_audit_b34.SqlChecks.test_expense_counted_once) ... ok
+test_four_methods (test_audit_b34.SqlChecks.test_four_methods) ... ok
+test_fresh_schema (test_audit_b34.SqlChecks.test_fresh_schema) ... ok
+test_immutable_expense (test_audit_b34.SqlChecks.test_immutable_expense) ... ok
+test_immutable_payment (test_audit_b34.SqlChecks.test_immutable_payment) ... ok
+test_migration_preserves_b12 (test_audit_b34.SqlChecks.test_migration_preserves_b12) ... ok
+test_migration_repeatable (test_audit_b34.SqlChecks.test_migration_repeatable) ... ok
+test_negative_payment (test_audit_b34.SqlChecks.test_negative_payment) ... ok
+test_overpayment (test_audit_b34.SqlChecks.test_overpayment) ... ok
+test_partial_payment (test_audit_b34.SqlChecks.test_partial_payment) ... ok
+test_payment_rollback (test_audit_b34.SqlChecks.test_payment_rollback) ... ok
+test_profile_model_enum (test_audit_b34.SqlChecks.test_profile_model_enum) ... ok
+test_profile_store_isolation (test_audit_b34.SqlChecks.test_profile_store_isolation) ... ok
+test_reference_archive_retains_identity (test_audit_b34.SqlChecks.test_reference_archive_retains_identity) ... ok
+test_reference_bad_kind (test_audit_b34.SqlChecks.test_reference_bad_kind) ... ok
+test_reference_scoped (test_audit_b34.SqlChecks.test_reference_scoped) ... ok
+test_rule_is_not_a_cash_payment (test_audit_b34.SqlChecks.test_rule_is_not_a_cash_payment) ... ok
+test_store_scope (test_audit_b34.SqlChecks.test_store_scope) ... ok
+test_two_payments_exact (test_audit_b34.SqlChecks.test_two_payments_exact) ... ok
+test_unknown_expense (test_audit_b34.SqlChecks.test_unknown_expense) ... ok
+test_void_payment_denied (test_audit_b34.SqlChecks.test_void_payment_denied) ... ok
+test_zero_payment (test_audit_b34.SqlChecks.test_zero_payment) ... ok
+
+----------------------------------------------------------------------
+Ran 56 tests in 61.260s
+
+OK
+PASS 8662 production governance assertions

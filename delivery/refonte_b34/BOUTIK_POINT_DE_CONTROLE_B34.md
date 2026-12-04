@@ -1,0 +1,15 @@
+# BoutiK 0.8.9-B34 | Point de contrôle cumulatif
+
+Référence de départ : 0.8.8-B12, code 101. Livraison B34 : code 102, schéma local 24. Les dossiers de preuve des livraisons précédentes restent historiques.
+
+## Décisions et raccordements
+
+- **Charges** : un dialogue unique a été préféré à trois formulaires indépendants. Type, montant et création d’un type utilisent les mêmes gestes. Chaque portée garde son contrat : ventilation au lot, frais directs par article/variante/format, période et nature pour la boutique. Pas de second moteur de coût. Une charge n’est pas à elle seule une sortie de fonds.
+- **Annulation** : le reliquat est clôturé après confirmation de l’impact par ligne et contrôle de la révision. Le journal conserve quantités, montant d’achat connu et total des acomptes. Quantités reçues, coûts déjà enregistrés et références de justificatifs ne sont pas réécrits. L’annulation d’une quantité ne constitue pas un avoir du fournisseur. Si un avoir ou un remboursement est réellement reçu, le saisir au compte fournisseur avec sa référence. Le coût d’achat historique et la somme réellement versée restent distincts.
+- **Financement** : un journal distinct, en ajout seulement, plutôt qu’une caisse fictive. Le capital initial, les apports, retraits, transferts d’ouverture, règlements et remboursements se suivent par magasin et moyen. Les sorties sont bornées par le solde de leur moyen; l’origine externe trace un règlement réellement effectué sans toucher à la trésorerie. La caisse de session reste dédiée à ses propres opérations.
+- **Paiement fournisseur** : le compte enregistre le montant réellement payé en une seule écriture; l’achat distingue imputé, restant et avance. Le registre de financement et le compte fournisseur sont modifiés dans la même transaction d’achat; un défaut de fonds annule l’ensemble. Le paiement à zéro ne requiert pas de taux de paiement, indépendamment du taux éventuellement nécessaire à l’acquisition. Le remboursement réel reste distinct d’un avoir et tout encaissement de vente garde ses protections existantes. L’ancien rapprochement de caisse n’est pas offert pour un paiement déjà enregistré par le nouveau circuit.
+- **Migration** : la base 23 vers 24 ajoute le journal sans reconstituer des soldes historiques incertains. Renseigner les fonds effectivement disponibles à l’initialisation. Le code de vente et la ventilation existante des charges sont réutilisés.
+
+## Vérification
+
+73 contrôles ciblés exécutés et réussis : calcul JVM zéro/partiel/exact/excédentaire, SQL de production, migration SQLite de la structure, isolation et immutabilité du journal, raccordements et régressions B12. Deux analyses structurelles héritées requérant Tree-sitter ne sont pas exécutées; elles restent disponibles dans le projet. La chaîne Gradle n’a pas compilé le module : la première récupération de Gradle 9.1.0 échoue, avant Kotlin. Aucun APK, lint ou test sur appareil déclaré valide. Les nouveaux tests du dépôt Android sont fournis, non exécutés.

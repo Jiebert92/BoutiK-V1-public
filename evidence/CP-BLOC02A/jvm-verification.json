@@ -1,0 +1,12 @@
+{
+  "production_java_compiled": true,
+  "jvm_checks_passed": 34,
+  "independent_pbkdf2_vector_pass": true,
+  "android_compiled": false,
+  "source_sha256": {
+    "android-client/app/src/main/java/cm/multicommerce/client/SessionLedger.java": "73374243d76332743de20ab80ba9927227c5e7df8dfffa9189caa191b8d39d82",
+    "android-client/app/src/main/java/cm/multicommerce/client/AccessRequestGate.java": "85c498e0ce75421440f36481dc1050a56abc617fda3218ee24e39387c3a89bf1",
+    "android-client/app/src/main/java/cm/multicommerce/client/PasswordHasher.java": "b6d54585f3c92d2639f7bc8ff3603cfba7cb92250d1700605fc5734953cbd77a",
+    "tests-jvm/AccessCoreChecks.java": "7481d0a9c0dd85a5fba78d2f703096c3bda3e5d633ce9b40a1a9820cb19d1769"
+  }
+}

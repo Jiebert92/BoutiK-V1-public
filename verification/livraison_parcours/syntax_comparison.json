@@ -1,0 +1,12 @@
+{
+  "baseline_flagged_files": [
+    "AccessScreens.kt",
+    "TestDatabaseFiles.kt"
+  ],
+  "delivery_flagged_files": [
+    "AccessScreens.kt",
+    "TestDatabaseFiles.kt"
+  ],
+  "new_flagged_files": [],
+  "note": "Analyse syntaxique comparative uniquement, pas une compilation Kotlin."
+}

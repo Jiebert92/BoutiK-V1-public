@@ -1,0 +1,7 @@
+## 4. Ce qui n’est pas terminé
+Le bloc 2 n’est pas clôturé. Restent notamment : compilation et recette Android, exécution des tests instrumentés et des migrations sur appareil, découpage complet des états commerciaux de MainActivity, protection intégrale des bases, récupération du compte propriétaire, gestion complète de plusieurs entreprises, revue de sécurité et performances.
+Le Keystore protège le vérificateur, pas l’ensemble de SQLite. La limitation persistante des essais utilise encore l’heure civile de l’appareil. La résistance à un appareil compromis n’est pas établie.
+Le verrou partagé sérialise les transactions locales ; il ne rend pas les deux bases atomiques face à une panne ni ne constitue un protocole de synchronisation. Les opérations longues peuvent retarder une révocation : mesurer cette latence sur les appareils cibles. Les lectures ne sont pas toutes encapsulées dans une vue transactionnelle unique ; elles restent contrôlées par session et périmètre, avec recette native à effectuer.
+La pagination est locale sur les données déjà chargées. Les limites de lecture préexistantes, les grands catalogues et la conservation des formulaires après erreur asynchrone restent à traiter.
+Aucune nouvelle animation ni modification de charte dans cette tranche. Les corrections de relief, la compacité et les aides progressives précédentes sont conservées ; leur conformité native reste à vérifier.
+

@@ -1,0 +1,14 @@
+{
+  "kotlin_grammar_files": 24,
+  "kotlin_grammar_pass": true,
+  "android_compiled": false,
+  "apk_generated": false,
+  "security_sql_prepared": 43,
+  "xml_parse_pass": true,
+  "source_suite": {
+    "total": 46,
+    "passed": 43,
+    "failed": 3
+  },
+  "native_security_tests_executed": false
+}

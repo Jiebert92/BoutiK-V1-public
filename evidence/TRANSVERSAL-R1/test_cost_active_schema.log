@@ -1,0 +1,15 @@
+test_actual_cannot_feed_budget_reference (test_cost_active_schema.ActiveCostSchemaTests.test_actual_cannot_feed_budget_reference) ... ok
+test_budget_cannot_feed_actual_reference (test_cost_active_schema.ActiveCostSchemaTests.test_budget_cannot_feed_actual_reference) ... ok
+test_budget_reference_can_publish (test_cost_active_schema.ActiveCostSchemaTests.test_budget_reference_can_publish) ... ok
+test_closed_period_blocks_retroactive_reference (test_cost_active_schema.ActiveCostSchemaTests.test_closed_period_blocks_retroactive_reference) ... ok
+test_company_share_history_is_immutable (test_cost_active_schema.ActiveCostSchemaTests.test_company_share_history_is_immutable) ... ok
+test_company_shares_do_not_change_source_amount (test_cost_active_schema.ActiveCostSchemaTests.test_company_shares_do_not_change_source_amount) ... ok
+test_landed_version_is_immutable (test_cost_active_schema.ActiveCostSchemaTests.test_landed_version_is_immutable) ... ok
+test_landed_wrong_store_denied (test_cost_active_schema.ActiveCostSchemaTests.test_landed_wrong_store_denied) ... ok
+test_void_preserves_original_source (test_cost_active_schema.ActiveCostSchemaTests.test_void_preserves_original_source) ... ok
+test_void_record_is_immutable (test_cost_active_schema.ActiveCostSchemaTests.test_void_record_is_immutable) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 6.107s
+
+OK

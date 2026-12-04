@@ -1,0 +1,48 @@
+{
+  "phase": "build",
+  "source_sha256": "14cb8f94c4da7a869563e6de69b007eecfc6bb672985503eb887d9a4583411d3",
+  "timestamp_utc": "2026-11-22T03:27:45.886764+00:00",
+  "status": "PASS",
+  "commands": [
+    {
+      "argv": [
+        "/home/hatch/workspace/android-env/gradle-9.1.0/bin/gradle",
+        "--version"
+      ],
+      "exit_code": 0,
+      "log": "gradle-version.log"
+    },
+    {
+      "argv": [
+        "/home/hatch/workspace/android-env/gradle-9.1.0/bin/gradle",
+        "--no-daemon",
+        "--console=plain",
+        "--stacktrace",
+        "clean",
+        ":app:assembleDebug",
+        ":app:testDebugUnitTest",
+        ":app:lintDebug",
+        ":app:assembleDebugAndroidTest"
+      ],
+      "exit_code": 0,
+      "log": "build.log"
+    }
+  ],
+  "reason": null,
+  "tests": {
+    "files": 4,
+    "tests": 30,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "apk": {
+    "path": "android-client/app/build/outputs/apk/debug/app-debug.apk",
+    "sha256": "7fcd32b44e41ef1006efed4ff9a187fce167ab28d09c39157e819d82ad2c77b9",
+    "bytes": 35064158
+  },
+  "lint": {
+    "errors": 0,
+    "warnings": 31
+  }
+}

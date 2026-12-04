@@ -1,0 +1,70 @@
+﻿decision_id,source,statut_source,statut_cette_tranche,destination,preuve_locale_partielle,reste_a_faire
+DOC-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Continuité,,Voir spécification ; aucune implémentation complète revendiquée
+DOC-002,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Continuité,,Voir spécification ; aucune implémentation complète revendiquée
+DOC-003,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Continuité,,Voir spécification ; aucune implémentation complète revendiquée
+DOC-004,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Continuité,,Voir spécification ; aucune implémentation complète revendiquée
+RUN-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Audit et gates,,Voir spécification ; aucune implémentation complète revendiquée
+RUN-002,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Audit et gates,,Voir spécification ; aucune implémentation complète revendiquée
+RUN-003,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Audit et gates,,Voir spécification ; aucune implémentation complète revendiquée
+RUN-004,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Audit et gates,,Voir spécification ; aucune implémentation complète revendiquée
+VIS-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Transversal,,Voir spécification ; aucune implémentation complète revendiquée
+VIS-002,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Transversal,,Voir spécification ; aucune implémentation complète revendiquée
+VIS-003,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Transversal,,Voir spécification ; aucune implémentation complète revendiquée
+SCP-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Périmètre,,Voir spécification ; aucune implémentation complète revendiquée
+SCP-002,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,OUVERTE_NON_BLOQUANTE,OUVERT_NON_FIGE,Périmètre,,Voir spécification ; aucune implémentation complète revendiquée
+ORG-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Réglages / Établissements,,Voir spécification ; aucune implémentation complète revendiquée
+ORG-002,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Réglages / Établissements,,Voir spécification ; aucune implémentation complète revendiquée
+MOD-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Réglages / Configuration,,Voir spécification ; aucune implémentation complète revendiquée
+MOD-002,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Réglages / Configuration,,Voir spécification ; aucune implémentation complète revendiquée
+USR-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,PROTOTYPE_PARTIEL_TESTE,Réglages / Utilisateurs,test_permission_denied;test_store_scope,Recette native et couverture détaillée non acquises
+USR-002,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Réglages / Utilisateurs,,Voir spécification ; aucune implémentation complète revendiquée
+AUD-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,PROTOTYPE_PARTIEL_TESTE,Journal,test_audit_context;test_audit_cannot_delete,Recette native et couverture détaillée non acquises
+ALT-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Alertes,,Voir spécification ; aucune implémentation complète revendiquée
+ALT-002,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Alertes,,Voir spécification ; aucune implémentation complète revendiquée
+DSH-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Accueil,,Voir spécification ; aucune implémentation complète revendiquée
+SAL-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,PROTOTYPE_PARTIEL_TESTE,Vendre / Facture,test_price_negotiated_not_catalog,Recette native et couverture détaillée non acquises
+SAL-002,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,PROTOTYPE_PARTIEL_TESTE,Vendre / Facture,test_anonymous_invoice;test_atomic_rollback;test_sale_idempotent,Recette native et couverture détaillée non acquises
+CSH-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Ma caisse,,Voir spécification ; aucune implémentation complète revendiquée
+CLI-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,PROTOTYPE_PARTIEL_TESTE,Comptes / Clients,test_anonymous_credit_denied;test_credit_permission,Recette native et couverture détaillée non acquises
+CLI-002,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,PROTOTYPE_PARTIEL_TESTE,Comptes / Clients,test_customer_balance_derived;test_payment_idempotent,Recette native et couverture détaillée non acquises
+CLI-003,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Comptes / Clients,,Voir spécification ; aucune implémentation complète revendiquée
+SUP-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Comptes / Fournisseurs,,Voir spécification ; aucune implémentation complète revendiquée
+BUY-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Achats / Réceptions,,Voir spécification ; aucune implémentation complète revendiquée
+BUY-002,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,PROTOTYPE_PARTIEL_TESTE,Achats / Réceptions,test_receipt_partition;test_partial_receipts;test_over_receipt,Recette native et couverture détaillée non acquises
+CAT-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Catalogue,,Voir spécification ; aucune implémentation complète revendiquée
+CAT-002,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Catalogue,,Voir spécification ; aucune implémentation complète revendiquée
+CAT-003,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Catalogue,,Voir spécification ; aucune implémentation complète revendiquée
+CAT-004,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Catalogue,,Voir spécification ; aucune implémentation complète revendiquée
+PKG-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,PROTOTYPE_PARTIEL_TESTE,Catalogue / Conditionnements,test_native_preserved,Recette native et couverture détaillée non acquises
+LOT-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,PROTOTYPE_PARTIEL_TESTE,Achats / Lots,test_multi_supplier_same_lot,Recette native et couverture détaillée non acquises
+CST-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Rapports / Coûts,,Voir spécification ; aucune implémentation complète revendiquée
+CST-002,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Rapports / Coûts,,Voir spécification ; aucune implémentation complète revendiquée
+CST-003,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Rapports / Coûts,,Voir spécification ; aucune implémentation complète revendiquée
+CST-004,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Rapports / Coûts,,Voir spécification ; aucune implémentation complète revendiquée
+CST-005,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Rapports / Coûts,,Voir spécification ; aucune implémentation complète revendiquée
+CST-006,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Rapports / Coûts,,Voir spécification ; aucune implémentation complète revendiquée
+STK-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,PROTOTYPE_PARTIEL_TESTE,Stock,test_order_does_not_increase_stock;test_oversell;test_movement_immutable,Recette native et couverture détaillée non acquises
+STK-002,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,PROTOTYPE_PARTIEL_TESTE,Stock,test_held_stock_not_sellable,Recette native et couverture détaillée non acquises
+TRF-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Stock / Transferts,,Voir spécification ; aucune implémentation complète revendiquée
+INV-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Stock / Inventaires,,Voir spécification ; aucune implémentation complète revendiquée
+STS-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,PROTOTYPE_PARTIEL_TESTE,Stock / À statuer,test_hold_is_not_loss,Recette native et couverture détaillée non acquises
+BAR-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Mon métier / Bar & Restaurant,,Voir spécification ; aucune implémentation complète revendiquée
+HRD-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Mon métier / Quincaillerie,,Voir spécification ; aucune implémentation complète revendiquée
+FAS-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Mon métier / Mode & Shopping,,Voir spécification ; aucune implémentation complète revendiquée
+HTC-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Mon métier / High-Tech,,Voir spécification ; aucune implémentation complète revendiquée
+FOD-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Mon métier / Alimentation,,Voir spécification ; aucune implémentation complète revendiquée
+SYN-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,PROVISOIRE,PROTOTYPE_PARTIEL_TESTE,Réglages / Synchronisation,test_sale_idempotent;test_concurrent_last_unit,Recette native et couverture détaillée non acquises
+SYN-002,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,OUVERTE_NON_BLOQUANTE,OUVERT_NON_FIGE,Réglages / Synchronisation,,Voir spécification ; aucune implémentation complète revendiquée
+EXP-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Rapports / Imports-Exports,,Voir spécification ; aucune implémentation complète revendiquée
+EXP-002,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Rapports / Imports-Exports,,Voir spécification ; aucune implémentation complète revendiquée
+BKP-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,PROTOTYPE_PARTIEL_TESTE,Réglages / Sauvegarde,test_reopen_persistence;test_draft_no_business_impact,Recette native et couverture détaillée non acquises
+BKP-002,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,OUVERTE_NON_BLOQUANTE,OUVERT_NON_FIGE,Réglages / Sauvegarde,,Voir spécification ; aucune implémentation complète revendiquée
+LIC-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Client / Licence et Administrateur / Activations,,Voir spécification ; aucune implémentation complète revendiquée
+LIC-002,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Client / Licence et Administrateur / Activations,,Voir spécification ; aucune implémentation complète revendiquée
+LIC-003,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,VERROUILLEE,SPECIFICATION_OU_CADRAGE_SEULEMENT,Client / Licence et Administrateur / Activations,,Voir spécification ; aucune implémentation complète revendiquée
+TAX-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,HORS_V1,EXCLUSION_MAINTENUE,Hors V1,,Voir spécification ; aucune implémentation complète revendiquée
+TAX-002,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,HORS_V1,EXCLUSION_MAINTENUE,Hors V1,,Voir spécification ; aucune implémentation complète revendiquée
+UX-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,ARBITRAGE_REQUIS,REMPLACE_PAR_VALIDATION_PROPRIETAIRE_CP_OP11,Charte Opaline CP-OP11,,Voir spécification ; aucune implémentation complète revendiquée
+TEC-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,OUVERTE_NON_BLOQUANTE,OUVERT_NON_FIGE,Architecture,,Voir spécification ; aucune implémentation complète revendiquée
+LNG-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,OUVERTE_NON_BLOQUANTE,OUVERT_NON_FIGE,Internationalisation,,Voir spécification ; aucune implémentation complète revendiquée
+EXT-001,MATRICE_DECISIONS_CP-A01.md / baseline v6.2,OUVERTE_NON_BLOQUANTE,OUVERT_NON_FIGE,Extensions différées,,Voir spécification ; aucune implémentation complète revendiquée

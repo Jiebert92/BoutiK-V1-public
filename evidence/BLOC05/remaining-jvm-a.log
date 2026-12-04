@@ -1,0 +1,17 @@
+test_business_protected (test_audit01_sources.Audit01Sources.test_business_protected) ... ok
+test_existing_commands_unchanged (test_read_sources.ReadSourceTests.test_existing_commands_unchanged) ... ok
+test_actual_production_policy_on_jvm (test_catalog_policy.CatalogPolicyTests.test_actual_production_policy_on_jvm) ... ok
+test_activity_no_longer_owns_worker_or_snapshot (test_commerce_execution.CommerceExecutionTests.test_activity_no_longer_owns_worker_or_snapshot) ... ok
+test_actual_production_engine_compiles_and_runs (test_commerce_execution.CommerceExecutionTests.test_actual_production_engine_compiles_and_runs) ... ok
+test_initial_cursor_matches_repository (test_commerce_execution.CommerceExecutionTests.test_initial_cursor_matches_repository) ... ok
+test_inventory_read_is_outside_committed_command (test_commerce_execution.CommerceExecutionTests.test_inventory_read_is_outside_committed_command) ... ok
+test_read_callbacks_are_published_on_main (test_commerce_execution.CommerceExecutionTests.test_read_callbacks_are_published_on_main) ... ok
+test_read_requests_freeze_arguments_before_worker (test_commerce_execution.CommerceExecutionTests.test_read_requests_freeze_arguments_before_worker) ... ok
+test_vm_closes_repository_after_queued_work (test_commerce_execution.CommerceExecutionTests.test_vm_closes_repository_after_queued_work) ... ok
+test_vm_suppresses_results_after_session_lock (test_commerce_execution.CommerceExecutionTests.test_vm_suppresses_results_after_session_lock) ... ok
+test_actual_production_engine_on_jvm (test_cost_engine.CostEngineTests.test_actual_production_engine_on_jvm) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 29.142s
+
+OK

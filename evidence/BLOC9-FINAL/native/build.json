@@ -1,0 +1,32 @@
+{
+  "phase": "build",
+  "source_sha256": "67a69b60cd8c173eda35742bb016bb6790d1193efa6066b12f131159876e46ba",
+  "timestamp_utc": "2026-11-22T06:18:16.058240+00:00",
+  "status": "FAIL",
+  "commands": [
+    {
+      "argv": [
+        "/home/hatch/workspace/android-env/gradle-9.1.0/bin/gradle",
+        "--version"
+      ],
+      "exit_code": 0,
+      "log": "gradle-version.log"
+    },
+    {
+      "argv": [
+        "/home/hatch/workspace/android-env/gradle-9.1.0/bin/gradle",
+        "--no-daemon",
+        "--console=plain",
+        "--stacktrace",
+        "clean",
+        ":app:assembleDebug",
+        ":app:testDebugUnitTest",
+        ":app:lintDebug",
+        ":app:assembleDebugAndroidTest"
+      ],
+      "exit_code": 1,
+      "log": "build.log"
+    }
+  ],
+  "reason": "NATIVE_TASK_FAILED"
+}

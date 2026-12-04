@@ -1,0 +1,61 @@
+test_actual_production_java_geometry (tools.test_floor_corrections12.FloorCorrections12.test_actual_production_java_geometry) ... PASS 359 production geometry assertions
+ok
+test_permissions_revision_and_transaction_boundary (tools.test_floor_corrections12.FloorCorrections12.test_permissions_revision_and_transaction_boundary) ... ok
+test_physical_transfer_does_not_mutate_bills (tools.test_floor_corrections12.FloorCorrections12.test_physical_transfer_does_not_mutate_bills) ... ok
+test_revision_and_store_predicate_prevent_wrong_update (tools.test_floor_corrections12.FloorCorrections12.test_revision_and_store_predicate_prevent_wrong_update) ... ok
+test_rotation_persists_without_capacity_change (tools.test_floor_corrections12.FloorCorrections12.test_rotation_persists_without_capacity_change) ... ok
+test_same_geometry_for_render_and_drop (tools.test_floor_corrections12.FloorCorrections12.test_same_geometry_for_render_and_drop) ... ok
+test_sql_pair_rolls_back_on_second_write_failure (tools.test_floor_corrections12.FloorCorrections12.test_sql_pair_rolls_back_on_second_write_failure) ... ok
+test_table_guards_are_in_document_branch_not_details (tools.test_floor_corrections12.FloorCorrections12.test_table_guards_are_in_document_branch_not_details) ... ok
+test_ui_routes_rotation_and_transfer (tools.test_floor_corrections12.FloorCorrections12.test_ui_routes_rotation_and_transfer) ... ok
+test_zero_chair_table_is_not_drawn_with_phantom_chair (tools.test_floor_corrections12.FloorCorrections12.test_zero_chair_table_is_not_drawn_with_phantom_chair) ... ok
+test_all_new_literal_sql_prepares (tools.test_sector_schema.SectorSchemaTests.test_all_new_literal_sql_prepares) ... ok
+test_batch_is_distinct_from_supply_lot (tools.test_sector_schema.SectorSchemaTests.test_batch_is_distinct_from_supply_lot) ... ok
+test_closed_session_cannot_reopen (tools.test_sector_schema.SectorSchemaTests.test_closed_session_cannot_reopen) ... ok
+test_consumption_cannot_duplicate (tools.test_sector_schema.SectorSchemaTests.test_consumption_cannot_duplicate) ... ok
+test_container_compartments_independent (tools.test_sector_schema.SectorSchemaTests.test_container_compartments_independent) ... ok
+test_container_negative_denied (tools.test_sector_schema.SectorSchemaTests.test_container_negative_denied) ... ok
+test_container_store_independent (tools.test_sector_schema.SectorSchemaTests.test_container_store_independent) ... ok
+test_food_cross_store_denied (tools.test_sector_schema.SectorSchemaTests.test_food_cross_store_denied) ... ok
+test_food_immutable (tools.test_sector_schema.SectorSchemaTests.test_food_immutable) ... ok
+test_identity_immutable (tools.test_sector_schema.SectorSchemaTests.test_identity_immutable) ... ok
+test_imei_unique_across_stores (tools.test_sector_schema.SectorSchemaTests.test_imei_unique_across_stores) ... ok
+test_multiple_sessions_without_floor_allowed (tools.test_sector_schema.SectorSchemaTests.test_multiple_sessions_without_floor_allowed) ... ok
+test_na_can_be_explicit_for_multiple_units (tools.test_sector_schema.SectorSchemaTests.test_na_can_be_explicit_for_multiple_units) ... ok
+test_one_open_session_per_table (tools.test_sector_schema.SectorSchemaTests.test_one_open_session_per_table) ... ok
+test_order_cross_store_denied (tools.test_sector_schema.SectorSchemaTests.test_order_cross_store_denied) ... ok
+test_order_on_closed_session_denied (tools.test_sector_schema.SectorSchemaTests.test_order_on_closed_session_denied) ... ok
+test_order_price_immutable (tools.test_sector_schema.SectorSchemaTests.test_order_price_immutable) ... ok
+test_order_wrong_supply_store_denied (tools.test_sector_schema.SectorSchemaTests.test_order_wrong_supply_store_denied) ... ok
+test_paid_order_immutable (tools.test_sector_schema.SectorSchemaTests.test_paid_order_immutable) ... ok
+test_photo_immutable (tools.test_sector_schema.SectorSchemaTests.test_photo_immutable) ... ok
+test_portion_offer_is_not_sale (tools.test_sector_schema.SectorSchemaTests.test_portion_offer_is_not_sale) ... ok
+test_serial_unique (tools.test_sector_schema.SectorSchemaTests.test_serial_unique) ... ok
+test_serving_does_not_make_invoice (tools.test_sector_schema.SectorSchemaTests.test_serving_does_not_make_invoice) ... ok
+test_split_cannot_cross_store (tools.test_sector_schema.SectorSchemaTests.test_split_cannot_cross_store) ... ok
+test_split_cannot_reference_itself (tools.test_sector_schema.SectorSchemaTests.test_split_cannot_reference_itself) ... ok
+test_stale_session_revision_denied (tools.test_sector_schema.SectorSchemaTests.test_stale_session_revision_denied) ... ok
+test_transferred_unit_preserves_identity_without_duplicate_imei (tools.test_sector_schema.SectorSchemaTests.test_transferred_unit_preserves_identity_without_duplicate_imei) ... ok
+test_unit_alias_cannot_replace_original (tools.test_sector_schema.SectorSchemaTests.test_unit_alias_cannot_replace_original) ... ok
+test_unit_alias_scope_denied (tools.test_sector_schema.SectorSchemaTests.test_unit_alias_scope_denied) ... ok
+test_unit_cross_store_denied (tools.test_sector_schema.SectorSchemaTests.test_unit_cross_store_denied) ... ok
+test_yield_observation_unique_per_count_and_pack (tools.test_sector_schema.SectorSchemaTests.test_yield_observation_unique_per_count_and_pack) ... ok
+test_all_new_mutations_use_transactional_permission_wrapper (tools.test_catalog_integration.CatalogIntegrationTests.test_all_new_mutations_use_transactional_permission_wrapper) ... ok
+test_direct_receipt_checks_extra_permission_and_shared_path (tools.test_catalog_integration.CatalogIntegrationTests.test_direct_receipt_checks_extra_permission_and_shared_path) ... ok
+test_estimate_never_accepted_as_exact_stock (tools.test_catalog_integration.CatalogIntegrationTests.test_estimate_never_accepted_as_exact_stock) ... ok
+test_every_literal_repository_sql_prepares (tools.test_catalog_integration.CatalogIntegrationTests.test_every_literal_repository_sql_prepares) ... ok
+test_initial_read_does_not_retry_forever (tools.test_catalog_integration.CatalogIntegrationTests.test_initial_read_does_not_retry_forever) ... ok
+test_legacy_command_change_allowlist_is_exact (tools.test_catalog_integration.CatalogIntegrationTests.test_legacy_command_change_allowlist_is_exact) ... ok
+test_main_navigation_is_connected (tools.test_catalog_integration.CatalogIntegrationTests.test_main_navigation_is_connected) ... ok
+test_receiving_only_navigation_is_authorized (tools.test_catalog_integration.CatalogIntegrationTests.test_receiving_only_navigation_is_authorized) ... ok
+test_schema_version_eighteen_and_explicit_upgrade (tools.test_catalog_integration.CatalogIntegrationTests.test_schema_version_eighteen_and_explicit_upgrade) ... ok
+test_shared_sku_price_is_store_scoped (tools.test_catalog_integration.CatalogIntegrationTests.test_shared_sku_price_is_store_scoped) ... ok
+test_source_has_no_unprotected_new_repository (tools.test_catalog_integration.CatalogIntegrationTests.test_source_has_no_unprotected_new_repository) ... ok
+test_state_is_session_owned_and_cleared (tools.test_catalog_integration.CatalogIntegrationTests.test_state_is_session_owned_and_cleared) ... ok
+test_variant_first_purchase_is_one_transaction (tools.test_catalog_integration.CatalogIntegrationTests.test_variant_first_purchase_is_one_transaction) ... ok
+test_wizard_freezes_native_inputs_before_worker (tools.test_catalog_integration.CatalogIntegrationTests.test_wizard_freezes_native_inputs_before_worker) ... ok
+
+----------------------------------------------------------------------
+Ran 55 tests in 87.803s
+
+OK

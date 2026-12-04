@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icône de lancement BoutiK : le sac de la marque sur son fond crème.
+     minSdk 26 : l'icône adaptative couvre tous les appareils supportés. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/boutik_cream"/>
+    <foreground android:drawable="@drawable/boutik_launcher_foreground"/>
+</adaptive-icon>

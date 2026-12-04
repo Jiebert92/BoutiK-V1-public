@@ -1,0 +1,55 @@
+test_advances (test_audit_b12.IntegrationChecks.test_advances) ... ok
+test_atomic_payment_and_draft_delete (test_audit_b12.IntegrationChecks.test_atomic_payment_and_draft_delete) ... ok
+test_bank_checkout_close (test_audit_b12.IntegrationChecks.test_bank_checkout_close) ... ok
+test_currency_frozen (test_audit_b12.IntegrationChecks.test_currency_frozen) ... ok
+test_currency_guard (test_audit_b12.IntegrationChecks.test_currency_guard) ... ok
+test_customer_cart_guard (test_audit_b12.IntegrationChecks.test_customer_cart_guard) ... ok
+test_delimiters (test_audit_b12.IntegrationChecks.test_delimiters) ... ok
+test_draft_rate_recheck (test_audit_b12.IntegrationChecks.test_draft_rate_recheck) ... ok
+test_draft_roundtrip_fields (test_audit_b12.IntegrationChecks.test_draft_roundtrip_fields) ... ok
+test_draft_session_guard (test_audit_b12.IntegrationChecks.test_draft_session_guard) ... ok
+test_legacy_not_guessed (test_audit_b12.IntegrationChecks.test_legacy_not_guessed) ... ok
+test_no_draft_overwrite (test_audit_b12.IntegrationChecks.test_no_draft_overwrite) ... ok
+test_product_lot_context (test_audit_b12.IntegrationChecks.test_product_lot_context) ... ok
+test_read_queue (test_audit_b12.IntegrationChecks.test_read_queue) ... ok
+test_reconciliation_guards (test_audit_b12.IntegrationChecks.test_reconciliation_guards) ... ok
+test_renderers_use_document_currency (test_audit_b12.IntegrationChecks.test_renderers_use_document_currency) ... ok
+test_supplier_context (test_audit_b12.IntegrationChecks.test_supplier_context) ... ok
+test_supplier_single_request (test_audit_b12.IntegrationChecks.test_supplier_single_request) ... ok
+test_version21 (test_audit_b12.IntegrationChecks.test_version21) ... ok
+test_financial_policy (test_audit_b12.ProductionJavaChecks.test_financial_policy) ... ok
+test_actor_scope (test_audit_b12.SqlChecks.test_actor_scope) ... ok
+test_bank (test_audit_b12.SqlChecks.test_bank) ... ok
+test_closed_session (test_audit_b12.SqlChecks.test_closed_session) ... ok
+test_draft_actor_isolation (test_audit_b12.SqlChecks.test_draft_actor_isolation) ... ok
+test_draft_bad_kind (test_audit_b12.SqlChecks.test_draft_bad_kind) ... ok
+test_draft_delete_scoped (test_audit_b12.SqlChecks.test_draft_delete_scoped) ... ok
+test_draft_kind_isolation (test_audit_b12.SqlChecks.test_draft_kind_isolation) ... ok
+test_draft_no_financial_effect (test_audit_b12.SqlChecks.test_draft_no_financial_effect) ... ok
+test_draft_oversize (test_audit_b12.SqlChecks.test_draft_oversize) ... ok
+test_draft_store_isolation (test_audit_b12.SqlChecks.test_draft_store_isolation) ... ok
+test_draft_update (test_audit_b12.SqlChecks.test_draft_update) ... ok
+test_duplicate_reference (test_audit_b12.SqlChecks.test_duplicate_reference) ... ok
+test_extreme (test_audit_b12.SqlChecks.test_extreme) ... ok
+test_four_methods (test_audit_b12.SqlChecks.test_four_methods) ... ok
+test_fresh_schema (test_audit_b12.SqlChecks.test_fresh_schema) ... ok
+test_immutable_delete (test_audit_b12.SqlChecks.test_immutable_delete) ... ok
+test_immutable_update (test_audit_b12.SqlChecks.test_immutable_update) ... ok
+test_migration_repeatable (test_audit_b12.SqlChecks.test_migration_repeatable) ... ok
+test_missing_session (test_audit_b12.SqlChecks.test_missing_session) ... ok
+test_original_immutable (test_audit_b12.SqlChecks.test_original_immutable) ... ok
+test_production_sql_prepares (test_audit_b12.SqlChecks.test_production_sql_prepares) ... ok
+test_rollback (test_audit_b12.SqlChecks.test_rollback) ... ok
+test_store_scope (test_audit_b12.SqlChecks.test_store_scope) ... ok
+test_sum_once (test_audit_b12.SqlChecks.test_sum_once) ... ok
+test_tombstone (test_audit_b12.SqlChecks.test_tombstone) ... ok
+test_unknown_method (test_audit_b12.SqlChecks.test_unknown_method) ... ok
+test_v20_upgrade_preserves_history (test_audit_b12.SqlChecks.test_v20_upgrade_preserves_history) ... ok
+test_view_order (test_audit_b12.SqlChecks.test_view_order) ... ok
+test_zero (test_audit_b12.SqlChecks.test_zero) ... ok
+
+----------------------------------------------------------------------
+Ran 49 tests in 26.521s
+
+OK
+PASS 34 production Java assertions

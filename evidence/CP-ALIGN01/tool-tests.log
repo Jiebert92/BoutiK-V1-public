@@ -1,0 +1,11 @@
+test_build_outputs_do_not_change_source_fingerprint (test_native_gate.GateTests.test_build_outputs_do_not_change_source_fingerprint) ... ok
+test_counts_real_cases_not_declared_total (test_native_gate.GateTests.test_counts_real_cases_not_declared_total) ... ok
+test_empty_xml_is_zero (test_native_gate.GateTests.test_empty_xml_is_zero) ... ok
+test_malformed_xml_raises (test_native_gate.GateTests.test_malformed_xml_raises) ... ok
+test_missing_xml_is_zero_not_success (test_native_gate.GateTests.test_missing_xml_is_zero_not_success) ... ok
+test_source_change_changes_fingerprint (test_native_gate.GateTests.test_source_change_changes_fingerprint) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.100s
+
+OK

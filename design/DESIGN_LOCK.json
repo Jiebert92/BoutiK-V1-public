@@ -1,0 +1,29 @@
+{
+  "version": "CP-OP11",
+  "status": "VALIDATED_LOCKED_BY_OWNER",
+  "validated_on": "2026-11-20",
+  "sha256": "ff953c4be409074068d2eac5b52f0100ecbfc23feb86d6ef93f8b8761e44820a",
+  "file": "Opaline_6_Apparences_CP-OP11.html",
+  "appearances": [
+    "foret",
+    "lagon",
+    "argile",
+    "prune",
+    "champagne",
+    "graphite"
+  ],
+  "modes": [
+    "light",
+    "dark"
+  ],
+  "invariants": [
+    "Filled colored SVG icons",
+    "Theme-colored thin borders",
+    "Circular quick actions",
+    "Smartphone quick actions visible without scrolling",
+    "Tablet full-height left rail, labels below icons, moderate spacing",
+    "No renewed left-side hero fading"
+  ],
+  "change_control": "No visual changes without explicit owner request",
+  "scope": "Visual approval only; does not certify business logic or production readiness"
+}

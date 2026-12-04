@@ -1,0 +1,41 @@
+{
+  "checkpoint": "CP-CONST04",
+  "python_suites": [
+    {
+      "suite": "risk-prototype",
+      "exit_code": 0,
+      "tests": 90,
+      "passed": true
+    },
+    {
+      "suite": "tools",
+      "exit_code": 0,
+      "tests": 6,
+      "passed": true
+    }
+  ],
+  "python_syntax_files": 10,
+  "android_xml_parsed": 21,
+  "native_build": {
+    "phase": "build",
+    "source_sha256": "01a18458ece3eb392df1aa8c07d85225d4c0c93b317d878d4eb5bc0057a1b915",
+    "timestamp_utc": "2026-11-20T19:39:27.100556+00:00",
+    "status": "BLOCKED",
+    "commands": [],
+    "reason": "GRADLE_9_1_0_NOT_AVAILABLE"
+  },
+  "native_tests_executed": false,
+  "apk_produced": false,
+  "changed_android_files": [
+    "android-client/app/build.gradle.kts",
+    "android-client/app/src/androidTest/java/cm/multicommerce/client/NativeRepositoryTest.kt",
+    "android-client/app/src/main/java/cm/multicommerce/client/LocalCommerce.kt",
+    "android-client/app/src/test/java/cm/multicommerce/client/NativeInputTest.kt"
+  ],
+  "approved_visual_files_unchanged": [],
+  "new_native_tests_written": {
+    "jvm": 10,
+    "android": 6,
+    "executed": false
+  }
+}

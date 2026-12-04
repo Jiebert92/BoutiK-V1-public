@@ -1,0 +1,30 @@
+test_atomic_finish (test_inventory.InventoryTests.test_atomic_finish) ... ok
+test_cancel_no_movements (test_inventory.InventoryTests.test_cancel_no_movements) ... ok
+test_closed_db_immutable (test_inventory.InventoryTests.test_closed_db_immutable) ... ok
+test_closed_not_editable (test_inventory.InventoryTests.test_closed_not_editable) ... ok
+test_duplicate_scope (test_inventory.InventoryTests.test_duplicate_scope) ... ok
+test_empty_scope (test_inventory.InventoryTests.test_empty_scope) ... ok
+test_incomplete (test_inventory.InventoryTests.test_incomplete) ... ok
+test_no_delete (test_inventory.InventoryTests.test_no_delete) ... ok
+test_owner_scope (test_inventory.InventoryTests.test_owner_scope) ... ok
+test_pending_untouched (test_inventory.InventoryTests.test_pending_untouched) ... ok
+test_permission (test_inventory.InventoryTests.test_permission) ... ok
+test_refresh_and_recount (test_inventory.InventoryTests.test_refresh_and_recount) ... ok
+test_refresh_requires_recount (test_inventory.InventoryTests.test_refresh_requires_recount) ... ok
+test_reopen_draft (test_inventory.InventoryTests.test_reopen_draft) ... ok
+test_replay_finish (test_inventory.InventoryTests.test_replay_finish) ... ok
+test_replay_save (test_inventory.InventoryTests.test_replay_save) ... ok
+test_rollback_all (test_inventory.InventoryTests.test_rollback_all) ... ok
+test_round_trip_detected (test_inventory.InventoryTests.test_round_trip_detected) ... ok
+test_save_does_not_change_stock (test_inventory.InventoryTests.test_save_does_not_change_stock) ... ok
+test_schema_additive (test_inventory.InventoryTests.test_schema_additive) ... ok
+test_stale_draft (test_inventory.InventoryTests.test_stale_draft) ... ok
+test_stale_stock (test_inventory.InventoryTests.test_stale_stock) ... ok
+test_start_does_not_change_stock (test_inventory.InventoryTests.test_start_does_not_change_stock) ... ok
+test_store_scope (test_inventory.InventoryTests.test_store_scope) ... ok
+test_zero_is_valid_count (test_inventory.InventoryTests.test_zero_is_valid_count) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 9.274s
+
+OK

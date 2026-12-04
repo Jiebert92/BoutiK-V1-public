@@ -1,0 +1,11 @@
+{
+  "checkpoint": "CP-BLOC02A",
+  "version": "0.0.17-CP-BLOC02A",
+  "block2_complete": false,
+  "android_compiled": false,
+  "apk_generated": false,
+  "production_java_jvm_checks_passed": 34,
+  "source_sql_checks_passed": 70,
+  "android_security_tests_added_not_executed": 12,
+  "kotlin_grammar_files_passed": 25
+}

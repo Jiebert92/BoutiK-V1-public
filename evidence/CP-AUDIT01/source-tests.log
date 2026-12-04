@@ -1,0 +1,51 @@
+test_business_protected (test_audit01_sources.Audit01Sources.test_business_protected) ... ok
+test_expired_products_not_proposed (test_audit01_sources.Audit01Sources.test_expired_products_not_proposed) ... ok
+test_medium_dashboard_not_compressed_expanded (test_audit01_sources.Audit01Sources.test_medium_dashboard_not_compressed_expanded) ... ok
+test_no_stale_inventory_claim (test_audit01_sources.Audit01Sources.test_no_stale_inventory_claim) ... ok
+test_photo_mask_is_isolated (test_audit01_sources.Audit01Sources.test_photo_mask_is_isolated) ... ok
+test_rim_uses_css_mix (test_audit01_sources.Audit01Sources.test_rim_uses_css_mix) ... ok
+test_settings_keep_preferences (test_audit01_sources.Audit01Sources.test_settings_keep_preferences) ... ok
+test_settings_sections_from_reference (test_audit01_sources.Audit01Sources.test_settings_sections_from_reference) ... ok
+test_zero_quantity_parser_has_bounds (test_audit01_sources.Audit01Sources.test_zero_quantity_parser_has_bounds) ... ok
+test_old_screens_replaced (test_browse_sources.BrowseSourceTests.test_old_screens_replaced) ... ok
+test_page_bounds (test_browse_sources.BrowseSourceTests.test_page_bounds) ... ok
+test_page_permissions (test_browse_sources.BrowseSourceTests.test_page_permissions) ... ok
+test_queries_read_only (test_browse_sources.BrowseSourceTests.test_queries_read_only) ... ok
+test_build_outputs_do_not_change_source_fingerprint (test_native_gate.GateTests.test_build_outputs_do_not_change_source_fingerprint) ... ok
+test_counts_real_cases_not_declared_total (test_native_gate.GateTests.test_counts_real_cases_not_declared_total) ... ok
+test_empty_xml_is_zero (test_native_gate.GateTests.test_empty_xml_is_zero) ... ok
+test_malformed_xml_raises (test_native_gate.GateTests.test_malformed_xml_raises) ... ok
+test_missing_xml_is_zero_not_success (test_native_gate.GateTests.test_missing_xml_is_zero_not_success) ... ok
+test_source_change_changes_fingerprint (test_native_gate.GateTests.test_source_change_changes_fingerprint) ... ok
+test_dialog_supports_keyboard (test_opaline_dialogs.DialogSourceTests.test_dialog_supports_keyboard) ... ok
+test_dialog_uses_theme_border (test_opaline_dialogs.DialogSourceTests.test_dialog_uses_theme_border) ... ok
+test_dialog_width_is_bounded (test_opaline_dialogs.DialogSourceTests.test_dialog_width_is_bounded) ... ok
+test_errors_are_announced (test_opaline_dialogs.DialogSourceTests.test_errors_are_announced) ... ok
+test_locked_design_and_schema_unchanged (test_opaline_dialogs.DialogSourceTests.test_locked_design_and_schema_unchanged) ... ok
+test_no_default_alert_dialog_in_client (test_opaline_dialogs.DialogSourceTests.test_no_default_alert_dialog_in_client) ... ok
+test_search_does_not_replace_cart (test_opaline_dialogs.DialogSourceTests.test_search_does_not_replace_cart) ... ok
+test_actions_before_metrics_on_phone (test_opaline_sources.OpalineSourceTests.test_actions_before_metrics_on_phone) ... ok
+test_android_xml_parses (test_opaline_sources.OpalineSourceTests.test_android_xml_parses) ... ok
+test_drawable_references_exist (test_opaline_sources.OpalineSourceTests.test_drawable_references_exist) ... ok
+test_hero_photo_integrated (test_opaline_sources.OpalineSourceTests.test_hero_photo_integrated) ... ok
+test_main_uses_native_home (test_opaline_sources.OpalineSourceTests.test_main_uses_native_home) ... ok
+test_main_uses_native_shell (test_opaline_sources.OpalineSourceTests.test_main_uses_native_shell) ... ok
+test_no_default_secondary_lavender (test_opaline_sources.OpalineSourceTests.test_no_default_secondary_lavender) ... ok
+test_no_webview (test_opaline_sources.OpalineSourceTests.test_no_webview) ... ok
+test_old_full_width_photo_removed (test_opaline_sources.OpalineSourceTests.test_old_full_width_photo_removed) ... ok
+test_old_horizontal_tab_list_removed (test_opaline_sources.OpalineSourceTests.test_old_horizontal_tab_list_removed) ... ok
+test_phone_dock (test_opaline_sources.OpalineSourceTests.test_phone_dock) ... ok
+test_round_actions (test_opaline_sources.OpalineSourceTests.test_round_actions) ... ok
+test_sector_photo_order (test_opaline_sources.OpalineSourceTests.test_sector_photo_order) ... ok
+test_tablet_rail (test_opaline_sources.OpalineSourceTests.test_tablet_rail) ... ok
+test_twelve_palettes_match_css_exactly (test_opaline_sources.OpalineSourceTests.test_twelve_palettes_match_css_exactly) ... ok
+test_ui_test_is_provided (test_opaline_sources.OpalineSourceTests.test_ui_test_is_provided) ... ok
+test_alerts_keep_stock_context (test_read_sources.ReadSourceTests.test_alerts_keep_stock_context) ... ok
+test_existing_commands_unchanged (test_read_sources.ReadSourceTests.test_existing_commands_unchanged) ... ok
+test_history_permission_and_bounds (test_read_sources.ReadSourceTests.test_history_permission_and_bounds) ... ok
+test_shared_queries_read_only (test_read_sources.ReadSourceTests.test_shared_queries_read_only) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 11.609s
+
+OK

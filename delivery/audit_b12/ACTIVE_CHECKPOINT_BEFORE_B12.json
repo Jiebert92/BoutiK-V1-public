@@ -1,0 +1,14 @@
+{
+  "version": "0.3.6-SALLES-C6",
+  "version_code": 58,
+  "database_version": 20,
+  "source_delivery": "CUMULATIVE_SOURCES_WITH_EXPLICIT_RESERVATIONS",
+  "android_build": "NOT_VALIDATED",
+  "apk": "NOT_PRODUCED",
+  "targeted_tests_passed": 123,
+  "production_preparation_assertions": 96,
+  "android_scenarios_supplied_not_run": 15,
+  "active_master": "delivery/correction6/BoutiK_Document_Maitre_v9_2026-11-23.md",
+  "active_report": "delivery/correction6/RAPPORT_CORRECTION_6.md",
+  "next_scope": "Salle : écarts 7 et 8 selon audit existant"
+}

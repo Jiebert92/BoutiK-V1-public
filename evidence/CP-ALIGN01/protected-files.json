@@ -1,0 +1,10 @@
+{
+  "design/Opaline_6_Apparences_CP-OP11.html": true,
+  "design/opaline-frozen.css": true,
+  "design/DESIGN_LOCK.json": true,
+  "android-client/app/src/main/java/cm/multicommerce/client/LocalCommerce.kt": true,
+  "android-client/app/src/main/java/cm/multicommerce/client/CommerceDomain.kt": true,
+  "android-client/app/src/main/assets/schema.sql": true,
+  "android-client/app/src/main/assets/cash_schema.sql": true,
+  "android-client/app/src/main/assets/accounts_schema.sql": true
+}

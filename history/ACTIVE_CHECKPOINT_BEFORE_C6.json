@@ -1,0 +1,13 @@
+{
+  "version": "0.0.24-BLOC07",
+  "database_version": 8,
+  "source_delivery": "PACKAGED_WITH_EXPLICIT_RESERVATIONS",
+  "android_build": "NOT_EXECUTED",
+  "apk": "NOT_PRODUCED",
+  "distinct_tooling_checks_passed": 417,
+  "execution": "segmented 415 checks plus 38 targeted checks including two new permissions checks",
+  "kotlin_grammar_files": 50,
+  "new_android_scenarios_supplied": 16,
+  "next_block": "BLOC08",
+  "active_master": "PROJECT_MASTER_BLOC_7.md"
+}

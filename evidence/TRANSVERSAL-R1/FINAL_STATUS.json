@@ -1,0 +1,33 @@
+{
+  "version": "0.5.0-TRANSVERSAL-R1",
+  "versionCode": 65,
+  "commerce_schema": 23,
+  "status": "PARTIAL_IMPLEMENTATION_NOT_ANDROID_CERTIFIED",
+  "tests_run": 96,
+  "tests_passed": 94,
+  "tests_skipped": 2,
+  "tests_failed": 0,
+  "full_suite": "INTERRUPTED_NOT_VALIDATED",
+  "android_build": "NOT_RUN",
+  "android_device_tests": "NOT_RUN",
+  "changed_client_files": [
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/AccessPolicy.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/AccessScreens.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/BackupScreens.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/CatalogScreens.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/CommercialScreens.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/FxPolicy.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/FxRates.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/InternationalFields.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/LocalCommerce.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/MainActivity.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/OpalineComponents.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/OpalineDialogs.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/PurchaseWorkspaceComponents.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/SecurityViewModel.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/SessionLedger.java",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/SupplyCheckpoint.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/SupplyJourney.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/SupplyJourneyState.kt"
+  ]
+}

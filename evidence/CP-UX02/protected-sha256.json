@@ -1,0 +1,10 @@
+{
+  "design/Opaline_6_Apparences_CP-OP11.html": "ff953c4be409074068d2eac5b52f0100ecbfc23feb86d6ef93f8b8761e44820a",
+  "design/opaline-frozen.css": "ab1f6d9e56810418bd50efc8b72cbf5618972eba1004ce774e27478f84d71982",
+  "design/DESIGN_LOCK.json": "321f2418fb14dc7ad39c3282b6d9f9a0c2c566100731d90d3cfa6762b9848459",
+  "android-client/app/src/main/java/cm/multicommerce/client/LocalCommerce.kt": "a4948a423ff6b9a959de519b4162f051f071d6ca91db8b59dad4bee32df6af06",
+  "android-client/app/src/main/java/cm/multicommerce/client/CommerceDomain.kt": "516c0fb6adbc1ea0cc1890ea0c1758c7e1fc3f211de25dd027badd2fec9d6d12",
+  "android-client/app/src/main/assets/schema.sql": "b653ee4a40415ed9574b3fc3a8c7f5eac4b1ff2a567670db3731d7a162711bc0",
+  "android-client/app/src/main/assets/cash_schema.sql": "e0181b8746ea40314808087a4a739406606eab5b3f504764b148d43e5f0a8e69",
+  "android-client/app/src/main/assets/accounts_schema.sql": "8da5fe6d9f9c5de03c30eeb0c0f4f45ecca1622359ed42ba24813b551bccd77d"
+}

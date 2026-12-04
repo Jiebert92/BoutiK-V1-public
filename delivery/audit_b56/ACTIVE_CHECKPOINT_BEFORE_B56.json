@@ -1,0 +1,27 @@
+{
+  "version": "0.4.2-AUDIT-B34",
+  "version_code": 62,
+  "database_version": 22,
+  "android_build": "NOT_VALIDATED",
+  "apk": "NOT_PRODUCED",
+  "targeted_tests_passed": 140,
+  "production_java_assertions_included": 8696,
+  "android_scenarios_supplied_not_run": 14,
+  "block3": "IMPLEMENTED_PENDING_ANDROID_ACCEPTANCE",
+  "block4": "IMPLEMENTED_WITH_OPEN_I18N_REQUIREMENT",
+  "english_static_labels_translated": 151,
+  "static_labels_externalized": 587,
+  "active_report": "delivery/audit_b34/RAPPORT_BLOCS_3_4.md",
+  "active_master": "delivery/audit_b34/BoutiK_Document_Maitre_v11_B34.md",
+  "global_regression": "INTERRUPTED_NO_GLOBAL_PASS",
+  "global_failure_lines_seen": [
+    "test_business_protected (test_audit01_sources.Audit01Sources.test_business_protected) ... FAIL",
+    "test_all_kotlin_files_parse (test_cost_integration.CostIntegrationTests.test_all_kotlin_files_parse) ... ERROR",
+    "test_literal_sql_prepares_and_bind_counts_match (test_cost_integration.CostIntegrationTests.test_literal_sql_prepares_and_bind_counts_match) ... ERROR",
+    "test_ui_routes_rotation_and_transfer (test_floor_corrections12.FloorCorrections12.test_ui_routes_rotation_and_transfer) ... FAIL",
+    "test_phone_and_tablet_layouts (test_journey_delivery.JourneyDeliveryTests.test_phone_and_tablet_layouts) ... FAIL",
+    "test_existing_commands_unchanged (test_read_sources.ReadSourceTests.test_existing_commands_unchanged) ... FAIL",
+    "test_old_commands_unchanged_unless_explicitly_reviewed (test_sector_integration.SectorIntegrationTests.test_old_commands_unchanged_unless_explicitly_reviewed) ... FAIL",
+    "test_ui_routes_and_legacy_consultation_preserved (test_stock_integration.StockIntegrationTests.test_ui_routes_and_legacy_consultation_preserved) ... FAIL"
+  ]
+}

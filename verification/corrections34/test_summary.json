@@ -1,0 +1,8 @@
+{
+  "scheduled": 77,
+  "passed_before_timeout": 74,
+  "remaining_passed": 3,
+  "total_passed": 77,
+  "android_build_validated": false,
+  "note": "Initial run interrupted by execution time limit; only unfinished tests rerun."
+}

@@ -1,0 +1,6 @@
+CREATE TABLE IF NOT EXISTS sector_seats(session TEXT NOT NULL REFERENCES sector_sessions(id),seat TEXT NOT NULL,status TEXT NOT NULL CHECK(status IN ('SEATED','ORDERED','SERVED','DONE')),installed_at TEXT NOT NULL,taken_at TEXT,served_at TEXT,paid_at TEXT,sale TEXT REFERENCES sales(id),revision INTEGER NOT NULL CHECK(revision>=0),data TEXT NOT NULL,PRIMARY KEY(session,seat));
+CREATE INDEX IF NOT EXISTS idx_sector_seats_session ON sector_seats(session,status);
+CREATE TRIGGER IF NOT EXISTS sector_seat_revision BEFORE UPDATE ON sector_seats BEGIN SELECT RAISE(ABORT,'SECTOR_SEAT_CHANGED') WHERE OLD.session<>NEW.session OR OLD.seat<>NEW.seat OR NEW.revision<>OLD.revision+1; END;
+CREATE TABLE IF NOT EXISTS sector_groups(id TEXT PRIMARY KEY,store TEXT NOT NULL,label TEXT NOT NULL,color INTEGER NOT NULL,status TEXT NOT NULL CHECK(status IN ('OPEN','CLOSED')),created_at TEXT NOT NULL,closed_at TEXT,data TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS sector_group_seats(group_id TEXT NOT NULL REFERENCES sector_groups(id),session TEXT NOT NULL REFERENCES sector_sessions(id),seat TEXT NOT NULL,PRIMARY KEY(group_id,session,seat));
+CREATE INDEX IF NOT EXISTS idx_sector_group_seats_seat ON sector_group_seats(session,seat);

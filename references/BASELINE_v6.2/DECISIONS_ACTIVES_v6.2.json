@@ -1,0 +1,564 @@
+{
+  "version": "6.2-active",
+  "date": "2026-11-20",
+  "scope": "Décisions encore en vigueur uniquement",
+  "excluded_statuses": [
+    "ECARTEE",
+    "REMPLACEE"
+  ],
+  "decision_count": 69,
+  "decisions": [
+    {
+      "id": "DOC-001",
+      "domaine": "Gouvernance",
+      "statut": "VERROUILLEE",
+      "decision": "Le document maître consolidé le plus récent prévaut; une correction datée prévaut sur une formulation ancienne.",
+      "provenance": "Prompt v2 §1; Master v6 §1",
+      "notes": "La v6.2 ne contient que les décisions encore en vigueur."
+    },
+    {
+      "id": "DOC-002",
+      "domaine": "Gouvernance",
+      "statut": "VERROUILLEE",
+      "decision": "Les documents sources restent intacts; les nouvelles décisions sont portées par un registre identifié, statué et sourcé.",
+      "provenance": "Demande du 20-11-2026; Prompt v2 §1",
+      "notes": "Registre actif fourni en Markdown, CSV et JSON."
+    },
+    {
+      "id": "DOC-003",
+      "domaine": "Gouvernance",
+      "statut": "VERROUILLEE",
+      "decision": "Le dossier technique ne recopie plus le document maître; il le référence et ne contient que le cadrage technique.",
+      "provenance": "Audit documentaire du 20-11-2026",
+      "notes": "Élimine une duplication intégrale de 46 236 caractères."
+    },
+    {
+      "id": "DOC-004",
+      "domaine": "Gouvernance",
+      "statut": "VERROUILLEE",
+      "decision": "Version documentaire courante: baseline fonctionnelle active v6.2, dossier technique v1.2, prompt d’exécution v2.2.",
+      "provenance": "Audit documentaire du 20-11-2026",
+      "notes": "Ces versions constituent le paquet opérationnel courant."
+    },
+    {
+      "id": "RUN-001",
+      "domaine": "Exécution",
+      "statut": "VERROUILLEE",
+      "decision": "L’audit, le registre, l’architecture de l’information, la navigation et les spécifications peuvent avancer sans attendre si aucune question produit ne bloque.",
+      "provenance": "Prompt v2 §§19,30",
+      "notes": "Conception documentaire et prototypes de décision seulement."
+    },
+    {
+      "id": "RUN-002",
+      "domaine": "Exécution",
+      "statut": "VERROUILLEE",
+      "decision": "Aucun code de production ni développement visuel massif avant validation de l’audit et des décisions réellement bloquantes.",
+      "provenance": "Prompt v2 §8 et addendum §§25-26",
+      "notes": "Les prototypes jetables de risque restent autorisés et clairement isolés."
+    },
+    {
+      "id": "RUN-003",
+      "domaine": "Exécution",
+      "statut": "VERROUILLEE",
+      "decision": "Après livraison des six directions UX, arrêt obligatoire avant construction visuelle complète.",
+      "provenance": "Prompt v2 §25.5",
+      "notes": "Le propriétaire choisit une direction, un hybride précis ou demande une itération."
+    },
+    {
+      "id": "RUN-004",
+      "domaine": "Exécution",
+      "statut": "VERROUILLEE",
+      "decision": "Le gate UX reste actif tant que la direction finale ou un hybride précis n’est pas validé.",
+      "provenance": "CP1 Remise autonome; CP1 V2 Six nouvelles directions",
+      "notes": "Règle de processus; l’arbitrage lui-même est porté par UX-001."
+    },
+    {
+      "id": "VIS-001",
+      "domaine": "Vision",
+      "statut": "VERROUILLEE",
+      "decision": "Produit simple en façade, puissant en profondeur, intuitif, rapide, clair, progressif et adapté au terrain camerounais.",
+      "provenance": "Master v6 §2",
+      "notes": "Le terrain et les données maintenables priment sur la perfection théorique."
+    },
+    {
+      "id": "VIS-002",
+      "domaine": "Vision",
+      "statut": "VERROUILLEE",
+      "decision": "L’utilisateur saisit des faits; le système calcule coûts, soldes, marges, états, alertes et indicateurs.",
+      "provenance": "Master v6 §2.9",
+      "notes": "Principe transversal."
+    },
+    {
+      "id": "VIS-003",
+      "domaine": "Vision",
+      "statut": "VERROUILLEE",
+      "decision": "Toute opération importante est traçable et une validation n’efface jamais l’histoire.",
+      "provenance": "Master v6 §§2.8,11,40",
+      "notes": "Les corrections créent des événements."
+    },
+    {
+      "id": "SCP-001",
+      "domaine": "Périmètre V1",
+      "statut": "VERROUILLEE",
+      "decision": "Cinq métiers V1: Bar & Restaurant, Quincaillerie, Mode & Shopping, Téléphonie & High-Tech, Alimentation & Supérette.",
+      "provenance": "Master v6 §4",
+      "notes": "Les autres familles sont reportées."
+    },
+    {
+      "id": "SCP-002",
+      "domaine": "Périmètre",
+      "statut": "OUVERTE_NON_BLOQUANTE",
+      "decision": "Le produit Light est un sujet futur séparé et ne doit pas appauvrir le produit principal.",
+      "provenance": "Master v6 §§7.4,G",
+      "notes": "Pas nécessaire pour continuer la V1."
+    },
+    {
+      "id": "ORG-001",
+      "domaine": "Organisation",
+      "statut": "VERROUILLEE",
+      "decision": "Hiérarchie: propriétaire -> entreprise -> établissements/entrepôts -> utilisateurs -> stocks et opérations.",
+      "provenance": "Master v6 §5",
+      "notes": "Vue globale et vue par établissement."
+    },
+    {
+      "id": "ORG-002",
+      "domaine": "Organisation",
+      "statut": "VERROUILLEE",
+      "decision": "Chaque établissement possède un code unique de trois caractères utilisé dans les références internes.",
+      "provenance": "Master v6 §§5-6",
+      "notes": "Références générées automatiquement."
+    },
+    {
+      "id": "MOD-001",
+      "domaine": "Modes",
+      "statut": "VERROUILLEE",
+      "decision": "Le Standard est riche mais épuré; l’Expert révèle les capacités de construction et de réglage.",
+      "provenance": "Master v6 §7 et addendum G",
+      "notes": "Même moteur et mêmes données."
+    },
+    {
+      "id": "MOD-002",
+      "domaine": "Modes",
+      "statut": "VERROUILLEE",
+      "decision": "Une configuration ciselée peut combiner les capacités utiles puis être verrouillée; les modifications restent historisées.",
+      "provenance": "Master v6 §7.3 et addendum F.8/G",
+      "notes": "Le verrouillage est réversible par une personne autorisée."
+    },
+    {
+      "id": "USR-001",
+      "domaine": "Utilisateurs",
+      "statut": "VERROUILLEE",
+      "decision": "Profils socle: Propriétaire, Gérant, Vendeur/Caissier, Employé, avec permissions personnalisables.",
+      "provenance": "Master v6 §§8-10",
+      "notes": "Les droits sensibles sont tracés."
+    },
+    {
+      "id": "USR-002",
+      "domaine": "Sécurité utilisateur",
+      "statut": "VERROUILLEE",
+      "decision": "Identifiant personnel, PIN secret créé par l’employé, biométrie facultative, réauthentification sensible, temporisation et journalisation des échecs.",
+      "provenance": "Master v6 addendum D",
+      "notes": "Un utilisateur historique est désactivé, pas supprimé."
+    },
+    {
+      "id": "AUD-001",
+      "domaine": "Audit",
+      "statut": "VERROUILLEE",
+      "decision": "Journal permanent pour les opérations, changements de permissions, ajustements et décisions sensibles.",
+      "provenance": "Master v6 §11",
+      "notes": "Auteur, date, lieu, objet, motif et impact."
+    },
+    {
+      "id": "ALT-001",
+      "domaine": "Alertes",
+      "statut": "VERROUILLEE",
+      "decision": "Statuts centrés sur Active, En traitement, Traitée; niveaux Action immédiate, À traiter, À surveiller, Opportunité.",
+      "provenance": "Master v6 addendum A",
+      "notes": "Lecture seule ne clôt pas une alerte."
+    },
+    {
+      "id": "ALT-002",
+      "domaine": "Notifications",
+      "statut": "VERROUILLEE",
+      "decision": "Notifications système réservées aux événements importants; regroupement et escalade possibles.",
+      "provenance": "Master v6 addendum A",
+      "notes": "Règle active pour limiter le bruit et conserver la traçabilité."
+    },
+    {
+      "id": "DSH-001",
+      "domaine": "Tableau de bord",
+      "statut": "VERROUILLEE",
+      "decision": "Tableau de bord propriétaire avec tuiles actionnables, vues globale/locale et alertes contextualisées.",
+      "provenance": "Master v6 §§12-13; addendum A",
+      "notes": "Pas d’animation permanente."
+    },
+    {
+      "id": "SAL-001",
+      "domaine": "Vente",
+      "statut": "VERROUILLEE",
+      "decision": "Recherche rapide, panier, prix catalogue de référence et décision finale du propriétaire.",
+      "provenance": "Master v6 §14",
+      "notes": "Le système recommande mais ne modifie pas automatiquement le prix."
+    },
+    {
+      "id": "SAL-002",
+      "domaine": "Facturation",
+      "statut": "VERROUILLEE",
+      "decision": "Toute vente génère une facture numérique interne, y compris une vente anonyme.",
+      "provenance": "Master v6 §15",
+      "notes": "Partage numérique; fiscalisation non garantie en V1."
+    },
+    {
+      "id": "CSH-001",
+      "domaine": "Caisse",
+      "statut": "VERROUILLEE",
+      "decision": "Ouverture, mouvements et clôture de caisse sont traçables; les écarts sont visibles et expliqués.",
+      "provenance": "Master v6 §16",
+      "notes": "Ne pas effacer les écarts."
+    },
+    {
+      "id": "CLI-001",
+      "domaine": "Clients",
+      "statut": "VERROUILLEE",
+      "decision": "Trois situations: vente anonyme, client identifié, client identifié avec crédit autorisé.",
+      "provenance": "Master v6 §17; échanges consolidés",
+      "notes": "L’identification n’accorde pas automatiquement le crédit."
+    },
+    {
+      "id": "CLI-002",
+      "domaine": "Clients",
+      "statut": "VERROUILLEE",
+      "decision": "Le solde client résulte des achats, paiements, avances, avoirs, retours et ajustements tracés.",
+      "provenance": "Master v6 §§17-18",
+      "notes": "Aucune modification directe du solde."
+    },
+    {
+      "id": "CLI-003",
+      "domaine": "Clients",
+      "statut": "VERROUILLEE",
+      "decision": "Réservation avec acompte exige un client identifié et réserve réellement le stock.",
+      "provenance": "Master v6 §18",
+      "notes": "Annulation et traitement de l’acompte restent tracés."
+    },
+    {
+      "id": "SUP-001",
+      "domaine": "Fournisseurs",
+      "statut": "VERROUILLEE",
+      "decision": "La fiche fournisseur est un compte courant commercial: identité, produits, prix, factures, lots, paiements, avances, retours, avoirs et solde.",
+      "provenance": "Master v6 §19; échanges consolidés",
+      "notes": "Solde calculé par mouvements."
+    },
+    {
+      "id": "BUY-001",
+      "domaine": "Achats",
+      "statut": "VERROUILLEE",
+      "decision": "Deux parcours: achat direct et approvisionnement commandé/suivi.",
+      "provenance": "Master v6 §20.1",
+      "notes": "Le lot reste central dans les deux parcours."
+    },
+    {
+      "id": "BUY-002",
+      "domaine": "Achats",
+      "statut": "VERROUILLEE",
+      "decision": "La quantité commandée, reçue, acceptée et refusée reste distincte.",
+      "provenance": "Master v6 §20.3",
+      "notes": "Les écarts ne sont pas écrasés."
+    },
+    {
+      "id": "CAT-001",
+      "domaine": "Catalogue",
+      "statut": "VERROUILLEE",
+      "decision": "Hiérarchie d’interface: Catégorie -> Produit -> Variante -> Unité sérialisée facultative; le modèle est un attribut, pas un niveau obligatoire.",
+      "provenance": "Master v6 §§21,33-34; échanges consolidés",
+      "notes": "Le lot est une origine économique séparée."
+    },
+    {
+      "id": "CAT-002",
+      "domaine": "Catalogue",
+      "statut": "VERROUILLEE",
+      "decision": "Une variante jamais commercialisée n’est pas créée; une variante épuisée reste à stock zéro avec son historique.",
+      "provenance": "Master v6 §33",
+      "notes": "Règle définitive du zéro."
+    },
+    {
+      "id": "CAT-003",
+      "domaine": "Catalogue",
+      "statut": "VERROUILLEE",
+      "decision": "Un produit existant est enrichi lors d’un nouvel approvisionnement au lieu d’être recréé.",
+      "provenance": "Master v6 §§21-22; échanges consolidés",
+      "notes": "Matrice de variantes pour saisie rapide."
+    },
+    {
+      "id": "CAT-004",
+      "domaine": "Catalogue",
+      "statut": "VERROUILLEE",
+      "decision": "Le prix produit s’applique par défaut; une variante peut porter un prix spécifique facultatif.",
+      "provenance": "Master v6 §§14,33-34; échanges consolidés",
+      "notes": "Le coût peut également varier par variante/lot."
+    },
+    {
+      "id": "PKG-001",
+      "domaine": "Conditionnement",
+      "statut": "VERROUILLEE",
+      "decision": "Format/emballage, conditionnement, quantité native et conversions sont distincts; la quantité native n’est jamais réécrite.",
+      "provenance": "Master v6 §22",
+      "notes": "Les conversions servent à exploiter le stock."
+    },
+    {
+      "id": "LOT-001",
+      "domaine": "Lots",
+      "statut": "VERROUILLEE",
+      "decision": "La ligne d’approvisionnement relie produit/variante, lot, fournisseur, facture, quantité et prix.",
+      "provenance": "Master v6 §23",
+      "notes": "Une variante peut avoir une infinité de lignes."
+    },
+    {
+      "id": "CST-001",
+      "domaine": "Coûts directs",
+      "statut": "VERROUILLEE",
+      "decision": "Le coût rendu magasin = prix d’achat + coûts directs attribués; répartition directe, poids, volume, cartons, quantité, valeur ou règle manuelle.",
+      "provenance": "Master v6 §24",
+      "notes": "La méthode est expliquée et corrigeable selon permission."
+    },
+    {
+      "id": "CST-002",
+      "domaine": "Valorisation",
+      "statut": "VERROUILLEE",
+      "decision": "Coût moyen pondéré par défaut pour les produits interchangeables; FIFO paramétrable; identification spécifique pour unités individualisées.",
+      "provenance": "Master v6 §25",
+      "notes": "Les origines historiques restent conservées."
+    },
+    {
+      "id": "CST-003",
+      "domaine": "Coûts d’exploitation",
+      "statut": "VERROUILLEE",
+      "decision": "Méthode standard K: charges d’exploitation retenues / coûts rendus retenus; coût complet estimé = coût rendu x (1+K).",
+      "provenance": "Master v6 §26; PDF Architecture des coûts",
+      "notes": "Le mot “estimé” est obligatoire."
+    },
+    {
+      "id": "CST-004",
+      "domaine": "Coûts d’exploitation",
+      "statut": "VERROUILLEE",
+      "decision": "Lissage: budget annuel au démarrage, puis moyenne glissante lorsque l’historique est suffisant; le courant sert au pilotage/alerte.",
+      "provenance": "Master v6 §26; PDF §§8-11",
+      "notes": "Stabilise le prix catalogue."
+    },
+    {
+      "id": "CST-005",
+      "domaine": "Prix",
+      "statut": "VERROUILLEE",
+      "decision": "Le propriétaire fixe le prix final; le moteur calcule un prix conseillé à partir du coût complet estimé et de la marge cible.",
+      "provenance": "Master v6 §§14,26; PDF §7",
+      "notes": "Aucune hausse automatique."
+    },
+    {
+      "id": "CST-006",
+      "domaine": "Coûts",
+      "statut": "VERROUILLEE",
+      "decision": "Les allocations analytiques se réconcilient avec les charges à répartir et ne créent pas de faux paiements.",
+      "provenance": "Échanges consolidés sur le moteur de coûts",
+      "notes": "Séparer faits comptables et quotes-parts analytiques."
+    },
+    {
+      "id": "STK-001",
+      "domaine": "Stock",
+      "statut": "VERROUILLEE",
+      "decision": "Le stock résulte de mouvements; aucune modification directe.",
+      "provenance": "Master v6 §27",
+      "notes": "Toute correction est un mouvement d’ajustement."
+    },
+    {
+      "id": "STK-002",
+      "domaine": "Stock",
+      "statut": "VERROUILLEE",
+      "decision": "États: disponible, réservé, défectueux/quarantaine, en transfert, à statuer, sorti.",
+      "provenance": "Master v6 §27",
+      "notes": "Le stock physique et vendable sont distincts."
+    },
+    {
+      "id": "TRF-001",
+      "domaine": "Transferts",
+      "statut": "VERROUILLEE",
+      "decision": "Un transfert crée un sous-lot lié au lot parent, conserve l’origine et ajoute les coûts de destination.",
+      "provenance": "Master v6 §28",
+      "notes": "Chaîne de valeur remontable."
+    },
+    {
+      "id": "INV-001",
+      "domaine": "Inventaires",
+      "statut": "VERROUILLEE",
+      "decision": "Inventaire complet/partiel/ciblé compare théorique et compté; l’écart devient anomalie puis ajustement validé.",
+      "provenance": "Master v6 §29",
+      "notes": "Aucun écrasement silencieux."
+    },
+    {
+      "id": "STS-001",
+      "domaine": "À statuer",
+      "statut": "VERROUILLEE",
+      "decision": "Un retrait du vendable passe par À statuer avant réintégration, reclassement, quarantaine ou perte confirmée.",
+      "provenance": "Master v6 §30",
+      "notes": "La perte financière n’est reconnue qu’après décision."
+    },
+    {
+      "id": "BAR-001",
+      "domaine": "Bar & Restaurant",
+      "statut": "VERROUILLEE",
+      "decision": "Le module couvre configurations, cuisine, plan de salle, séances de table, commandes, paiements, déplacements, temps et emballages.",
+      "provenance": "Master v6 §31",
+      "notes": "Les stations cuisine détaillées restent ouvertes."
+    },
+    {
+      "id": "HRD-001",
+      "domaine": "Quincaillerie",
+      "statut": "VERROUILLEE",
+      "decision": "Multi-unités, reliquats/découpes, rendement observé et catalogue technique sont prévus.",
+      "provenance": "Master v6 §32",
+      "notes": "Les conversions physiques restent traçables."
+    },
+    {
+      "id": "FAS-001",
+      "domaine": "Mode & Shopping",
+      "statut": "VERROUILLEE",
+      "decision": "Variantes principalement taille/couleur/pointure avec héritage des propriétés produit et règle définitive du zéro.",
+      "provenance": "Master v6 §33",
+      "notes": "Matrice de saisie recommandée."
+    },
+    {
+      "id": "HTC-001",
+      "domaine": "High-Tech",
+      "statut": "VERROUILLEE",
+      "decision": "Unités sérialisées IMEI/numéro de série, états commercial/physique, garanties, identification spécifique et packs.",
+      "provenance": "Master v6 §34",
+      "notes": "Traçabilité individuelle."
+    },
+    {
+      "id": "FOD-001",
+      "domaine": "Alimentation",
+      "statut": "VERROUILLEE",
+      "decision": "Lot fabricant, suivi date/contrôle/aucun suivi, FEFO quand pertinent, promotion préventive et pertes tracées.",
+      "provenance": "Master v6 §35",
+      "notes": "Ne pas imposer une date inconnue."
+    },
+    {
+      "id": "SYN-001",
+      "domaine": "Synchronisation",
+      "statut": "PROVISOIRE",
+      "decision": "Architecture offline-first, journal d’événements, outbox, identifiants uniques, idempotence et conflits non supprimés silencieusement.",
+      "provenance": "Master v6 §36; Prompt v2 §7",
+      "notes": "Socle stable; technologie finale ouverte."
+    },
+    {
+      "id": "SYN-002",
+      "domaine": "Synchronisation",
+      "statut": "OUVERTE_NON_BLOQUANTE",
+      "decision": "Choisir après prototypes le point central, les canaux, le protocole .csync, la réplication et le distant.",
+      "provenance": "Master v6 §§36,H",
+      "notes": "Ne bloque pas le reste du domaine."
+    },
+    {
+      "id": "EXP-001",
+      "domaine": "Imports/Exports",
+      "statut": "VERROUILLEE",
+      "decision": "Imports limités aux référentiels autorisés; les événements validés ne sont jamais modifiés par import Excel.",
+      "provenance": "Master v6 addendum B",
+      "notes": "Aperçu et confirmation obligatoires."
+    },
+    {
+      "id": "EXP-002",
+      "domaine": "Rapports/Exports",
+      "statut": "VERROUILLEE",
+      "decision": "Rapports filtrables, synthèse/détail, PDF/Excel/CSV selon pertinence, partage et journalisation.",
+      "provenance": "Master v6 addendum B.6",
+      "notes": "Sorties adaptées au besoin, avec partage et journalisation."
+    },
+    {
+      "id": "BKP-001",
+      "domaine": "Sauvegarde",
+      "statut": "VERROUILLEE",
+      "decision": "Persistance locale immédiate, brouillons sans impact métier, points de restauration et archive portable chiffrée.",
+      "provenance": "Master v6 addendum C",
+      "notes": "Restauration hors ligne prévue."
+    },
+    {
+      "id": "BKP-002",
+      "domaine": "Sauvegarde",
+      "statut": "OUVERTE_NON_BLOQUANTE",
+      "decision": "Sauvegarde distante automatique et choix cryptographiques finaux à traiter avec la synchronisation.",
+      "provenance": "Master v6 addendum C.6",
+      "notes": "Le besoin fonctionnel de chiffrement/intégrité est fixé."
+    },
+    {
+      "id": "LIC-001",
+      "domaine": "Licences",
+      "statut": "VERROUILLEE",
+      "decision": "Deux applications: Client et Administrateur; les capacités sont présentes côté Client et déverrouillées par licence signée.",
+      "provenance": "Master v6 addendum F",
+      "notes": "La clé de signature n’est jamais dans le Client."
+    },
+    {
+      "id": "LIC-002",
+      "domaine": "Licences",
+      "statut": "VERROUILLEE",
+      "decision": "Licence annuelle par défaut; essai cible 30 jours; autres durées gérables; droits cumulatifs et activations séparées.",
+      "provenance": "Master v6 addendum F.3-F.6",
+      "notes": "Les rôles internes ne consomment pas de licences."
+    },
+    {
+      "id": "LIC-003",
+      "domaine": "Licences",
+      "statut": "VERROUILLEE",
+      "decision": "Expiration sans suppression des données; consultation, export, sauvegarde et renouvellement restent possibles.",
+      "provenance": "Master v6 addendum F.9-F.10",
+      "notes": "Les opérations dépendantes sont bloquées jusqu’au renouvellement."
+    },
+    {
+      "id": "TAX-001",
+      "domaine": "Fiscalité",
+      "statut": "HORS_V1",
+      "decision": "Pas de calcul automatique d’impôt, TVA, régime, déclaration ou transmission administrative en V1.",
+      "provenance": "Master v6 addendum E; Prompt v2 §7",
+      "notes": "Taxes réellement payées enregistrables comme charges."
+    },
+    {
+      "id": "TAX-002",
+      "domaine": "Fiscalité",
+      "statut": "HORS_V1",
+      "decision": "Les factures commerciales V1 ne prétendent pas être fiscalisées/certifiées pour toutes les obligations camerounaises.",
+      "provenance": "Master v6 addendum E",
+      "notes": "Corrige l’option TTC du PDF pour la V1."
+    },
+    {
+      "id": "UX-001",
+      "domaine": "UX",
+      "statut": "ARBITRAGE_REQUIS",
+      "decision": "Direction visuelle finale non validée après les prototypes CP1; la production visuelle complète est suspendue.",
+      "provenance": "CP1 Remise autonome; Prompt v2 §25.5",
+      "notes": "Choisir une direction complète, un hybride précisément décrit ou une nouvelle itération ciblée."
+    },
+    {
+      "id": "TEC-001",
+      "domaine": "Architecture",
+      "statut": "OUVERTE_NON_BLOQUANTE",
+      "decision": "Modèle de données final, API, architecture logicielle, déploiement, migrations et reprise après incident restent à produire/valider.",
+      "provenance": "Master v6 §I; Dossier technique v1",
+      "notes": "Peut avancer en spécifications avant choix UX."
+    },
+    {
+      "id": "LNG-001",
+      "domaine": "Langues",
+      "statut": "OUVERTE_NON_BLOQUANTE",
+      "decision": "Architecture internationalisable dès le code; langues additionnelles à arbitrer ultérieurement.",
+      "provenance": "Prompt actif §5; Master actif §38.2",
+      "notes": "Ne bloque pas le français V1."
+    },
+    {
+      "id": "EXT-001",
+      "domaine": "Extensions",
+      "statut": "OUVERTE_NON_BLOQUANTE",
+      "decision": "Guide Expert, scores fournisseur, fidélité/segmentation, livraison, code-barres/scan, stations cuisine et monitoring température sont différés.",
+      "provenance": "Master actif §38.2",
+      "notes": "Backlog, pas décisions V1 bloquantes."
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "test_access_sql": {
+    "exit": 0,
+    "status": "PASS",
+    "summary": "role_update_preserves_membership) ... ok\ntest_store_rename_keeps_identity (test_access_sql.AccessSqlTests.test_store_rename_keeps_identity) ... ok\ntest_transaction_rolls_back_password_if_audit_fails (test_access_sql.AccessSqlTests.test_transaction_rolls_back_password_if_audit_fails) ... ok\ntest_weak_hash_parameters_rejected (test_access_sql.AccessSqlTests.test_weak_hash_parameters_rejected) ... ok\n\n----------------------------------------------------------------------\nRan 16 tests in 1.800s\n\nOK\n"
+  },
+  "test_access_wiring": {
+    "exit": 0,
+    "status": "PASS",
+    "summary": "e_credential_check_on_sensitive_paths (test_access_wiring.AccessWiringTests.test_same_credential_check_on_sensitive_paths) ... ok\ntest_snapshot_uses_permission_scoped_lists (test_access_wiring.AccessWiringTests.test_snapshot_uses_permission_scoped_lists) ... ok\ntest_viewmodel_cancellation_and_secret_cleanup (test_access_wiring.AccessWiringTests.test_viewmodel_cancellation_and_secret_cleanup) ... ok\n\n----------------------------------------------------------------------\nRan 8 tests in 1.006s\n\nOK\n"
+  },
+  "test_cost_active_schema": {
+    "exit": 0,
+    "status": "PASS",
+    "summary": ".test_landed_version_is_immutable) ... ok\ntest_landed_wrong_store_denied (test_cost_active_schema.ActiveCostSchemaTests.test_landed_wrong_store_denied) ... ok\ntest_void_preserves_original_source (test_cost_active_schema.ActiveCostSchemaTests.test_void_preserves_original_source) ... ok\ntest_void_record_is_immutable (test_cost_active_schema.ActiveCostSchemaTests.test_void_record_is_immutable) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 6.107s\n\nOK\n"
+  },
+  "test_cost_integration": {
+    "exit": 1,
+    "status": "FAIL",
+    "summary": "ED\" else \"MODE_NOT_LOCKED\")\\n            val next=current.copy(locked=locked)\\n            writeStoreMode(at,next)\\n            modeJson(next).also { log(op,at,\"store-mode\",if(locked) \"MODE_LOCKED\" else \"MODE_UNLOCKED\",reason,modeJson(current),it) }\\n        }\\n    }\\n    override fun close() {synchronized(helperLock) {helperInstance?.close();helperInstance=null}}\\n}\\n'\n\n----------------------------------------------------------------------\nRan 16 tests in 2.603s\n\nFAILED (failures=1, skipped=2)\n"
+  },
+  "test_catalog_integration": {
+    "exit": 1,
+    "status": "FAIL",
+    "summary": "KED\" else \"MODE_NOT_LOCKED\")\\n            val next=current.copy(locked=locked)\\n            writeStoreMode(at,next)\\n            modeJson(next).also { log(op,at,\"store-mode\",if(locked) \"MODE_LOCKED\" else \"MODE_UNLOCKED\",reason,modeJson(current),it) }\\n        }\\n    }\\n    override fun close() {synchronized(helperLock) {helperInstance?.close();helperInstance=null}}\\n}\\n'\n\n----------------------------------------------------------------------\nRan 14 tests in 5.112s\n\nFAILED (failures=1, errors=1)\n"
+  },
+  "test_commercial_schema": {
+    "status": "TIMEOUT_NOT_VALIDATED"
+  },
+  "test_stock_schema": {
+    "status": "TIMEOUT_NOT_VALIDATED"
+  },
+  "test_floor_corrections12": {
+    "exit": 0,
+    "status": "PASS",
+    "summary": "tails (test_floor_corrections12.FloorCorrections12.test_table_guards_are_in_document_branch_not_details) ... ok\ntest_ui_routes_rotation_and_transfer (test_floor_corrections12.FloorCorrections12.test_ui_routes_rotation_and_transfer) ... ok\ntest_zero_chair_table_is_not_drawn_with_phantom_chair (test_floor_corrections12.FloorCorrections12.test_zero_chair_table_is_not_drawn_with_phantom_chair) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 14.196s\n\nOK\n"
+  },
+  "test_floor_corrections34": {
+    "status": "TIMEOUT_NOT_VALIDATED"
+  },
+  "test_opaline_dialogs": {
+    "exit": 0,
+    "status": "PASS",
+    "summary": "st_errors_are_announced) ... ok\ntest_locked_design_and_schema_unchanged (test_opaline_dialogs.DialogSourceTests.test_locked_design_and_schema_unchanged) ... ok\ntest_no_default_alert_dialog_in_client (test_opaline_dialogs.DialogSourceTests.test_no_default_alert_dialog_in_client) ... ok\ntest_search_does_not_replace_cart (test_opaline_dialogs.DialogSourceTests.test_search_does_not_replace_cart) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 1.599s\n\nOK\n"
+  }
+}

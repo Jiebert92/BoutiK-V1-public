@@ -1,0 +1,394 @@
+[
+  {
+    "file": "AccessScreens.kt",
+    "symbol": "AccessVisualPanel",
+    "line": 83,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "AccessScreens.kt",
+    "symbol": "PasswordPanel",
+    "line": 554,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "AccessScreens.kt",
+    "symbol": "SecurityScreen",
+    "line": 620,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "AccessScreens.kt",
+    "symbol": "OwnerRecoveryDialog",
+    "line": 1116,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "AccessScreens.kt",
+    "symbol": "PersonalPinPanel",
+    "line": 1139,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "AppLanguage.kt",
+    "symbol": "AppLanguagePanel",
+    "line": 8,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "BackupScreens.kt",
+    "symbol": "BackupPanel",
+    "line": 46,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "BackupScreens.kt",
+    "symbol": "BackupPasswordDialog",
+    "line": 499,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "symbol": "CategoryThumbPickerDialog",
+    "line": 208,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "symbol": "CatalogEditorDialog",
+    "line": 328,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "symbol": "ProductSheetContent",
+    "line": 523,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "symbol": "CatalogScreen",
+    "line": 595,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "symbol": "PurchasesScreen",
+    "line": 1289,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "CommercialCheckoutDialog.kt",
+    "symbol": "CommercialCheckoutDialog",
+    "line": 40,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "CommercialScreens.kt",
+    "symbol": "SupplierFormDialog",
+    "line": 59,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "CommercialScreens.kt",
+    "symbol": "CommercialScreen",
+    "line": 180,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "CommercialScreens.kt",
+    "symbol": "SuppliersScreen",
+    "line": 292,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "CostScreens.kt",
+    "symbol": "CostScreen",
+    "line": 43,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "DocumentAttachments.kt",
+    "symbol": "DocumentAttachmentsPanel",
+    "line": 20,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "FloorPlanScreens.kt",
+    "symbol": "FloorZoneDialog",
+    "line": 421,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "FloorPlanScreens.kt",
+    "symbol": "FloorRoomCanvas",
+    "line": 469,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "FloorPlanScreens.kt",
+    "symbol": "FloorTablePanel",
+    "line": 847,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "FloorPlanScreens.kt",
+    "symbol": "FloorSeatDialog",
+    "line": 942,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "FloorPlanScreens.kt",
+    "symbol": "FloorGeneratorDialog",
+    "line": 1093,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "FloorPlanScreens.kt",
+    "symbol": "FloorGroupDialog",
+    "line": 1122,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "FloorServiceMoveDialog.kt",
+    "symbol": "FloorServiceMoveDialog",
+    "line": 21,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "FloorTemporaryCapacityDialog.kt",
+    "symbol": "FloorTemporaryCapacityDialog",
+    "line": 13,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "FloorViewport.kt",
+    "symbol": "FloorViewport",
+    "line": 23,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "FxSettingsPanel.kt",
+    "symbol": "FxSettingsPanel",
+    "line": 14,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "GlobalSearch.kt",
+    "symbol": "GlobalSearchDialog",
+    "line": 26,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "GovernanceScreens.kt",
+    "symbol": "OperatingPanel",
+    "line": 44,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "GovernanceScreens.kt",
+    "symbol": "InvoiceGovernancePanel",
+    "line": 126,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "InternationalFields.kt",
+    "symbol": "InternationalCustomerDialog",
+    "line": 27,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "JourneyFrame.kt",
+    "symbol": "JourneyFrame",
+    "line": 21,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "LicenseScreens.kt",
+    "symbol": "LicenseSettingsPanel",
+    "line": 43,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "MainActivity.kt",
+    "symbol": "EntryDialog",
+    "line": 1179,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "ModeScreens.kt",
+    "symbol": "ModeSettingsPanel",
+    "line": 43,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "OpalineDialogs.kt",
+    "symbol": "OpalineDialog",
+    "line": 26,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "OpalineLayouts.kt",
+    "symbol": "OpalineTwoPanels",
+    "line": 223,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "PreparationScreens.kt",
+    "symbol": "PreparationStationDialog",
+    "line": 52,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "PreparationScreens.kt",
+    "symbol": "PreparationProductDialog",
+    "line": 70,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "PreparationScreens.kt",
+    "symbol": "AutomaticServiceOrderDialog",
+    "line": 93,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "PriceDecision.kt",
+    "symbol": "PriceDecisionDialog",
+    "line": 33,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "ProductQuickJourney.kt",
+    "symbol": "ProductQuickJourney",
+    "line": 12,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "ProductQuickJourney.kt",
+    "symbol": "VariantQuickDialog",
+    "line": 54,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "PurchaseOrderWizard.kt",
+    "symbol": "PurchaseOrderWizardDialog",
+    "line": 58,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "PurchaseWizard.kt",
+    "symbol": "PurchaseWizardDialog",
+    "line": 65,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "PurchaseWizard.kt",
+    "symbol": "NewProductDialog",
+    "line": 308,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "PurchaseWizard.kt",
+    "symbol": "NewPackagingDialog",
+    "line": 341,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "ReferenceCatalog.kt",
+    "symbol": "ReferenceCatalogPanel",
+    "line": 10,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "SectorScreens.kt",
+    "symbol": "SectorScreen",
+    "line": 118,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "SectorScreens.kt",
+    "symbol": "SectorCompositionDialog",
+    "line": 350,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "SectorScreens.kt",
+    "symbol": "SectorFormDialog",
+    "line": 375,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "StockScreens.kt",
+    "symbol": "StockOperationsScreen",
+    "line": 50,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "SupplyJourney.kt",
+    "symbol": "SupplyJourney",
+    "line": 14,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  },
+  {
+    "file": "TransferDraft.kt",
+    "symbol": "TransferDraftDialog",
+    "line": 29,
+    "runtime_validation": "NOT_RUN",
+    "score": "NOT_EVALUATED_ON_DEVICE"
+  }
+]

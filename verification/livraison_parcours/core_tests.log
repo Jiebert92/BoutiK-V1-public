@@ -1,0 +1,28 @@
+test_all_new_mutations_use_transactional_permission_wrapper (tools.test_catalog_integration.CatalogIntegrationTests.test_all_new_mutations_use_transactional_permission_wrapper) ... ok
+test_direct_receipt_checks_extra_permission_and_shared_path (tools.test_catalog_integration.CatalogIntegrationTests.test_direct_receipt_checks_extra_permission_and_shared_path) ... ok
+test_estimate_never_accepted_as_exact_stock (tools.test_catalog_integration.CatalogIntegrationTests.test_estimate_never_accepted_as_exact_stock) ... ok
+test_every_literal_repository_sql_prepares (tools.test_catalog_integration.CatalogIntegrationTests.test_every_literal_repository_sql_prepares) ... ok
+test_initial_read_does_not_retry_forever (tools.test_catalog_integration.CatalogIntegrationTests.test_initial_read_does_not_retry_forever) ... ok
+test_legacy_command_change_allowlist_is_exact (tools.test_catalog_integration.CatalogIntegrationTests.test_legacy_command_change_allowlist_is_exact) ... ok
+test_main_navigation_is_connected (tools.test_catalog_integration.CatalogIntegrationTests.test_main_navigation_is_connected) ... ok
+test_receiving_only_navigation_is_authorized (tools.test_catalog_integration.CatalogIntegrationTests.test_receiving_only_navigation_is_authorized) ... ok
+test_schema_version_seventeen_and_explicit_upgrade (tools.test_catalog_integration.CatalogIntegrationTests.test_schema_version_seventeen_and_explicit_upgrade) ... ok
+test_shared_sku_price_is_store_scoped (tools.test_catalog_integration.CatalogIntegrationTests.test_shared_sku_price_is_store_scoped) ... ok
+test_source_has_no_unprotected_new_repository (tools.test_catalog_integration.CatalogIntegrationTests.test_source_has_no_unprotected_new_repository) ... ok
+test_state_is_session_owned_and_cleared (tools.test_catalog_integration.CatalogIntegrationTests.test_state_is_session_owned_and_cleared) ... ok
+test_variant_first_purchase_is_one_transaction (tools.test_catalog_integration.CatalogIntegrationTests.test_variant_first_purchase_is_one_transaction) ... ok
+test_wizard_freezes_native_inputs_before_worker (tools.test_catalog_integration.CatalogIntegrationTests.test_wizard_freezes_native_inputs_before_worker) ... ok
+test_actual_production_engine_on_jvm (tools.test_cost_engine.CostEngineTests.test_actual_production_engine_on_jvm) ... ok
+test_activity_no_longer_owns_worker_or_snapshot (tools.test_commerce_execution.CommerceExecutionTests.test_activity_no_longer_owns_worker_or_snapshot) ... ok
+test_actual_production_engine_compiles_and_runs (tools.test_commerce_execution.CommerceExecutionTests.test_actual_production_engine_compiles_and_runs) ... ok
+test_initial_cursor_matches_repository (tools.test_commerce_execution.CommerceExecutionTests.test_initial_cursor_matches_repository) ... ok
+test_inventory_read_is_outside_committed_command (tools.test_commerce_execution.CommerceExecutionTests.test_inventory_read_is_outside_committed_command) ... ok
+test_read_callbacks_are_published_on_main (tools.test_commerce_execution.CommerceExecutionTests.test_read_callbacks_are_published_on_main) ... ok
+test_read_requests_freeze_arguments_before_worker (tools.test_commerce_execution.CommerceExecutionTests.test_read_requests_freeze_arguments_before_worker) ... ok
+test_vm_closes_repository_after_queued_work (tools.test_commerce_execution.CommerceExecutionTests.test_vm_closes_repository_after_queued_work) ... ok
+test_vm_suppresses_results_after_session_lock (tools.test_commerce_execution.CommerceExecutionTests.test_vm_suppresses_results_after_session_lock) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 29.406s
+
+OK

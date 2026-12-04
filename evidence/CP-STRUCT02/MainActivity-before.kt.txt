@@ -1,0 +1,637 @@
+package cm.multicommerce.client
+
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.concurrent.Executors
+
+val localPermissions=setOf("catalog.write","buy.write","receive.validate","sale.validate","sale.draft","stock.read","stock.count","stock.hold","stock.release","sale.read","audit.read","cash.open","cash.use","cash.read","cash.close","customers.write","accounts.read","credit.allow","payment.receive")
+val sectorNames=listOf("Bar & Restaurant","Quincaillerie","Mode & Shopping","Téléphonie & High-Tech","Alimentation & Supérette")
+val sectorImages=listOf(R.drawable.sector_1,R.drawable.sector_2,R.drawable.sector_3,R.drawable.sector_4,R.drawable.sector_0)
+class MainActivity: ComponentActivity() {
+    private val worker=Executors.newSingleThreadExecutor()
+    private var repo: LocalCommerce?=null
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent { Client() }
+    }
+    override fun onDestroy() { worker.execute { repo?.close() };worker.shutdown();super.onDestroy() }
+    private fun invoiceText(i: JSONObject): String=buildString {
+        appendLine("FACTURE COMMERCIALE · PROTOTYPE NON FISCAL")
+        appendLine(i.getString("invoice"));appendLine(i.getString("at"));appendLine("Magasin : "+i.getString("store"));appendLine(i.getString("customer"));appendLine()
+        i.getJSONArray("lines").objects().forEach { l -> appendLine("${l.getString("name")} · ${qtyText(l.getLong("qty"))} ${l.getString("unit")} × ${moneyText(l.getLong("price"))} = ${moneyText(l.getLong("amount"))}") }
+        appendLine();appendLine("TOTAL : "+moneyText(i.getLong("total")));appendLine("Payé : "+moneyText(i.getLong("paid")));appendLine("Reste : "+moneyText(i.getLong("due")))
+    }
+    @Composable private fun Client() {
+        val prefs=remember { getSharedPreferences("native-risk-02",MODE_PRIVATE) }
+        var configured by remember { mutableStateOf(prefs.getBoolean("configured",false)) }
+        var dark by rememberSaveable { mutableStateOf(prefs.getBoolean("opaline_dark",false)) }
+        var appearance by rememberSaveable { mutableIntStateOf(prefs.getInt("opaline_appearance",0).coerceIn(0,5)) }
+        val colors=opalineScheme(appearance,dark)
+        MaterialTheme(colorScheme=colors, typography=Typography(
+            headlineMedium=androidx.compose.ui.text.TextStyle(fontSize=28.sp,lineHeight=34.sp,fontWeight=FontWeight.Bold),
+            titleLarge=androidx.compose.ui.text.TextStyle(fontSize=19.sp,lineHeight=25.sp,fontWeight=FontWeight.SemiBold),
+            bodyLarge=androidx.compose.ui.text.TextStyle(fontSize=14.sp,lineHeight=21.sp),
+            bodyMedium=androidx.compose.ui.text.TextStyle(fontSize=13.sp,lineHeight=19.sp))) {
+            Surface(Modifier.fillMaxSize()) {
+                if(!configured) {
+                    var shop by rememberSaveable { mutableStateOf("") };var owner by rememberSaveable { mutableStateOf("") };var sector by rememberSaveable { mutableIntStateOf(0) };var error by remember { mutableStateOf("") };var saving by remember { mutableStateOf(false) }
+                    Column(Modifier.safeDrawingPadding().padding(24.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+                        Text("CANOPÉE",fontSize=14.sp,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.primary)
+                        Text("Votre commerce,\nà portée de main.",fontSize=34.sp,lineHeight=39.sp,fontWeight=FontWeight.Bold)
+                        Text("Tranche native expérimentale. Utilisez uniquement des données de test. L’identité locale n’est pas encore authentifiée.")
+                        OpalineField(shop,{shop=it.take(100)},"Nom du magasin de test")
+                        OpalineField(owner,{owner=it.take(100)},"Nom de l’opérateur de test")
+                        sectorNames.forEachIndexed { index,name -> FilterChip(selected=sector==index,onClick={sector=index},label={Text(name)}) }
+                        Image(painterResource(sectorImages[sector]),contentDescription=sectorNames[sector],modifier=Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(22.dp)),contentScale=ContentScale.Crop)
+                        Text("Le choix du métier personnalise l’accueil. Les fonctions métier avancées ne sont pas encore raccordées dans cette tranche.",style=MaterialTheme.typography.bodySmall)
+                        if(error.isNotBlank())Text(error,color=MaterialTheme.colorScheme.error)
+                        Button(enabled=!saving,onClick={
+                            if(shop.isBlank() || owner.isBlank())error="Renseignez le magasin et l’opérateur." else {
+                                saving=true
+                                worker.execute {
+                                    val ok=prefs.edit().putString("shop",shop.trim()).putString("owner",owner.trim()).putInt("sector",sector).putString("device",newId()).putString("user",newId()).putString("store",newId()).putBoolean("configured",true).commit()
+                                    runOnUiThread { saving=false;if(ok)configured=true else error="La configuration n’a pas pu être enregistrée." }
+                                }
+                            }
+                        },modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Créer mon espace de test")}
+                    }
+                } else {
+                    val actor=remember { LocalActor(prefs.getString("user","")!!,"LOCAL_TEST_OWNER",prefs.getString("device","")!!,prefs.getString("store","")!!,localPermissions) }
+                    val repository=remember { LocalCommerce(this,actor).also { repo=it } }
+                    var data by remember { mutableStateOf<LocalSnapshot?>(null) };var busy by remember { mutableStateOf(false) };var message by remember { mutableStateOf("") };var page by rememberSaveable { mutableIntStateOf(0) }
+                    var cart by remember { mutableStateOf<List<CartLine>>(emptyList()) };var draftOp by rememberSaveable { mutableStateOf(newId()) };var loaded by remember { mutableStateOf(false) }
+                    var selectedCustomer by rememberSaveable { mutableStateOf<String?>(null) }
+                    var chooseCustomer by remember { mutableStateOf(false) }
+                    var customerQuery by rememberSaveable { mutableStateOf("") }
+                    var productQuery by rememberSaveable { mutableStateOf("") }
+                    var stockQuery by rememberSaveable { mutableStateOf("") }
+                    var stockFilterIndex by rememberSaveable { mutableIntStateOf(0) }
+                    var history by remember { mutableStateOf<JSONObject?>(null) }
+                    var inventoryView by remember { mutableStateOf<JSONObject?>(null) }
+                    var inventoryList by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
+                    var activity by remember { mutableStateOf<JSONObject?>(null) }
+                    var reportStart by rememberSaveable { mutableStateOf("") }
+                    var reportEnd by rememberSaveable { mutableStateOf("") }
+                    var accountView by remember { mutableStateOf<JSONObject?>(null) }
+                    var invoiceSearch by rememberSaveable { mutableStateOf("") }
+                    var invoiceStart by rememberSaveable { mutableStateOf("") }
+                    var invoiceEnd by rememberSaveable { mutableStateOf("") }
+                    var invoiceFilter by rememberSaveable { mutableStateOf("ALL") }
+                    var invoicePage by remember { mutableStateOf<JSONObject?>(null) }
+                    var auditSearch by rememberSaveable { mutableStateOf("") }
+                    var auditStart by rememberSaveable { mutableStateOf("") }
+                    var auditEnd by rememberSaveable { mutableStateOf("") }
+                    var auditPage by remember { mutableStateOf<JSONObject?>(null) }
+                    var invoiceLive by remember { mutableStateOf<JSONObject?>(null) }
+                    var refreshNeeded by remember { mutableStateOf(false) }
+                    var dialog by remember { mutableStateOf<FormSpec?>(null) };var invoice by remember { mutableStateOf<JSONObject?>(null) }
+                    fun act(work: ()->Unit,done: ()->Unit={}) {
+                        if(busy)return
+                        busy=true;message=""
+                        worker.execute {
+                            val writeResult=runCatching { work() }
+                            val refreshed=if(writeResult.isSuccess)runCatching { repository.snapshot() } else null
+                            runOnUiThread {
+                                busy=false
+                                if(writeResult.isFailure)message=friendly(writeResult.exceptionOrNull()!!)
+                                else {
+                                    refreshed!!.onSuccess { data=it;refreshNeeded=false }
+                                    done()
+                                    if(refreshed.isFailure) {
+                                        refreshNeeded=true
+                                        message="Commande terminée, mais affichage non actualisé. Ne répétez pas l’opération : utilisez Actualiser."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    fun saveCart(next: List<CartLine>,customer: String?=selectedCustomer) { val op=draftOp;act({repository.saveDraft(op,next,customer)},{cart=next;selectedCustomer=customer;message="Brouillon enregistré sur cet appareil."}) }
+                    LaunchedEffect(Unit) {
+                        act({}, {
+                            data?.draft?.let { d ->
+                                draftOp=d.getString("id")
+                                selectedCustomer=if(d.isNull("customer"))null else d.getString("customer")
+                                cart=JSONArray(d.getString("payload")).objects().map { l -> CartLine(l.getString("supply"),l.getString("name"),l.getString("unit"),l.getLong("qty"),l.getLong("price")) }
+                            };loaded=true
+                        })
+                    }
+                    val state=data
+                    OpalineShell(page=page,appearance=appearance,dark=dark,
+                        shop=prefs.getString("shop","") ?: "",cartCount=cart.size,
+                        onPage={page=it}) {
+                        if(refreshNeeded)TextButton(enabled=!busy,onClick={act({})}){Text("Actualiser sans répéter la commande")}
+                        if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+                        if(message.isNotBlank())Text(message,Modifier.padding(horizontal=20.dp,vertical=8.dp),color=MaterialTheme.colorScheme.primary)
+                        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                            if(state==null) {
+                                Text(if(busy)"Ouverture de votre espace…" else "L’espace n’a pas pu être ouvert.")
+                                if(!busy)Button(onClick={act({}, {loaded=true})}){Text("Réessayer")}
+                            } else when(page) {
+                                0 -> OpalineHome(state=state,owner=prefs.getString("owner","") ?: "",
+                                    sector=prefs.getInt("sector",0).coerceIn(0,4),appearance=appearance,dark=dark,onPage={page=it})
+                                1 -> {
+                                    Text("Nouvelle vente",style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
+                                    Text("Client anonyme ou identifié · facture automatique",style=MaterialTheme.typography.bodySmall)
+                                    val selected=state.customers.firstOrNull { it["id"]==selectedCustomer }
+                                    InfoCard("Client de la vente",selected?.getValue("name") ?: "Client anonyme · paiement intégral requis",R.drawable.ic_clients)
+                                    OutlinedButton(enabled=!busy && loaded,onClick={customerQuery="";chooseCustomer=true}){Text("Choisir le client")}
+                                    selected?.let { c -> Text("Solde actuel : ${moneyText(c.getValue("balance")!!.toLong())} · Plafond : ${moneyText(c.getValue("credit_limit")!!.toLong())}",style=MaterialTheme.typography.bodySmall) }
+                                    if(state.cash==null) OpalineCard(Modifier.fillMaxWidth()) {
+                                        Text("Préparez votre première vente",fontWeight=FontWeight.SemiBold)
+                                        Text("Ouvrez votre caisse avant d’encaisser.",fontSize=12.sp)
+                                        TextButton(onClick={page=3}){Text("Ouvrir la caisse →")}
+                                    }
+                                    if(state.stock.none { it.available>0 }) OpalineCard(Modifier.fillMaxWidth()) {
+                                        Text("Votre catalogue attend ses premiers articles",fontWeight=FontWeight.SemiBold)
+                                        Text("Créez un produit, puis enregistrez et réceptionnez son approvisionnement.",fontSize=12.sp)
+                                        TextButton(onClick={page=2}){Text("Préparer le stock →")}
+                                    }
+                                    OpalineField(productQuery,{productQuery=it},"Rechercher un article")
+                                    val availableProducts=filterStock(state.stock,"",StockFilter.AVAILABLE)
+                                    val visibleProducts=availableProducts.filter { it.name.contains(productQuery.trim(),ignoreCase=true) }
+                                    if(availableProducts.isNotEmpty() && visibleProducts.isEmpty())InfoCard("Aucun résultat","Essayez un autre nom. Votre panier est conservé.",R.drawable.ic_search)
+                                    visibleProducts.forEach { item ->
+                                        OpalineProduct(item,enabled=!busy && loaded,onAdd={
+                                            dialog=FormSpec("Ajouter ${item.name}",listOf("Quantité (${item.unit})","Prix unitaire négocié (FCFA)"),listOf("1",item.price.toString()),keyboards=listOf(KeyboardType.Decimal,KeyboardType.Number)) { v ->
+                                                val q=parseQty(v[0]);val price=parseMoney(v[1]);checkRule(cart.size<200,"CART_TOO_LARGE")
+                                                val next=(cart+CartLine(item.id,item.name,item.unit,q,price)).groupBy { it.supply to it.price }.map { (_,ls) -> ls.first().copy(qty=bounded(ls.fold(0L){a,l->Math.addExact(a,l.qty)},true)) }
+                                                saveCart(next)
+                                            }
+                                        })
+                                    }
+                                    if(cart.isNotEmpty()) {
+                                        Text("Panier · ${cart.size} ligne(s)",style=MaterialTheme.typography.titleLarge)
+                                        cart.forEachIndexed { index,l ->
+                                            Text("${l.name} · ${qtyText(l.qty)} ${l.unit} × ${moneyText(l.price)}")
+                                            TextButton(enabled=!busy,onClick={saveCart(cart.filterIndexed { i,_->i!=index })}){Text("Retirer cette ligne")}
+                                        }
+                                        val total=runCatching { bounded(cart.fold(0L){a,l->Math.addExact(a,lineAmount(l.qty,l.price))}) }.getOrNull()
+                                        Text(total?.let { "Total : "+moneyText(it) } ?: "Montant trop élevé",style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
+                                        Button(enabled=!busy && total!=null && total>0 && state.cash!=null,onClick={
+                                            dialog=FormSpec("Encaisser · ${moneyText(total!!)}",listOf("Espèces appliquées (FCFA)","Mobile Money déclaré (FCFA)","Carte déclarée (FCFA)"),listOf(total.toString(),"0","0"),keyboards=List(3){KeyboardType.Number}) { v ->
+                                                val payments=listOf("CASH","MOBILE_MONEY","CARD").zip(v.map(::parseMoney)).filter { it.second>0 }
+                                                val lines=cart.toList();val op=draftOp
+                                                val paid=payments.fold(0L){a,p->Math.addExact(a,p.second)}
+                                                checkRule(paid<=total!!,"OVERPAYMENT")
+                                                checkRule(selectedCustomer!=null || paid==total,"CREDIT_REQUIRES_IDENTIFIED_CUSTOMER")
+                                                val customer=selectedCustomer
+                                                act({repository.sale(op,lines,payments,customerId=customer)},{cart=emptyList();selectedCustomer=null;draftOp=newId();page=4;message="Vente validée. Facture créée et compte client mis à jour."})
+                                            }
+                                        },modifier=Modifier.fillMaxWidth().heightIn(min=52.dp)){Text("Valider et créer la facture")}
+                                        Text("Mobile Money et carte : enregistrement manuel uniquement, aucune transaction opérateur n’est déclenchée.",style=MaterialTheme.typography.bodySmall)
+                                    }
+                                }
+                                2 -> {
+                                    Text("Stock & réceptions",fontWeight=FontWeight.Bold,fontSize=28.sp)
+                                    if(state.products.isEmpty())InfoCard("Construisez votre catalogue","Commencez par un produit, puis son approvisionnement. Aucun article fictif n’est ajouté.",R.drawable.ic_stock)
+                                    Text("Lots, réceptions et comptage du stock disponible par approvisionnement. Les quantités en attente restent séparées.",style=MaterialTheme.typography.bodySmall)
+                                    Button(enabled=!busy,onClick={
+                                        val op=newId();val id=newId()
+                                        dialog=FormSpec("Nouveau produit",listOf("Nom du produit","Unité de base","Prix unitaire (FCFA)"),listOf("","","")){v -> nonblank(v[0]);nonblank(v[1]);val price=parseMoney(v[2]);act({repository.addProduct(op,id,v[0],v[1],price)},{message="Produit créé. Aucun stock ajouté."})}
+                                    }){Text("Créer un produit")}
+                                    state.products.forEach { product ->
+                                        Text(product["name"]!!,style=MaterialTheme.typography.titleMedium)
+                                        OutlinedButton(enabled=!busy,onClick={
+                                            val op=newId();val sid=newId()
+                                            dialog=FormSpec("Déclarer un approvisionnement",listOf("Référence du lot","Fournisseur","Référence facture fournisseur","Quantité native achetée","Conditionnement natif","Quantité totale en unité de base","Expiration AAAA-MM-JJ (facultatif)"),List(7){""}) { v ->
+                                                v.take(5).forEach(::nonblank);val q=parseQty(v[5]);val expiry=v[6].trim().ifBlank { null };expiry?.let { java.time.LocalDate.parse(it) }
+                                                act({repository.addSupply(op,sid,v[0],product["id"]!!,v[1],v[2],v[3],v[4],q,expiry)},{message="Approvisionnement déclaré. Le stock attend la réception."})
+                                            }
+                                        }){Text("Déclarer un approvisionnement")}
+                                    }
+                                    OpalineField(stockQuery,{stockQuery=it},"Rechercher un produit ou une référence")
+                                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                                        StockFilter.entries.forEachIndexed { index,filter ->
+                                            FilterChip(selected=stockFilterIndex==index,onClick={stockFilterIndex=index},label={Text(filter.title)})
+                                        }
+                                    }
+                                    val visibleStock=filterStock(state.stock,stockQuery,StockFilter.entries[stockFilterIndex.coerceIn(0,StockFilter.entries.lastIndex)])
+                                    if(visibleStock.isEmpty())InfoCard("Aucun lot correspondant","Changez le filtre ou la recherche. Aucun stock n’est modifié.",R.drawable.ic_stock)
+                                    TextButton(enabled=!busy,onClick={var result: List<JSONObject> = emptyList();act({result=repository.inventories()},{inventoryList=result;inventoryView=null;page=12})}){Text("Reprendre un inventaire")}
+                                    Button(enabled=!busy && visibleStock.size in 1..100,onClick={
+                                        val ids=visibleStock.map { it.id };val id=newId();val op=newId()
+                                        dialog=FormSpec("Nouvel inventaire — ${ids.size} lignes",listOf("Titre de l’inventaire"),listOf("")) { v ->
+                                            nonblank(v[0]);var result: JSONObject?=null
+                                            act({repository.startInventory(op,id,v[0],ids);result=repository.inventory(id)},{inventoryView=result;page=12})
+                                        }
+                                    }){Text("Inventorier ces ${visibleStock.size} approvisionnements")}
+                                    Text("Périmètre : liste filtrée, 1 à 100 approvisionnements. Compter uniquement le disponible, hors attente et quarantaine.",style=MaterialTheme.typography.bodySmall)
+                                    visibleStock.forEach { item ->
+                                        InfoCard(item.name,"Disponible : ${qtyText(item.available)} ${item.unit} · À décider : ${qtyText(item.pending)} · Quarantaine : ${qtyText(item.quarantine)}\nRéférence : ${item.id}\nExpiration : ${item.expiry ?: "non renseignée"}",R.drawable.ic_stock)
+                                        OutlinedButton(enabled=!busy,onClick={
+                                            val op=newId()
+                                            dialog=FormSpec("Réception · ${item.name}",listOf("Reçu (${item.unit})","Accepté","Refusé","À décider","Motif / constat"),List(5){""}) { v ->
+                                                val received=parseQty(v[0]);val accepted=parseQtyZero(v[1]);val refused=parseQtyZero(v[2]);val pending=parseQtyZero(v[3]);nonblank(v[4]);checkRule(received==accepted+refused+pending,"RECEIPT_PARTITION_INVALID")
+                                                act({repository.receive(op,item.id,received,accepted,refused,pending,v[4])},{message="Réception validée. Seule la quantité acceptée est vendable."})
+                                            }
+                                        }){Text("Enregistrer une réception")}
+                                        listOf(false,true).forEach { release ->
+                                            val available=if(release)item.quarantine else item.available
+                                            if(available>0)OutlinedButton(enabled=!busy,onClick={
+                                                val op=newId()
+                                                dialog=FormSpec(if(release)"Libérer la quarantaine" else "Mettre en quarantaine",
+                                                    listOf("Quantité (${item.unit}) — maximum ${qtyText(available)}","Motif du contrôle"),listOf("",""),
+                                                    keyboards=listOf(KeyboardType.Decimal,KeyboardType.Text)) { v ->
+                                                    val quantity=parseQty(v[0]);nonblank(v[1])
+                                                    checkRule(quantity<=available,"INSUFFICIENT_SOURCE_STOCK")
+                                                    act({repository.quarantineStock(op,item.id,quantity,release,v[1])},{message=if(release)"Quantité libérée et journalisée." else "Quantité isolée : elle ne peut plus être vendue."})
+                                                }
+                                            }){Text(if(release)"Libérer après contrôle" else "Isoler du stock vendable")}
+                                        }
+                                        TextButton(enabled=!busy,onClick={var result: JSONObject?=null;act({result=repository.stockHistory(item.id)},{history=result})}){Text("Voir les mouvements du lot")}
+                                        OutlinedButton(enabled=!busy,onClick={
+                                            val op=newId();val expected=item.available
+                                            dialog=FormSpec("Compter · ${item.name}",
+                                                listOf("Quantité disponible comptée (${item.unit}) — théorique : ${qtyText(expected)}","Motif du comptage / de l’écart"),
+                                                listOf("",""),keyboards=listOf(KeyboardType.Decimal,KeyboardType.Text)) { v ->
+                                                val counted=parseQtyZero(v[0]);nonblank(v[1])
+                                                act({repository.countStock(op,item.id,expected,counted,v[1])},{message="Comptage validé. L’écart est conservé dans le journal."})
+                                            }
+                                        }){Text("Compter le stock disponible")}
+                                        if(item.pending>0)OutlinedButton(enabled=!busy,onClick={
+                                            val op=newId()
+                                            dialog=FormSpec("Décider · ${item.name}",
+                                                listOf("Accepter (${item.unit})","Refuser (${item.unit})","Motif du contrôle"),
+                                                listOf("0","0",""),keyboards=listOf(KeyboardType.Decimal,KeyboardType.Decimal,KeyboardType.Text)) { v ->
+                                                val accepted=parseQtyZero(v[0]);val refused=parseQtyZero(v[1]);nonblank(v[2])
+                                                checkRule(Math.addExact(accepted,refused)>0,"PENDING_EMPTY_DECISION")
+                                                act({repository.resolvePending(op,item.id,accepted,refused,v[2])},{message="Décision enregistrée. Seule la quantité acceptée rejoint le stock vendable."})
+                                            }
+                                        }){Text("Traiter les quantités en attente")}
+                                    }
+                                }
+                                12 -> {
+                                    Text("Inventaires",style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
+                                    TextButton(onClick={page=2}){Text("Retour au stock")}
+                                    TextButton(enabled=!busy,onClick={var result: List<JSONObject> = emptyList();act({result=repository.inventories()},{inventoryList=result;inventoryView=null})}){Text("Charger mes 100 derniers inventaires")}
+                                    val inv=inventoryView
+                                    if(inv==null) {
+                                        if(inventoryList.isEmpty())Text("Aucun inventaire chargé. Créez un périmètre depuis les filtres du stock.")
+                                        inventoryList.forEach { item ->
+                                            OpalineCard(Modifier.fillMaxWidth()) {
+                                                Text(item.getString("title"),fontWeight=FontWeight.SemiBold)
+                                                Text("${item.getString("status")} · ${item.getString("updated")}")
+                                                TextButton(enabled=!busy,onClick={var result: JSONObject?=null;act({result=repository.inventory(item.getString("id"))},{inventoryView=result})}){Text("Ouvrir")}
+                                            }
+                                        }
+                                    } else {
+                                        val id=inv.getString("id");val revision=inv.getLong("revision");val draft=inv.getString("status")=="DRAFT"
+                                        val lines=inv.getJSONArray("lines").objects()
+                                        val review=inv.getJSONObject("review")
+                                        if(draft)InfoCard("Contrôle avant validation",
+                                            "${review.getInt("changed")} lignes avec écart · ${review.getInt("unchanged")} sans écart\n${review.getInt("missing")} à compter · ${review.getInt("conflicts")} à actualiser\n${review.getInt("expiredSurplus")} surplus sur lot expiré bloqués",R.drawable.ic_stock)
+
+                                        InfoCard(inv.getString("title"),"${inv.getString("status")} · ${lines.count { !it.isNull("counted") }}/${lines.size} lignes comptées",R.drawable.ic_stock)
+                                        Text("Les saisies sont enregistrées, sans modifier le stock avant validation globale. Si un mouvement intervient, actualisez la ligne concernée puis recomptez.",style=MaterialTheme.typography.bodySmall)
+                                        TextButton(enabled=!busy,onClick={var result: JSONObject?=null;act({result=repository.inventory(id)},{inventoryView=result})}){Text("Recharger le dossier")}
+                                        lines.forEach { line ->
+                                            val sid=line.getString("supply")
+                                            OpalineCard(Modifier.fillMaxWidth()) {
+                                                Text(line.getString("name"),fontWeight=FontWeight.SemiBold)
+                                                Text("Référence : $sid")
+                                                if(draft && line.optBoolean("stockChanged"))Text("À RECOMPTER : un mouvement est intervenu. Disponible actuel : ${qtyText(line.getLong("currentAvailable"))}",color=MaterialTheme.colorScheme.error)
+                                                if(draft && line.optBoolean("expiredSurplus"))Text("Surplus bloqué : lot expiré. Vérifiez le comptage et le traitement du lot.",color=MaterialTheme.colorScheme.error)
+
+                                                Text("Théorique : ${qtyText(line.getLong("expected"))} ${line.getString("unit")}")
+                                                Text(if(line.isNull("counted"))"Non compté" else "Compté : ${qtyText(line.getLong("counted"))} · Écart : ${qtyText(line.getLong("counted")-line.getLong("expected"))}")
+                                                if(draft) {
+                                                    TextButton(enabled=!busy,onClick={
+                                                        val op=newId()
+                                                        dialog=FormSpec("Compter · ${line.getString("name")}",listOf("Quantité disponible constatée","Motif / constat"),
+                                                            listOf(if(line.isNull("counted"))"" else java.math.BigDecimal.valueOf(line.getLong("counted"),3).stripTrailingZeros().toPlainString(),line.optString("reason")),
+                                                            keyboards=listOf(KeyboardType.Decimal,KeyboardType.Text)) { v ->
+                                                            val counted=parseQtyZero(v[0]);nonblank(v[1]);var result: JSONObject?=null
+                                                            act({repository.saveInventoryLine(op,id,revision,sid,counted,v[1]);result=repository.inventory(id)},{inventoryView=result})
+                                                        }
+                                                    }){Text("Saisir / modifier le comptage")}
+                                                    TextButton(enabled=!busy,onClick={
+                                                        val op=newId()
+                                                        dialog=FormSpec("Actualiser cette ligne",listOf("Saisir RECOMPTER : efface le comptage de cette ligne"),listOf("")) { v ->
+                                                            checkRule(v[0].trim()=="RECOMPTER","INVENTORY_CONFIRM_REQUIRED");var result: JSONObject?=null
+                                                            act({repository.refreshInventoryLine(op,id,revision,sid);result=repository.inventory(id)},{inventoryView=result})
+                                                        }
+                                                    }){Text("Nouveau relevé et recomptage")}
+                                                }
+                                            }
+                                        }
+                                        if(draft)listOf(false,true).forEach { cancel ->
+                                            OutlinedButton(enabled=!busy && (cancel || review.getBoolean("ready")),onClick={
+                                                val op=newId()
+                                                dialog=FormSpec(if(cancel)"Annuler l’inventaire" else "Valider tout l’inventaire",listOf("Motif de clôture",if(cancel)"Saisir ANNULER" else "Saisir VALIDER : applique tous les écarts"),listOf("","")) { v ->
+                                                    nonblank(v[0]);checkRule(v[1].trim()==(if(cancel)"ANNULER" else "VALIDER"),"INVENTORY_CONFIRM_REQUIRED")
+                                                    var result: JSONObject?=null
+                                                    act({repository.finishInventory(op,id,revision,cancel,v[0]);result=repository.inventory(id)},{inventoryView=result;message=if(cancel)"Inventaire annulé sans mouvement." else "Inventaire validé : tous les écarts sont journalisés."})
+                                                }
+                                            }){Text(if(cancel)"Annuler sans ajustement" else "Valider tous les comptages")}
+                                        }
+                                    }
+                                }
+                                3 -> {
+                                    Text("Ma caisse",style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
+                                    if(state.cash==null) {
+                                        InfoCard("Votre caisse est fermée","Ouvrez une session pour enregistrer les encaissements de ce magasin et de cet appareil.",R.drawable.ic_wallet)
+                                        Button(enabled=!busy,onClick={val op=newId();dialog=FormSpec("Ouvrir la caisse",listOf("Fonds initial en espèces (FCFA)"),listOf("")){v -> val amount=parseMoney(v[0]);act({repository.openCash(op,amount)},{message="Session ouverte."})}}){Text("Ouvrir une session")}
+                                    } else {
+                                        Text("Session : ${state.cash.getString("id")}")
+                                        state.expected?.let { e -> listOf("CASH" to "Espèces attendues","MOBILE_MONEY" to "Mobile Money enregistré","CARD" to "Carte enregistrée").forEach { (key,label) -> InfoCard(label,moneyText(e.getLong(key)),R.drawable.ic_wallet) } }
+                                        Button(enabled=!busy,onClick={val op=newId();val sid=state.cash.getString("id");dialog=FormSpec("Clôturer la caisse",listOf("Espèces comptées (FCFA)","Mobile Money rapproché (FCFA)","Carte rapprochée (FCFA)","Motif obligatoire si écart"),List(4){""}) { v ->
+                                            val c=v.take(3).map(::parseMoney);val e=state.expected!!;if(c[0]!=e.getLong("CASH") || c[1]!=e.getLong("MOBILE_MONEY") || c[2]!=e.getLong("CARD"))nonblank(v[3])
+                                            act({repository.closeCash(op,sid,c[0],c[1],c[2],v[3])},{message="Clôture enregistrée. Les écarts éventuels restent dans le journal."})
+                                        }}){Text("Compter et clôturer")}
+                                    }
+                                }
+                                4 -> {
+                                    Text("Factures",style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
+                                    Text("Factures commerciales non fiscales. Recherche par référence de facture ou de vente ; période de vente UTC. Les soldes affichés sont actuels.",style=MaterialTheme.typography.bodySmall)
+                                    OpalineField(invoiceSearch,{invoiceSearch=it.take(200)},"Référence de facture ou de vente")
+                                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                                        listOf("ALL" to "Toutes","DUE" to "À régler","PAID" to "Soldées").forEach { (key,title) ->
+                                            FilterChip(selected=invoiceFilter==key,onClick={invoiceFilter=key},label={Text(title)})
+                                        }
+                                    }
+                                    TextButton(enabled=!busy,onClick={dialog=FormSpec("Période des factures",listOf("Début AAAA-MM-JJ (facultatif)","Fin AAAA-MM-JJ (facultatif)"),listOf(invoiceStart,invoiceEnd)) { v ->
+                                        val start=v[0].trim();val end=v[1].trim();var result: JSONObject?=null
+                                        act({result=repository.browseInvoices(invoiceSearch.trim(),start,end,invoiceFilter)},{invoiceStart=start;invoiceEnd=end;invoicePage=result})
+                                    }}){Text("Période : ${invoiceStart.ifBlank { "début" }} → ${invoiceEnd.ifBlank { "sans borne" }}")}
+                                    Button(enabled=!busy,onClick={var result: JSONObject?=null;act({result=repository.browseInvoices(invoiceSearch.trim(),invoiceStart,invoiceEnd,invoiceFilter)},{invoicePage=result})}){Text("Rechercher / actualiser")}
+                                    val result=invoicePage
+                                    if(result==null)Text("Lancez la recherche pour charger les factures, y compris les plus anciennes.")
+                                    else {
+                                        Text("Résultats chargés : ${result.getString("query").ifBlank { "toutes références" }} · ${result.getString("status")} · ${result.getString("start").ifBlank { "début" }} → ${result.getString("end").ifBlank { "sans borne" }}",style=MaterialTheme.typography.bodySmall)
+                                        val entries=result.getJSONArray("entries").objects()
+                                        if(entries.isEmpty())InfoCard("Aucune facture correspondante","Changez la recherche ou la période.",R.drawable.ic_reports)
+                                        entries.forEach { entry ->
+                                            val i=entry.getJSONObject("invoice")
+                                            InfoCard(i.getString("invoice"),"${moneyText(i.getLong("total"))} · ${i.getString("at")}\nPayé : ${moneyText(entry.getLong("paid"))} · Reste : ${moneyText(entry.getLong("due"))}",R.drawable.ic_reports)
+                                            Row {
+                                                TextButton(enabled=!busy,onClick={var live: JSONObject?=null;act({live=repository.invoiceStatus(i.getString("sale"))},{invoiceLive=live;invoice=i})}){Text("Consulter")}
+                                                TextButton(onClick={startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply { type="text/plain";putExtra(Intent.EXTRA_TEXT,invoiceText(i)) },"Partager la facture"))}){Text("Partager")}
+                                            }
+                                        }
+                                        if(result.getLong("next")>0)TextButton(enabled=!busy,onClick={var older: JSONObject?=null;act({older=repository.browseInvoices(result.getString("query"),result.getString("start"),result.getString("end"),result.getString("status"),result.getLong("next"))},{invoicePage=older})}){Text("Factures plus anciennes")}
+                                        TextButton(enabled=!busy,onClick={var latest: JSONObject?=null;act({latest=repository.browseInvoices(result.getString("query"),result.getString("start"),result.getString("end"),result.getString("status"))},{invoicePage=latest})}){Text("Revenir aux plus récentes")}
+                                    }
+                                }
+                                5 -> {
+                                    Text("Journal permanent",style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
+                                    Text("Recherche par événement, entité, opération, motif ou opérateur. Dates UTC. Consultation sans modification.",style=MaterialTheme.typography.bodySmall)
+                                    OpalineField(auditSearch,{auditSearch=it.take(200)},"Rechercher dans le journal")
+                                    TextButton(enabled=!busy,onClick={dialog=FormSpec("Période du journal",listOf("Début AAAA-MM-JJ (facultatif)","Fin AAAA-MM-JJ (facultatif)"),listOf(auditStart,auditEnd)) { v ->
+                                        val start=v[0].trim();val end=v[1].trim();var result: JSONObject?=null
+                                        act({result=repository.browseAudit(auditSearch.trim(),start,end)},{auditStart=start;auditEnd=end;auditPage=result})
+                                    }}){Text("Période : ${auditStart.ifBlank { "début" }} → ${auditEnd.ifBlank { "sans borne" }}")}
+                                    Button(enabled=!busy,onClick={var result: JSONObject?=null;act({result=repository.browseAudit(auditSearch.trim(),auditStart,auditEnd)},{auditPage=result})}){Text("Rechercher / actualiser")}
+                                    auditPage?.let { result ->
+                                        Text("Résultats chargés : ${result.getString("query").ifBlank { "tous événements" }} · ${result.getString("start").ifBlank { "début" }} → ${result.getString("end").ifBlank { "sans borne" }}",style=MaterialTheme.typography.bodySmall)
+                                        val entries=result.getJSONArray("entries").objects()
+                                        if(entries.isEmpty())InfoCard("Aucune opération correspondante","Changez la recherche ou la période.",R.drawable.ic_reports)
+                                        entries.forEach { a -> InfoCard(a.getString("event"),"${a.getString("at")}\nEntité : ${a.getString("object_id")}\nOpération : ${a.getString("op")}\nOpérateur : ${a.getString("actor")}\nAppareil : ${a.getString("device")}\nMotif : ${a.getString("reason")}\nAvant : ${a.getString("before_state")}\nAprès : ${a.getString("after_state")}",R.drawable.ic_reports) }
+                                        if(result.getLong("next")>0)TextButton(enabled=!busy,onClick={var older: JSONObject?=null;act({older=repository.browseAudit(result.getString("query"),result.getString("start"),result.getString("end"),result.getLong("next"))},{auditPage=older})}){Text("Opérations plus anciennes")}
+                                        TextButton(enabled=!busy,onClick={var latest: JSONObject?=null;act({latest=repository.browseAudit(result.getString("query"),result.getString("start"),result.getString("end"))},{auditPage=latest})}){Text("Revenir aux plus récentes")}
+                                    } ?: Text("Lancez la recherche pour charger le journal complet par pages.")
+                                }
+                                6 -> {
+                                    Text("Clients & comptes",style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
+                                    Text("Les soldes proviennent des ventes et règlements enregistrés. Aucun solde n’est modifiable directement.",style=MaterialTheme.typography.bodySmall)
+                                    Button(enabled=!busy,onClick={
+                                        val op=newId();val id=newId()
+                                        dialog=FormSpec("Créer un client de test",listOf("Nom du client","Plafond de crédit (FCFA, 0 pour aucun crédit)"),listOf("","0")){v ->
+                                            nonblank(v[0]);val limit=parseMoney(v[1])
+                                            act({repository.addCustomer(op,id,v[0],limit)},{message="Client créé. Son solde initial est nul."})
+                                        }
+                                    }){Text("Nouveau client")}
+                                    state.customers.forEach { c ->
+                                        InfoCard(c.getValue("name")!!,"À recevoir : ${moneyText(c.getValue("balance")!!.toLong())}\nPlafond : ${moneyText(c.getValue("credit_limit")!!.toLong())}",R.drawable.ic_clients)
+                                        TextButton(enabled=!busy,onClick={var statement: JSONObject?=null;act({statement=repository.statement(c.getValue("id")!!)},{accountView=statement})}){Text("Voir le relevé")}
+                                    }
+                                    Text("Factures restant à régler",style=MaterialTheme.typography.titleLarge)
+                                    if(state.receivables.isEmpty())Text("Aucun reste à recevoir.")
+                                    state.receivables.forEach { sale ->
+                                        val due=sale.getValue("total")!!.toLong()-sale.getValue("paid")!!.toLong()
+                                        InfoCard(sale.getValue("invoice")!!,"${sale["name"] ?: "Client anonyme"}\nReste : ${moneyText(due)}",R.drawable.ic_reports)
+                                        OutlinedButton(enabled=!busy && state.cash!=null,onClick={
+                                            val op=newId()
+                                            dialog=FormSpec("Règlement · ${moneyText(due)}",listOf("Montant (FCFA)","Moyen : CASH / MOBILE_MONEY / CARD","Motif ou référence"),listOf("","CASH","")){v ->
+                                                val amount=bounded(parseMoney(v[0]),true);checkRule(amount<=due,"OVERPAYMENT");val method=v[1].trim().uppercase(java.util.Locale.ROOT)
+                                                checkRule(method in listOf("CASH","MOBILE_MONEY","CARD"),"PAYMENT_METHOD_INVALID");nonblank(v[2])
+                                                act({repository.settle(op,sale.getValue("id")!!,method,amount,v[2])},{message="Règlement enregistré. Reçu conservé ; facture d’origine inchangée."})
+                                            }
+                                        }){Text(if(state.cash==null)"Ouvrir la caisse pour encaisser" else "Enregistrer un règlement")}
+                                    }
+                                    Text("Derniers reçus de règlement",style=MaterialTheme.typography.titleLarge)
+                                    state.paymentReceipts.forEach { receipt ->
+                                        InfoCard(receipt.getString("id"),"${moneyText(receipt.getLong("amount"))} · ${receipt.getString("method")}\n${receipt.getString("at")}\nReste après ce règlement : ${moneyText(receipt.getLong("due"))}",R.drawable.ic_reports)
+                                        TextButton(onClick={
+                                            val text="REÇU COMMERCIAL NON FISCAL\n${receipt.getString("id")}\nVente : ${receipt.getString("sale")}\nDate : ${receipt.getString("at")}\nMontant : ${moneyText(receipt.getLong("amount"))}\nMoyen : ${receipt.getString("method")}\nReste après règlement : ${moneyText(receipt.getLong("due"))}"
+                                            startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply { type="text/plain";putExtra(Intent.EXTRA_TEXT,text) },"Partager le reçu"))
+                                        }){Text("Partager le reçu")}
+                                    }
+                                }
+                                7 -> {
+                                    Text("Rapports d’activité",style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
+                                    Text("Calculs sur toutes les écritures du magasin, sans limite aux 100 dernières factures. Dates en UTC.",style=MaterialTheme.typography.bodySmall)
+                                    Text(if(reportStart.isBlank() && reportEnd.isBlank())"Période : tout l’historique" else "Période : ${reportStart.ifBlank { "début" }} → ${reportEnd.ifBlank { "sans borne" }}")
+                                    OutlinedButton(enabled=!busy,onClick={
+                                        dialog=FormSpec("Période du rapport",listOf("Début AAAA-MM-JJ (facultatif)","Fin AAAA-MM-JJ (facultatif)"),listOf(reportStart,reportEnd)) { v ->
+                                            val from=v[0].trim();val to=v[1].trim()
+                                            var result: JSONObject?=null
+                                            act({result=repository.activityReport(from,to)},{reportStart=from;reportEnd=to;activity=result})
+                                        }
+                                    }){Text("Choisir la période")}
+                                    Button(enabled=!busy,onClick={var result: JSONObject?=null;act({result=repository.activityReport(reportStart,reportEnd)},{activity=result})}){Text("Calculer / actualiser")}
+                                    activity?.let { report ->
+                                        InfoCard("Ventes de la période","${report.getLong("salesCount")} ventes · ${moneyText(report.getLong("salesTotal"))}",R.drawable.ic_sale)
+                                        val payments=report.getJSONArray("payments").objects()
+                                        InfoCard("Encaissements de la période",if(payments.isEmpty())"Aucun encaissement." else payments.joinToString("\n") { "${it.getString("method")} : ${moneyText(it.getLong("amount"))}" },R.drawable.ic_wallet)
+                                        InfoCard("Créances actuelles — toutes périodes","${moneyText(report.getLong("dueNow"))} · ${report.getLong("dueSalesNow")} ventes non soldées",R.drawable.ic_clients)
+                                        Text("Les encaissements incluent les règlements ultérieurs à leur date de paiement. Les créances sont le solde actuel, pas un solde historique de fin de période.",style=MaterialTheme.typography.bodySmall)
+                                        TextButton(onClick={
+                                            val text="RAPPORT COMMERCIAL NON FISCAL\nPériode UTC : ${report.optString("start").ifBlank { "début" }} → ${report.optString("end").ifBlank { "sans borne" }}\nVentes : ${report.getLong("salesCount")} · ${moneyText(report.getLong("salesTotal"))}\n"+payments.joinToString("\n") { "${it.getString("method")} : ${moneyText(it.getLong("amount"))}" }+"\nCréances actuelles : ${moneyText(report.getLong("dueNow"))}\nCalculé : ${report.getString("generatedAt")}"
+                                            startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply { type="text/plain";putExtra(Intent.EXTRA_TEXT,text) },"Partager le rapport"))
+                                        }){Text("Partager ce rapport")}
+                                    }
+                                }
+                                8 -> {
+                                    Text("Achats & réceptions",fontWeight=FontWeight.Bold,fontSize=28.sp)
+                                    InfoCard("Approvisionner votre commerce","Les commandes et réceptions sont actuellement regroupées dans Stock & réceptions.",R.drawable.ic_buy)
+                                    Button(onClick={page=2}){Text("Ouvrir les approvisionnements")}
+                                }
+                                9 -> {
+                                    Text("Vos alertes",fontWeight=FontWeight.Bold,fontSize=28.sp)
+                                    if(state.cash==null) {
+                                        InfoCard("Caisse fermée","Ouvrez une session pour encaisser une vente.",R.drawable.ic_wallet)
+                                        TextButton(onClick={page=3}){Text("Ouvrir la caisse")}
+                                    }
+                                    state.stock.filter { it.pending>0 }.forEach { lot ->
+                                        InfoCard(lot.name,"${qtyText(lot.pending)} ${lot.unit} à décider",R.drawable.ic_alerts)
+                                    }
+                                    if(state.stock.any { it.pending>0 })TextButton(onClick={stockQuery="";stockFilterIndex=StockFilter.PENDING.ordinal;page=2}){Text("Traiter les réceptions en attente")}
+                                    val expired=filterStock(state.stock,"",StockFilter.EXPIRED)
+                                    if(expired.isNotEmpty()) {
+                                        InfoCard("Lots expirés","${expired.size} approvisionnements à vérifier. Ils sont exclus du filtre Disponible.",R.drawable.ic_alerts)
+                                        TextButton(onClick={stockQuery="";stockFilterIndex=StockFilter.EXPIRED.ordinal;page=2}){Text("Voir les lots expirés")}
+                                    }
+                                    if(state.stock.any { it.quarantine>0 }) {
+                                        InfoCard("Stock isolé","Des quantités restent en quarantaine, hors vente.",R.drawable.ic_alerts)
+                                        TextButton(onClick={stockQuery="";stockFilterIndex=StockFilter.QUARANTINE.ordinal;page=2}){Text("Contrôler la quarantaine")}
+                                    }
+                                    if(state.cash!=null && state.stock.none { it.pending>0 || it.quarantine>0 } && expired.isEmpty())Text("Aucune alerte issue des contrôles disponibles.")
+                                }
+                                10 -> OpalineSettings(
+                                    shop=prefs.getString("shop","") ?: "",
+                                    sector=prefs.getInt("sector",0).coerceIn(0,4),appearance=appearance,dark=dark,
+                                    onAppearance={index -> appearance=index;prefs.edit().putInt("opaline_appearance",index).apply()},
+                                    onDark={value -> dark=value;prefs.edit().putBoolean("opaline_dark",value).apply()})
+                            }
+                        }
+                    }
+                    if(chooseCustomer && data!=null)OpalineDialog(onDismissRequest={chooseCustomer=false},icon=R.drawable.ic_clients,title={Text("Client de la vente")},text={
+                        Column(Modifier.heightIn(max=380.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                            TextButton(onClick={chooseCustomer=false;saveCart(cart,null)}){Text("Client anonyme · paiement intégral")}
+                            OpalineField(customerQuery,{customerQuery=it},"Rechercher un client")
+                            val matchingCustomers=data!!.customers.filter { it.getValue("name")!!.contains(customerQuery.trim(),ignoreCase=true) }
+                            if(matchingCustomers.isEmpty())Text("Aucun client correspondant.",style=MaterialTheme.typography.bodySmall)
+                            matchingCustomers.forEach { c -> TextButton(onClick={chooseCustomer=false;saveCart(cart,c.getValue("id"))}){Text(c.getValue("name")!!)} }
+                            TextButton(onClick={chooseCustomer=false;page=6}){Text("Créer un client dans Clients")}
+                        }
+                    },confirmButton={TextButton(onClick={chooseCustomer=false}){Text("Fermer")}})
+                    history?.let { h -> OpalineDialog(onDismissRequest={history=null},icon=R.drawable.ic_stock,title={Text("Mouvements · ${h.getString("name")}")},text={
+                        Column(Modifier.heightIn(max=440.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                            Text("Disponible : ${qtyText(h.getLong("available"))} · En attente : ${qtyText(h.getLong("pending"))} ${h.getString("unit")}")
+                            Text("Page de mouvements, du plus récent au plus ancien. Les soldes sont ceux du compartiment après chaque mouvement.",style=MaterialTheme.typography.bodySmall)
+                            val entries=h.getJSONArray("entries").objects()
+                            if(entries.isEmpty())Text("Aucun mouvement enregistré.")
+                            entries.forEach { e ->
+                                OpalineCard(Modifier.fillMaxWidth()) {
+                                    Text("${e.getString("at")} · ${e.getString("bucket")}",fontWeight=FontWeight.SemiBold)
+                                    Text("Mouvement : ${qtyText(e.getLong("qty"))} · Solde : ${qtyText(e.getLong("balance"))}")
+                                    Text("${e.getString("reason")}\nOpérateur : ${e.getString("actor")}\nAppareil : ${e.getString("device")}\nOpération : ${e.getString("op")}",style=MaterialTheme.typography.bodySmall)
+                                }
+                            }
+                            if(h.getLong("next")>0)TextButton(enabled=!busy,onClick={var result: JSONObject?=null;act({result=repository.stockHistory(h.getString("supply"),h.getLong("next"))},{history=result})}){Text("Mouvements plus anciens")}
+                            TextButton(enabled=!busy,onClick={var result: JSONObject?=null;act({result=repository.stockHistory(h.getString("supply"))},{history=result})}){Text("Revenir aux plus récents")}
+                        }
+                    },confirmButton={TextButton(onClick={history=null}){Text("Fermer")}}) }
+                    accountView?.let { a -> OpalineDialog(onDismissRequest={accountView=null},icon=R.drawable.ic_wallet,title={Text("Relevé de compte")},text={
+                        Column(Modifier.heightIn(max=430.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                            Text("Solde initial : ${moneyText(a.getLong("opening"))}")
+                            a.getJSONArray("entries").objects().forEach { e ->
+                                Text("${e.getString("at")}\n${if(e.getLong("amount")>0)"Vente" else "Paiement"} : ${moneyText(e.getLong("amount"))}\nSolde : ${moneyText(e.getLong("before"))} → ${moneyText(e.getLong("after"))}")
+                            }
+                            Text("Solde à recevoir : ${moneyText(a.getLong("closing"))}",fontWeight=FontWeight.Bold)
+                        }
+                    },confirmButton={TextButton(onClick={accountView=null}){Text("Fermer")}}) }
+                    dialog?.let { spec -> EntryDialog(spec,onDismiss={dialog=null},onSave={v -> spec.save(v);dialog=null}) }
+                    invoice?.let { i -> OpalineDialog(onDismissRequest={invoice=null},icon=R.drawable.ic_reports,title={Text("Facture commerciale")},text={Column(Modifier.heightIn(max=450.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                        Text("Document d’origine à l’émission",fontWeight=FontWeight.Bold)
+                        Text(invoiceText(i))
+                        invoiceLive?.let { live -> HorizontalDivider();Text("Situation actuelle, distincte du document : payé ${moneyText(live.getLong("paid"))} · reste ${moneyText(live.getLong("due"))}") }
+                    }},confirmButton={TextButton(onClick={invoice=null}){Text("Fermer")}}) }
+                }
+            }
+        }
+    }
+}
+fun parseQtyZero(s: String): Long {
+    checkRule(s.length<=64,"INPUT_TOO_LONG")
+    checkRule(!s.contains('e',ignoreCase=true),"INVALID_QUANTITY")
+    return bounded(java.math.BigDecimal(s.trim().replace(',','.')).movePointRight(3).longValueExact())
+}
+data class FormSpec(val title: String,val labels: List<String>,val defaults: List<String>,
+    val keyboards: List<KeyboardType> = emptyList(),val save: (List<String>)->Unit)
+fun formIcon(title: String): Int = when {
+    title.contains("client",ignoreCase=true) -> R.drawable.ic_clients
+    title.contains("caisse",ignoreCase=true) || title.contains("Encaisser",ignoreCase=true) || title.contains("règlement",ignoreCase=true) -> R.drawable.ic_wallet
+    title.contains("Réception",ignoreCase=true) || title.contains("produit",ignoreCase=true) -> R.drawable.ic_stock
+    title.contains("approvisionnement",ignoreCase=true) -> R.drawable.ic_buy
+    else -> R.drawable.ic_leaf
+}
+@Composable fun EntryDialog(spec: FormSpec,onDismiss: ()->Unit,onSave: (List<String>)->Unit) {
+    val values=remember(spec) { mutableStateListOf<String>().apply { addAll(spec.defaults) } }
+    var error by remember(spec) { mutableStateOf("") }
+    OpalineDialog(onDismissRequest=onDismiss,icon=formIcon(spec.title),title={Text(spec.title)},text={
+        Column(Modifier.heightIn(max=440.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+            spec.labels.forEachIndexed { index,label ->
+                OpalineField(values[index],{values[index]=it;error=""},label,keyboard=spec.keyboards.getOrElse(index){KeyboardType.Text})
+            }
+            OpalineError(error)
+        }
+    },confirmButton={Button(onClick={runCatching { onSave(values.toList()) }.onFailure { error=friendly(it) }},shape=RoundedCornerShape(16.dp)){Text("Valider")}},
+        dismissButton={TextButton(onClick=onDismiss){Text("Annuler")}})
+}
+@Composable fun InfoCard(title: String,body: String,icon: Int) {
+    OpalineCard(Modifier.fillMaxWidth()) {
+        Row(horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically) {
+            Image(painterResource(icon),contentDescription=null,modifier=Modifier.size(30.dp))
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                Text(title,fontWeight=FontWeight.SemiBold,fontSize=15.sp)
+                Text(body,fontSize=12.sp,lineHeight=18.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+fun friendly(e: Throwable): String=when {
+    e.message?.contains("INVALID_DATE_RANGE")==true -> "La date de fin doit suivre la date de début."
+    e.message?.contains("SEARCH_TOO_LONG")==true -> "Limitez la recherche à 200 caractères."
+    e.message?.contains("INVALID_PAGE")==true -> "La page demandée n’est pas valide. Relancez la recherche."
+
+    e.message?.contains("INVENTORY_STOCK_CHANGED")==true -> "Un mouvement est intervenu depuis le relevé. Actualisez les lignes concernées et recomptez avant validation."
+    e.message?.contains("INVENTORY_DRAFT_CHANGED")==true -> "Le dossier a été modifié. Rechargez-le avant de poursuivre."
+    e.message?.contains("INVENTORY_INCOMPLETE")==true -> "Toutes les lignes doivent être comptées avant validation."
+    e.message?.contains("INVENTORY_CONFIRM_REQUIRED")==true -> "Saisissez le mot de confirmation demandé."
+    e.message?.contains("INVENTORY_CLOSED")==true -> "Cet inventaire est clôturé et ne peut plus être modifié."
+
+    e.message?.contains("INSUFFICIENT_SOURCE_STOCK")==true -> "La quantité dépasse le stock encore disponible dans ce compartiment."
+
+    e.message?.contains("INVALID_DATE_RANGE")==true || e is java.time.format.DateTimeParseException -> "Vérifiez les dates AAAA-MM-JJ et leur ordre."
+
+    e.message?.contains("STOCK_CHANGED_RECOUNT_REQUIRED")==true -> "Le stock a changé pendant le comptage. Vérifiez la quantité et recommencez."
+
+    e.message?.contains("PENDING_QUANTITY_EXCEEDED")==true -> "La décision dépasse la quantité encore en attente. Actualisez le stock."
+    e.message?.contains("PENDING_EMPTY_DECISION")==true -> "Indiquez une quantité à accepter ou à refuser."
+
+    e.message?.contains("CASH_SESSION_REQUIRED")==true -> "Ouvrez une session de caisse avant de vendre."
+    e.message?.contains("INSUFFICIENT_AVAILABLE_STOCK")==true -> "Stock disponible insuffisant. Le panier est conservé."
+    e.message?.contains("EXPIRED_NOT_SELLABLE")==true -> "Cet approvisionnement est expiré et ne peut pas être vendu."
+    e.message?.contains("CREDIT_REQUIRES_IDENTIFIED_CUSTOMER")==true -> "Choisissez un client identifié pour laisser un reste à payer."
+    e.message?.contains("CREDIT_LIMIT_EXCEEDED")==true -> "Le solde client dépasserait son plafond. Augmentez le paiement ou annulez."
+    e.message?.contains("CUSTOMER_UNKNOWN_OR_FORBIDDEN")==true -> "Ce client n’est pas accessible dans ce magasin."
+    e.message?.contains("OVERPAYMENT")==true -> "Le paiement dépasse le montant restant à régler."
+    e.message?.contains("PAYMENT_METHOD_INVALID")==true -> "Choisissez CASH, MOBILE_MONEY ou CARD."
+    e.message?.contains("EXACT_PAYMENT_REQUIRED")==true -> "La somme des paiements doit être égale au total de cette vente."
+    e.message?.contains("RECEIPT_PARTITION")==true -> "Reçu doit être égal à accepté + refusé + à décider."
+    e.message?.contains("OVER_RECEIPT")==true -> "Cette réception dépasse la quantité commandée restante."
+    e.message?.contains("CASH_ALREADY_OPEN")==true -> "Une session de caisse est déjà ouverte."
+    e.message?.contains("PERMISSION_DENIED")==true -> "Cette opération n’est pas autorisée."
+    e.message?.contains("IDEMPOTENCY")==true -> "Cette référence correspond déjà à une autre opération. Rien n’a été modifié."
+    e is NumberFormatException || e is ArithmeticException -> "Saisissez un montant entier positif ou nul et une quantité positive avec au plus trois décimales."
+    e.message?.contains("INVALID_")==true -> "Vérifiez les champs obligatoires, les quantités et les montants."
+    else -> "Opération non terminée. Les données validées sont conservées. Détail : ${e.message?.take(160) ?: "erreur locale"}"
+}

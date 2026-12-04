@@ -1,0 +1,75 @@
+{
+  "version": "0.9.4-T56",
+  "version_code": 107,
+  "database_version": 25,
+  "base": "0.8.9-B34",
+  "scope": "Cumulatif blocs 1 à 6",
+  "verification": {
+    "b56_passed": 3,
+    "broad": "25 failed, 650 passed, 36 skipped, 1 warning, 806 subtests passed in 217.93s (0:03:37)",
+    "android_build": "BLOCKED_BEFORE_COMPILATION",
+    "android_recipe": "NOT_RUN",
+    "original_failed_tests_now_passing": 25,
+    "regression_suite": "B56 baseline before tablet changes: 712 passed, 808 subtests passed"
+  },
+  "active_master": "delivery/refonte_b56/BOUTIK_POINT_DE_CONTROLE_B56.md",
+  "active_recipe": "delivery/refonte_b56/RECETTE_B56.md",
+  "test_repair_report": "delivery/refonte_b56/CORRECTIF_TESTS.md",
+  "tablet_preparation": {
+    "status": "THREE_STARTUP_CHANGES_SOURCE_ONLY",
+    "report": "delivery/tablette/AUDIT_ET_PLAN_TABLETTE.md",
+    "targeted_checks_passed": 27,
+    "device_validation": "NOT_RUN"
+  },
+  "tablet_blocks": {
+    "source_implemented": [
+      1,
+      2
+    ],
+    "local_checks_passed": 53,
+    "device_validation": "NOT_RUN",
+    "master": "delivery/tablette_t12/POINT_CONTROLE_T12.md",
+    "recipe": "delivery/tablette_t12/RECETTE_T12.md",
+    "full_suite": "Suite élargie lancée, bilan final non inclus.",
+    "android_build": "BLOCKED_BEFORE_COMPILATION"
+  },
+  "tablet_delivery": {
+    "blocks": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "local_targeted_passed": 23,
+    "regression": "Bilan de la suite complète non disponible lors de la fermeture du paquet. Voir le journal.",
+    "build": "BLOCKED_BEFORE_COMPILATION",
+    "device": "NOT_RUN",
+    "master": "LIRE_T56_QUALIFICATION.md"
+  },
+  "smartphone_patch": {
+    "status": "PARTIAL_SOURCE_ONLY",
+    "report": "BoutiK_POINT_CONTROLE_CORRECTIF_SMARTPHONE.md",
+    "android_build": "BLOCKED_BEFORE_COMPILATION",
+    "device_validation": "NOT_RUN"
+  },
+  "smartphone_revision_02": {
+    "base": "BoutiK_correctif_smartphone_partiel.zip",
+    "status": "PARTIAL_SOURCE_ONLY",
+    "report": "BoutiK_POINT_CONTROLE_SMARTPHONE_REV02.md",
+    "targeted_tests_passed": 90,
+    "targeted_subtests_passed": 705,
+    "android_build": "BLOCKED_BEFORE_COMPILATION",
+    "device_validation": "NOT_RUN"
+  },
+  "smartphone_revision_03": {
+    "base": "BoutiK_smartphone_revision_02.zip",
+    "status": "PARTIAL_SOURCE_ONLY",
+    "report": "BoutiK_POINT_CONTROLE_SMARTPHONE_REV03.md",
+    "targeted_tests_passed": 93,
+    "targeted_subtests_passed": 710,
+    "android_build": "BLOCKED_BEFORE_COMPILATION",
+    "device_validation": "NOT_RUN"
+  }
+}

@@ -1,0 +1,41 @@
+name: Build APK (BoutiK-V1 light)
+on:
+  workflow_dispatch:
+  push:
+    paths: ['android-client/**', '.github/workflows/android-build-apk.yml']
+permissions:
+  contents: read
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.1.0'
+      - uses: android-actions/setup-android@v3
+        with:
+          # Defaut de l'action = "tools platform-tools" ; le paquet legacy
+          # "tools" n'existe plus dans le depot Google (sdkmanager : Failed
+          # to find package 'tools', exit 1) et faisait echouer le job avant
+          # toute compilation. On ne garde que platform-tools.
+          packages: platform-tools
+      - name: Install SDK for compilation
+        run: |
+          if command -v sdkmanager >/dev/null 2>&1; then SDKMANAGER=sdkmanager; else SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"; fi
+          "$SDKMANAGER" 'platforms;android-36' 'build-tools;36.0.0' 'platform-tools'
+      - name: Build debug APK (:app only)
+        working-directory: android-client
+        run: ./gradlew --no-daemon --console=plain --stacktrace :app:assembleDebug
+      - name: Upload APK
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: BoutiK-V1-r04-0.9.4-T56-SALLE-R04-code108-apk
+          if-no-files-found: error
+          path: android-client/app/build/outputs/apk/debug/app-debug.apk

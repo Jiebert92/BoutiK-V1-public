@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS store_modes(store TEXT PRIMARY KEY, mode TEXT NOT NULL CHECK(mode IN ('STANDARD','EXPERT')), carved TEXT NOT NULL, locked INTEGER NOT NULL CHECK(locked IN (0,1)), updated_at TEXT NOT NULL, updated_by TEXT NOT NULL);

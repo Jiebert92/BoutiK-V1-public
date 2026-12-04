@@ -1,0 +1,636 @@
+--- a/.github/workflows/android-native.yml
++++ b/.github/workflows/android-native.yml
+@@ -50,7 +50,7 @@
+           if-no-files-found: warn
+           path: |
+             evidence/native/
+-            evidence/CP-BLOC02A/
++            evidence/CP-BLOC02B/
+             android-client/app/build/reports/
+             android-client/app/build/test-results/
+             android-client/app/build/outputs/androidTest-results/
+--- a/android-client/app/build.gradle.kts
++++ b/android-client/app/build.gradle.kts
+@@ -6,8 +6,8 @@
+         applicationId = "cm.multicommerce.client.riskprototype"
+         minSdk = 26
+         targetSdk = 36
+-        versionCode = 17
+-        versionName = "0.0.17-CP-BLOC02A"
++        versionCode = 18
++        versionName = "0.0.18-CP-BLOC02B"
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+     }
+     buildFeatures { compose = true }
+--- a/android-client/app/src/androidTest/java/cm/multicommerce/client/AccessMigrationTest.kt
++++ b/android-client/app/src/androidTest/java/cm/multicommerce/client/AccessMigrationTest.kt
+@@ -0,0 +1,42 @@
++package cm.multicommerce.client
++
++import android.content.Context
++import androidx.test.core.app.ApplicationProvider
++import org.junit.Assert.*
++import org.junit.Test
++import java.util.UUID
++
++/** Actual SQLiteOpenHelper upgrade, supplied but not executed in this environment. */
++class AccessMigrationTest {
++    @Test fun versionOneUpgradePreservesAccountsAndEvents() {
++        val context=ApplicationProvider.getApplicationContext<Context>()
++        val name="access-migration-${UUID.randomUUID()}.db"
++        val old=context.openOrCreateDatabase(name,0,null)
++        try {
++            val suffix=",before_state TEXT NOT NULL DEFAULT '{}',after_state TEXT NOT NULL DEFAULT '{}'"
++            val current=context.assets.open("access_schema.sql").bufferedReader().use {it.readText()}
++            check(current.contains(suffix))
++            current.replace(suffix,"").lineSequence().filter {it.isNotBlank()}.forEach {old.execSQL(it)}
++            old.execSQL("INSERT INTO companies VALUES('co','Entreprise test')")
++            old.execSQL("INSERT INTO stores VALUES('s','co','Magasin test','TST',0)")
++            old.execSQL("INSERT INTO roles VALUES('OWNER','Propriétaire','[]')")
++            old.execSQL("INSERT INTO users(id,login,name,enabled,salt,verifier,iterations) VALUES('u','owner','Test',1,'salt-test','verifier-test',600000)")
++            old.execSQL("INSERT INTO memberships VALUES('u','s','OWNER')")
++            old.execSQL("INSERT INTO settings VALUES('owner','u')")
++            old.execSQL("INSERT INTO security_events VALUES('old','now','u','s','LOGIN','u','Connexion')")
++            old.version=1
++        } finally {old.close()}
++        val helper=AccessDb(context,name)
++        try {
++            val db=helper.writableDatabase;assertEquals(2,db.version)
++            db.rawQuery("SELECT login,verifier FROM users WHERE id='u'",null).use {c ->
++                assertTrue(c.moveToFirst());assertEquals("owner",c.getString(0));assertEquals("verifier-test",c.getString(1))
++            }
++            db.rawQuery("SELECT before_state,after_state FROM security_events WHERE id='old'",null).use {c ->
++                assertTrue(c.moveToFirst());assertEquals("{}",c.getString(0));assertEquals("{}",c.getString(1))
++            }
++            try {db.execSQL("DELETE FROM security_events");fail("Immutable event expected")}
++            catch(expected: android.database.sqlite.SQLiteException) {assertTrue(expected.message.orEmpty().contains("IMMUTABLE_SECURITY_EVENT"))}
++        } finally {helper.close();context.deleteDatabase(name)}
++    }
++}
+--- a/android-client/app/src/androidTest/java/cm/multicommerce/client/SecurityRepositoryTest.kt
++++ b/android-client/app/src/androidTest/java/cm/multicommerce/client/SecurityRepositoryTest.kt
+@@ -121,6 +121,35 @@
+         val current=repo.currentSession(owner.token)
+         assertEquals(owner.store.id,current.store.id);assertEquals("Nouveau nom",current.store.name)
+         assertEquals(3,current.store.sector)
+-        assertTrue(repo.overview(owner.token).events.any {it.contains("STORE_UPDATED")})
++        assertTrue(repo.overview(owner.token).events.any {it.event=="STORE_UPDATED"})
++    }
++    @Test fun commerceCommandIsDeniedAfterAccountRevocation() {
++        val owner=owner();val employee=employee(owner)
++        repo.setAccess(owner.token,employee.user,employee.store.id,"MANAGER","Test de contrôle transactionnel")
++        val session=repo.login("employee",personal.toCharArray())
++        val commerceName="commerce-test-${UUID.randomUUID()}.db"
++        val actor=LocalActor(session.user,session.role,"device-test",session.store.id,session.rights)
++        val commerce=LocalCommerce(context,actor,commerceName,
++            authorizer={repo.authorize(session.token,session.store.id,it)},
++            transactionBoundary=repo.commandBoundary(session.token,session.store.id) {true})
++        try {
++            commerce.addProduct(newId(),"allowed-product","Produit test","unité",100)
++            repo.setEnabled(owner.token,session.user,false,"Révocation de test")
++            failWith("SESSION_INVALID") {commerce.addProduct(newId(),"denied-product","Interdit","unité",100)}
++            val db=context.openOrCreateDatabase(commerceName,0,null)
++            try {
++                db.rawQuery("SELECT COUNT(*) FROM products WHERE id='denied-product'",null).use {c -> c.moveToFirst();assertEquals(0,c.getInt(0))}
++                db.rawQuery("SELECT COUNT(*) FROM products WHERE id='allowed-product'",null).use {c -> c.moveToFirst();assertEquals(1,c.getInt(0))}
++            } finally {db.close()}
++        } finally {commerce.close();context.deleteDatabase(commerceName)}
++    }
++    @Test fun accessChangeKeepsStructuredBeforeAfter() {
++        val owner=owner();val user=createEmployee(owner)
++        repo.setAccess(owner.token,user.id,owner.store.id,"SELLER","Changement de test")
++        val event=repo.overview(owner.token).events.first {it.event=="ACCESS_CHANGED"}
++        assertEquals("EMPLOYEE",org.json.JSONObject(event.before).getString("role"))
++        assertEquals("SELLER",org.json.JSONObject(event.after).getString("role"))
++        assertEquals(owner.user,event.actor)
++        assertFalse(event.before.contains("verifier"));assertFalse(event.after.contains("salt"))
+     }
+ }
+--- a/android-client/app/src/main/assets/access_migration_1_2.sql
++++ b/android-client/app/src/main/assets/access_migration_1_2.sql
+@@ -0,0 +1,2 @@
++ALTER TABLE security_events ADD COLUMN before_state TEXT NOT NULL DEFAULT '{}';
++ALTER TABLE security_events ADD COLUMN after_state TEXT NOT NULL DEFAULT '{}';
+--- a/android-client/app/src/main/assets/access_schema.sql
++++ b/android-client/app/src/main/assets/access_schema.sql
+@@ -4,6 +4,6 @@
+ CREATE TABLE roles(id TEXT PRIMARY KEY,name TEXT NOT NULL,permissions TEXT NOT NULL);
+ CREATE TABLE memberships(user TEXT NOT NULL REFERENCES users(id),store TEXT NOT NULL REFERENCES stores(id),role TEXT NOT NULL REFERENCES roles(id),PRIMARY KEY(user,store));
+ CREATE TABLE settings(key TEXT PRIMARY KEY,value TEXT NOT NULL);
+-CREATE TABLE security_events(id TEXT PRIMARY KEY,at TEXT NOT NULL,actor TEXT NOT NULL,store TEXT NOT NULL,event TEXT NOT NULL,target TEXT NOT NULL,reason TEXT NOT NULL);
++CREATE TABLE security_events(id TEXT PRIMARY KEY,at TEXT NOT NULL,actor TEXT NOT NULL,store TEXT NOT NULL,event TEXT NOT NULL,target TEXT NOT NULL,reason TEXT NOT NULL,before_state TEXT NOT NULL DEFAULT '{}',after_state TEXT NOT NULL DEFAULT '{}');
+ CREATE TRIGGER security_events_no_update BEFORE UPDATE ON security_events BEGIN SELECT RAISE(ABORT,'IMMUTABLE_SECURITY_EVENT'); END;
+ CREATE TRIGGER security_events_no_delete BEFORE DELETE ON security_events BEGIN SELECT RAISE(ABORT,'IMMUTABLE_SECURITY_EVENT'); END;
+--- a/android-client/app/src/main/java/cm/multicommerce/client/AccessPolicy.kt
++++ b/android-client/app/src/main/java/cm/multicommerce/client/AccessPolicy.kt
+@@ -42,4 +42,6 @@
+ data class RoleSummary(val id: String,val name: String,val rights: Set<String>)
+ data class AccessSession internal constructor(val token: String,val user: String,val name: String,val store: StoreAccess,val role: String,val rights: Set<String>,val mustChange: Boolean)
+ data class MembershipSummary(val user: String,val store: String,val role: String)
+-data class SecurityOverview(val stores: List<StoreAccess>,val users: List<AccountSummary>,val roles: List<RoleSummary>,val events: List<String>,val memberships: List<MembershipSummary> = emptyList())
++data class SecurityEvent(val id: String,val at: String,val actor: String,val store: String,val event: String,
++    val target: String,val reason: String,val before: String,val after: String)
++data class SecurityOverview(val stores: List<StoreAccess>,val users: List<AccountSummary>,val roles: List<RoleSummary>,val events: List<SecurityEvent>,val memberships: List<MembershipSummary> = emptyList())
+--- a/android-client/app/src/main/java/cm/multicommerce/client/AccessScreens.kt
++++ b/android-client/app/src/main/java/cm/multicommerce/client/AccessScreens.kt
+@@ -188,7 +188,21 @@
+         }
+         4 -> {
+             TextButton(onClick={vm.refresh()}){Text("Actualiser")}
+-            OpalinePaged(overview?.events.orEmpty(),size=3) {e -> OpalineCard(Modifier.fillMaxWidth()){Text(e,fontSize=11.sp)}}
++            OpalinePaged(overview?.events.orEmpty(),size=3) {e ->
++                var detail by remember(e.id) {mutableStateOf(false)}
++                OpalineCard(Modifier.fillMaxWidth()) {
++                    Text(securityEventLabel(e.event),fontWeight=FontWeight.Bold)
++                    Text(e.at,fontSize=11.sp)
++                    Text(e.reason,fontSize=12.sp)
++                    TextButton(onClick={detail=!detail}){Text(if(detail)"Masquer le détail" else "Qui / quoi / avant / après")}
++                    if(detail) {
++                        Text("Auteur : ${e.actor} · Établissement : ${e.store}",fontSize=11.sp)
++                        Text("Cible : ${e.target}",fontSize=11.sp)
++                        Text("Avant : ${securityStateText(e.before)}",fontSize=11.sp)
++                        Text("Après : ${securityStateText(e.after)}",fontSize=11.sp)
++                    }
++                }
++            }
+             Text("30 derniers événements de sécurité.",fontSize=11.sp)
+         }
+     }
+@@ -280,3 +294,30 @@
+     val chars=value.toCharArray()
+     try {AccessPolicy.password(chars)} finally {chars.fill('\u0000')}
+ }
++
++fun securityEventLabel(event: String): String=mapOf(
++    "LOGIN" to "Connexion", "CREDENTIAL_FAILED" to "Vérification refusée", "ACCESS_CHANGED" to "Accès modifié",
++    "ROLE_CHANGED" to "Profil modifié", "USER_STATUS" to "État du compte modifié", "USER_CREATED" to "Compte créé",
++    "STORE_CREATED" to "Établissement créé", "STORE_UPDATED" to "Établissement modifié", "STORE_SWITCHED" to "Établissement sélectionné",
++    "PASSWORD_CHANGED" to "Mot de passe modifié", "PASSWORD_RESET" to "Accès réinitialisé",
++    "SPACE_CREATED" to "Espace créé", "LEGACY_SPACE_CLAIMED" to "Boutique existante protégée", "LOGOUT" to "Déconnexion"
++)[event] ?: "Événement de sécurité"
++
++fun securityStateText(raw: String): String = runCatching {
++    val state=org.json.JSONObject(raw)
++    if(state.length()==0)"Détail non enregistré pour cet événement."
++    else state.keys().asSequence().toList().sorted().joinToString("\n") {key ->
++        val value=state.get(key)
++        val label=mapOf("name" to "Nom","code" to "Code","sector" to "Activité","role" to "Profil",
++            "permissions" to "Autorisations","store" to "Établissement","enabled" to "Actif")[key] ?: key
++        val text=when {
++            value==org.json.JSONObject.NULL -> "Aucun"
++            key=="permissions" && value is org.json.JSONArray -> (0 until value.length()).joinToString(", ") {permissionLabel(value.getString(it))}.ifBlank {"Aucune"}
++            key=="sector" && value is Number -> sectorNames.getOrNull(value.toInt()) ?: "Non renseignée"
++            key=="role" -> AccessPolicy.labels[value.toString()] ?: "Profil personnalisé (${value})"
++            value is Boolean -> if(value)"Oui" else "Non"
++            else -> value.toString()
++        }
++        "$label : $text"
++    }
++}.getOrDefault("Détail non lisible ; l’événement original est conservé.")
+--- a/android-client/app/src/main/java/cm/multicommerce/client/LocalCommerce.kt
++++ b/android-client/app/src/main/java/cm/multicommerce/client/LocalCommerce.kt
+@@ -65,13 +65,13 @@
+ 
+     }
+ }
+-class LocalCommerce(context: Context,val actor: LocalActor,name: String="commerce-risk-02.db",private val authorizer: ((String)->Unit)?=null): AutoCloseable {
++class LocalCommerce(context: Context,val actor: LocalActor,name: String="commerce-risk-02.db",private val authorizer: ((String)->Unit)?=null,private val transactionBoundary: SessionTransactionBoundary?=null): AutoCloseable {
+     private val contextForReads=context.applicationContext
+     private val helper=CommerceDb(context.applicationContext,name)
+     private val db get()=helper.writableDatabase
+     init {
+         val debug=(context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE)!=0
+-        check(authorizer!=null || (debug && name!="commerce-risk-02.db")) {"AUTHENTICATED_SESSION_REQUIRED"}
++        check((authorizer!=null && transactionBoundary!=null) || (debug && name!="commerce-risk-02.db")) {"AUTHENTICATED_SESSION_REQUIRED"}
+     }
+     private fun validateSession() {authorizer?.invoke("")}
+     private fun auth(p: String) { validateSession();nonblank(actor.id);nonblank(actor.device);nonblank(actor.store);checkRule(p in actor.permissions,"PERMISSION_DENIED");authorizer?.invoke(p) }
+@@ -85,7 +85,11 @@
+     private fun log(op: String,at: String,obj: String,event: String,reason: String,before: JSONObject,after: JSONObject) {
+         write("INSERT INTO audit VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",newId(),op,actor.id,actor.role,actor.device,actor.store,at,obj,event,nonblank(reason),before.toString(),after.toString())
+     }
+-    @Synchronized private fun command(permission: String,op: String,payload: Any,work: (String)->JSONObject): JSONObject {
++    private fun <T> inSessionTransaction(work: ()->T): T =
++        if(transactionBoundary!=null)transactionBoundary.execute(java.util.concurrent.Callable {work()}) else work()
++    @Synchronized private fun command(permission: String,op: String,payload: Any,work: (String)->JSONObject): JSONObject =
++        inSessionTransaction {commandAuthorized(permission,op,payload,work)}
++    private fun commandAuthorized(permission: String,op: String,payload: Any,work: (String)->JSONObject): JSONObject {
+         auth(permission);nonblank(op)
+         val fingerprint=MessageDigest.getInstance("SHA-256").digest((permission+":"+canonicalJson(payload)).toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+         db.beginTransaction()
+@@ -381,6 +385,9 @@
+         }
+     }
+     @Synchronized fun saveDraft(op: String,lines: List<CartLine>,customerId: String?=null) {
++        inSessionTransaction {saveDraftAuthorized(op,lines,customerId)}
++    }
++    private fun saveDraftAuthorized(op: String,lines: List<CartLine>,customerId: String?) {
+         auth("sale.draft");checkRule(lines.size<=200,"CART_TOO_LARGE");nonblank(op)
+         // Validate before replacing an existing valid draft.
+         lines.forEach { line -> nonblank(line.supply);nonblank(line.name);nonblank(line.unit);bounded(line.qty,true);bounded(line.price);lineAmount(line.qty,line.price) }
+--- a/android-client/app/src/main/java/cm/multicommerce/client/MainActivity.kt
++++ b/android-client/app/src/main/java/cm/multicommerce/client/MainActivity.kt
+@@ -101,7 +101,8 @@
+                     }
+                 } else key(session.token) {
+                     val actor=remember(session.token) {LocalActor(session.user,session.role,prefs.getString("device",null) ?: newId().also {prefs.edit().putString("device",it).apply()},session.store.id,session.rights)}
+-                    val repository=remember(session.token) {LocalCommerce(this,actor,authorizer={permission -> access.repository.authorize(session.token,session.store.id,permission)}).also {repo=it}}
++                    val repository=remember(session.token) {LocalCommerce(this,actor,authorizer={permission -> check(access.isSessionActive(session.token)) {"SESSION_INVALID"};access.repository.authorize(session.token,session.store.id,permission)},
++                        transactionBoundary=access.repository.commandBoundary(session.token,session.store.id) {access.isSessionActive(session.token)}).also {repo=it}}
+                     DisposableEffect(repository) {onDispose {if(!worker.isShutdown)worker.execute {repository.close()}}}
+                     var data by remember { mutableStateOf<LocalSnapshot?>(null) };var busy by remember { mutableStateOf(false) };var message by remember { mutableStateOf("") };var page by rememberSaveable { mutableIntStateOf(0) }
+                     var cart by remember { mutableStateOf<List<CartLine>>(emptyList()) };var draftOp by rememberSaveable { mutableStateOf(newId()) };var loaded by remember { mutableStateOf(false) }
+--- a/android-client/app/src/main/java/cm/multicommerce/client/SecurityRepository.kt
++++ b/android-client/app/src/main/java/cm/multicommerce/client/SecurityRepository.kt
+@@ -8,10 +8,15 @@
+ import java.time.Instant
+ import java.util.UUID
+ 
+-class AccessDb(private val context: Context,name: String): SQLiteOpenHelper(context,name,null,1) {
++class AccessDb(private val context: Context,name: String): SQLiteOpenHelper(context,name,null,2) {
+     override fun onConfigure(db: SQLiteDatabase) {db.setForeignKeyConstraintsEnabled(true)}
+     override fun onCreate(db: SQLiteDatabase) {context.assets.open("access_schema.sql").bufferedReader().useLines {lines -> lines.filter {it.isNotBlank()}.forEach {db.execSQL(it)}}}
+-    override fun onUpgrade(db: SQLiteDatabase,oldVersion: Int,newVersion: Int) {error("ACCESS_MIGRATION_REQUIRED")}
++    override fun onUpgrade(db: SQLiteDatabase,oldVersion: Int,newVersion: Int) {
++        check(oldVersion==1 && newVersion==2) {"ACCESS_MIGRATION_REQUIRED"}
++        context.assets.open("access_migration_1_2.sql").bufferedReader().useLines {lines ->
++            lines.filter {it.isNotBlank()}.forEach {db.execSQL(it)}
++        }
++    }
+ }
+ class SecurityRepository(context: Context,name: String="opaline-access-v1.db",private val vault: CredentialVault=CredentialVault()): AutoCloseable {
+     private val helper=AccessDb(context.applicationContext,name)
+@@ -23,9 +28,17 @@
+     private fun row(sql: String,vararg args: String)=rows(sql,*args).firstOrNull()
+     private fun write(sql: String,vararg args: Any?)=db.execSQL(sql,args)
+     private fun <T> tx(work: ()->T): T {db.beginTransaction();return try {val result=work();db.setTransactionSuccessful();result} finally {db.endTransaction()}}
+-    private fun event(actor: String,store: String,action: String,target: String,reason: String) {
+-        write("INSERT INTO security_events VALUES(?,?,?,?,?,?,?)",newId(),Instant.now().toString(),actor,store,action,target,nonblank(reason))
+-    }
++    private fun event(actor: String,store: String,action: String,target: String,reason: String,
++        before: org.json.JSONObject=org.json.JSONObject(),after: org.json.JSONObject=org.json.JSONObject()) {
++        write("INSERT INTO security_events(id,at,actor,store,event,target,reason,before_state,after_state) VALUES(?,?,?,?,?,?,?,?,?)",
++            newId(),Instant.now().toString(),actor,store,action,target,nonblank(reason),before.toString(),after.toString())
++    }
++    fun commandBoundary(token: String,sid: String,stillActive: ()->Boolean): SessionTransactionBoundary =
++        SessionTransactionBoundary(this) {
++            check(stillActive()) {"SESSION_INVALID"}
++            authorize(token,sid,"")
++        }
++
+     private fun store(id: String): StoreAccess {
+         val r=row("SELECT * FROM stores WHERE id=?",id) ?: error("STORE_UNKNOWN")
+         return StoreAccess(r.getValue("id"),r.getValue("name"),r.getValue("code"),r.getValue("company"),r.getValue("sector").toInt())
+@@ -134,7 +147,10 @@
+         return SecurityOverview(stores.map {store(it.getValue("id"))},
+             if(isOwner)rows("SELECT id,login,name,enabled FROM users ORDER BY name").map {AccountSummary(it.getValue("id"),it.getValue("login"),it.getValue("name"),it.getValue("enabled")=="1")} else emptyList(),
+             if(isOwner)rows("SELECT id,name FROM roles ORDER BY name").map {RoleSummary(it.getValue("id"),it.getValue("name"),rights(it.getValue("id")))} else emptyList(),
+-            if(isOwner)rows("SELECT at,event,target,reason FROM security_events ORDER BY rowid DESC LIMIT 30").map {"${it["at"]} · ${it["event"]} · ${it["target"]} · ${it["reason"]}"} else emptyList(),
++            if(isOwner)rows("SELECT id,at,actor,store,event,target,reason,before_state,after_state FROM security_events ORDER BY rowid DESC LIMIT 30").map {
++                SecurityEvent(it.getValue("id"),it.getValue("at"),it.getValue("actor"),it.getValue("store"),it.getValue("event"),
++                    it.getValue("target"),it.getValue("reason"),it.getValue("before_state"),it.getValue("after_state"))
++            } else emptyList(),
+             if(isOwner)rows("SELECT user,store,role FROM memberships ORDER BY user,store").map {MembershipSummary(it.getValue("user"),it.getValue("store"),it.getValue("role"))} else emptyList())
+     }
+     @Synchronized fun switchStore(token: String,sid: String): AccessSession {
+@@ -162,27 +178,34 @@
+         require(row("SELECT id FROM users WHERE id=?",uid)!=null) {"USER_UNKNOWN"}
+         require(store(sid).company==store(t.store).company) {"STORE_FORBIDDEN"}
+         if(role!=null) {require(role!="OWNER") {"OWNER_IMMUTABLE"};rights(role)}
++        val previous=row("SELECT role FROM memberships WHERE user=? AND store=?",uid,sid)?.get("role")
+         tx {
+             if(role==null)write("DELETE FROM memberships WHERE user=? AND store=?",uid,sid)
+             else write("INSERT OR REPLACE INTO memberships VALUES(?,?,?)",uid,sid,role)
+-            write("UPDATE users SET revision=revision+1 WHERE id=?",uid);event(t.user,t.store,"ACCESS_CHANGED",uid,"${nonblank(reason)} · $sid · ${role ?: "retiré"}")
++            write("UPDATE users SET revision=revision+1 WHERE id=?",uid);event(t.user,t.store,"ACCESS_CHANGED",uid,nonblank(reason),
++                json("store" to sid,"role" to previous),json("store" to sid,"role" to role))
+         }
+         tickets.revokeUser(uid)
+     }
+     @Synchronized fun setEnabled(token: String,uid: String,enabled: Boolean,reason: String) {
+         val t=owner(token);require(uid!=t.user) {"OWNER_IMMUTABLE"}
+         require(row("SELECT id FROM users WHERE id=?",uid)!=null) {"USER_UNKNOWN"}
+-        tx {write("UPDATE users SET enabled=?,revision=revision+1 WHERE id=?",if(enabled)1 else 0,uid);event(t.user,t.store,"USER_STATUS",uid,nonblank(reason))}
++        val previous=row("SELECT enabled FROM users WHERE id=?",uid)?.get("enabled")=="1"
++        tx {write("UPDATE users SET enabled=?,revision=revision+1 WHERE id=?",if(enabled)1 else 0,uid)
++            event(t.user,t.store,"USER_STATUS",uid,nonblank(reason),json("enabled" to previous),json("enabled" to enabled))}
+         tickets.revokeUser(uid)
+     }
+     @Synchronized fun saveRole(token: String,id: String?,name: String,permissions: Set<String>,reason: String) {
+         val t=owner(token);AccessPolicy.grants(permissions);val rid=id ?: "CUSTOM-${newId()}"
+         require(rid.startsWith("CUSTOM-")) {"STANDARD_ROLE_IMMUTABLE"}
++        val previous=row("SELECT name,permissions FROM roles WHERE id=?",rid)
+         tx {
+             if(row("SELECT id FROM roles WHERE id=?",rid)==null)write("INSERT INTO roles VALUES(?,?,?)",rid,nonblank(name),JSONArray(permissions.sorted()).toString())
+             else write("UPDATE roles SET name=?,permissions=? WHERE id=?",nonblank(name),JSONArray(permissions.sorted()).toString(),rid)
+             write("UPDATE users SET revision=revision+1 WHERE id IN (SELECT user FROM memberships WHERE role=?)",rid)
+-            event(t.user,t.store,"ROLE_CHANGED",rid,nonblank(reason))
++            event(t.user,t.store,"ROLE_CHANGED",rid,nonblank(reason),
++                json("name" to previous?.get("name"),"permissions" to previous?.get("permissions")?.let {JSONArray(it)}),
++                json("name" to name.trim(),"permissions" to JSONArray(permissions.sorted())))
+         }
+         tickets.revokeExcept(t.user)
+     }
+@@ -211,11 +234,14 @@
+         } finally {ownerPassword.fill('\u0000');temporary.fill('\u0000')}
+     }
+     @Synchronized fun updateStore(token: String,id: String,name: String,code: String,sector: Int,reason: String) {
+-        val t=owner(token);require(store(id).company==store(t.store).company) {"STORE_FORBIDDEN"}
++        val t=owner(token);val previous=store(id)
++        require(previous.company==store(t.store).company) {"STORE_FORBIDDEN"}
+         require(sector in 0..4) {"SECTOR_INVALID"}
+         tx {
+             write("UPDATE stores SET name=?,code=?,sector=? WHERE id=?",nonblank(name),AccessPolicy.storeCode(code),sector,id)
+-            event(t.user,t.store,"STORE_UPDATED",id,nonblank(reason))
++            event(t.user,t.store,"STORE_UPDATED",id,nonblank(reason),
++                json("name" to previous.name,"code" to previous.code,"sector" to previous.sector),
++                json("name" to name.trim(),"code" to AccessPolicy.storeCode(code),"sector" to sector))
+         }
+     }
+     @Synchronized override fun close() {tickets.clear();helper.close()}
+--- a/android-client/app/src/main/java/cm/multicommerce/client/SecurityViewModel.kt
++++ b/android-client/app/src/main/java/cm/multicommerce/client/SecurityViewModel.kt
+@@ -18,6 +18,8 @@
+     private val worker=Executors.newSingleThreadExecutor()
+     private val main=Handler(Looper.getMainLooper())
+     private val gate=AccessRequestGate()
++    @Volatile private var activeToken: String?=null
++    fun isSessionActive(token: String): Boolean = activeToken==token
+     var state by mutableStateOf(AccessUiState())
+         private set
+     init {dispatch {AccessResult(repository.configured())}}
+@@ -34,9 +36,11 @@
+             main.post {
+                 if(gate.finish(request)) {
+                     result.fold(onSuccess={next ->
++                        activeToken=next.session?.token
+                         state=AccessUiState(false,next.configured,next.session,next.overview)
+                     },onFailure={error ->
+                         val expired=error.message?.startsWith("SESSION_")==true
++                        if(expired)activeToken=null
+                         state=state.copy(loading=false,message=accessError(error),
+                             session=if(expired)null else state.session,overview=if(expired)null else state.overview)
+                     })
+@@ -58,6 +62,7 @@
+         }
+     }
+     fun lock() {
++        activeToken=null // deny queued commerce immediately, without blocking the main thread
+         val generation=gate.cancel()
+         state=state.copy(session=null,overview=null,loading=false,message="")
+         worker.execute {
+@@ -95,6 +100,7 @@
+         }
+     }
+     override fun onCleared() {
++        activeToken=null
+         gate.close()
+         worker.execute {repository.close()}
+         worker.shutdown()
+--- a/android-client/app/src/main/java/cm/multicommerce/client/SessionTransactionBoundary.java
++++ b/android-client/app/src/main/java/cm/multicommerce/client/SessionTransactionBoundary.java
+@@ -0,0 +1,24 @@
++package cm.multicommerce.client;
++
++import java.util.concurrent.Callable;
++
++/** Serializes the full local transaction against account revocation on the same monitor.
++ * Does not create a distributed transaction between the two SQLite databases.
++ * Lock order: commerce adapter -> access repository. Access code must not call commerce.
++ */
++public final class SessionTransactionBoundary {
++    private final Object monitor;
++    private final Runnable validate;
++    public SessionTransactionBoundary(Object monitor,Runnable validate) {
++        if(monitor==null || validate==null)throw new IllegalArgumentException("BOUNDARY_ARGUMENTS");
++        this.monitor=monitor;this.validate=validate;
++    }
++    public <T> T execute(Callable<T> work) {
++        synchronized(monitor) {
++            validate.run();
++            try {return work.call();}
++            catch(RuntimeException|Error error) {throw error;}
++            catch(Exception error) {throw new IllegalStateException("TRANSACTION_FAILED",error);}
++        }
++    }
++}
+--- a/evidence/CP-BLOC02B/access_schema_v1.sql
++++ b/evidence/CP-BLOC02B/access_schema_v1.sql
+@@ -0,0 +1,9 @@
++CREATE TABLE companies(id TEXT PRIMARY KEY,name TEXT NOT NULL);
++CREATE TABLE stores(id TEXT PRIMARY KEY,company TEXT NOT NULL REFERENCES companies(id),name TEXT NOT NULL,code TEXT NOT NULL UNIQUE CHECK(length(code)=3),sector INTEGER NOT NULL DEFAULT 0 CHECK(sector BETWEEN 0 AND 4));
++CREATE TABLE users(id TEXT PRIMARY KEY,login TEXT NOT NULL UNIQUE,name TEXT NOT NULL,enabled INTEGER NOT NULL CHECK(enabled IN(0,1)),revision INTEGER NOT NULL DEFAULT 0,must_change INTEGER NOT NULL DEFAULT 0,salt TEXT NOT NULL,verifier TEXT NOT NULL,iterations INTEGER NOT NULL CHECK(iterations>=600000),failures INTEGER NOT NULL DEFAULT 0,locked_until INTEGER NOT NULL DEFAULT 0);
++CREATE TABLE roles(id TEXT PRIMARY KEY,name TEXT NOT NULL,permissions TEXT NOT NULL);
++CREATE TABLE memberships(user TEXT NOT NULL REFERENCES users(id),store TEXT NOT NULL REFERENCES stores(id),role TEXT NOT NULL REFERENCES roles(id),PRIMARY KEY(user,store));
++CREATE TABLE settings(key TEXT PRIMARY KEY,value TEXT NOT NULL);
++CREATE TABLE security_events(id TEXT PRIMARY KEY,at TEXT NOT NULL,actor TEXT NOT NULL,store TEXT NOT NULL,event TEXT NOT NULL,target TEXT NOT NULL,reason TEXT NOT NULL);
++CREATE TRIGGER security_events_no_update BEFORE UPDATE ON security_events BEGIN SELECT RAISE(ABORT,'IMMUTABLE_SECURITY_EVENT'); END;
++CREATE TRIGGER security_events_no_delete BEFORE DELETE ON security_events BEGIN SELECT RAISE(ABORT,'IMMUTABLE_SECURITY_EVENT'); END;
+--- a/tests-jvm/AccessCoreChecks.java
++++ b/tests-jvm/AccessCoreChecks.java
+@@ -1,6 +1,9 @@
+ import cm.multicommerce.client.*;
+ import java.util.*;
+ import java.util.concurrent.atomic.AtomicLong;
++import java.util.concurrent.*;
++import java.util.concurrent.atomic.AtomicBoolean;
++import java.util.concurrent.atomic.AtomicReference;
+ 
+ /** No Android stubs: compiles and executes the actual production Java classes. */
+ public final class AccessCoreChecks {
+@@ -14,6 +17,14 @@
+         throw new AssertionError("Expected failure "+message);
+     }
+     static void yes(boolean condition) {if(!condition)throw new AssertionError();}
++    static void await(CountDownLatch latch) {
++        try {if(!latch.await(5,TimeUnit.SECONDS))throw new AssertionError("Latch timeout");}
++        catch(InterruptedException e) {Thread.currentThread().interrupt();throw new AssertionError(e);}
++    }
++    static void join(Thread thread) {
++        try {thread.join(5000);yes(!thread.isAlive());}
++        catch(InterruptedException e) {Thread.currentThread().interrupt();throw new AssertionError(e);}
++    }
+     public static void main(String[] args) {
+         check("session_identity",() -> {SessionLedger l=new SessionLedger(()->0);String t=l.issue("u","s",1);yes(l.validate(t,1,true).getUser().equals("u"));yes(l.peek(t).getStore().equals("s"));});
+         check("unknown_token_denied",() -> expect("SESSION_INVALID",()->new SessionLedger(()->0).peek("unknown")));
+@@ -49,6 +60,25 @@
+         check("hash_oversize_password_denied",() -> expect("HASH_PARAMETERS",()->PasswordHasher.derive(new char[129],"AAAAAAAAAAAAAAAAAAAAAA==")));
+         check("salt_random_and_128_bits",() -> {String a=PasswordHasher.salt(),b=PasswordHasher.salt();yes(!a.equals(b));yes(Base64.getDecoder().decode(a).length==16);});
+         check("comparison_handles_null",() -> yes(!PasswordHasher.matches(null,new byte[32])));
++        check("boundary_returns_value",() -> {Object m=new Object();SessionTransactionBoundary b=new SessionTransactionBoundary(m,()->{});yes(b.execute(()->"ok").equals("ok"));});
++        check("boundary_null_is_not_replayed",() -> {AtomicLong n=new AtomicLong();SessionTransactionBoundary b=new SessionTransactionBoundary(new Object(),()->{});yes(b.execute(()->{n.incrementAndGet();return null;})==null);yes(n.get()==1);});
++        check("boundary_denies_before_work",() -> {AtomicBoolean ran=new AtomicBoolean();SessionTransactionBoundary b=new SessionTransactionBoundary(new Object(),()->{throw new IllegalStateException("SESSION_INVALID");});expect("SESSION_INVALID",()->b.execute(()->{ran.set(true);return 1;}));yes(!ran.get());});
++        check("boundary_propagates_runtime_failure",() -> {SessionTransactionBoundary b=new SessionTransactionBoundary(new Object(),()->{});expect("BUSINESS_RULE",()->b.execute(()->{throw new IllegalStateException("BUSINESS_RULE");}));});
++        check("boundary_wraps_checked_failure",() -> {SessionTransactionBoundary b=new SessionTransactionBoundary(new Object(),()->{});expect("TRANSACTION_FAILED",()->b.execute(()->{throw new Exception("test");}));});
++        check("boundary_is_reentrant",() -> {Object m=new Object();SessionTransactionBoundary b=new SessionTransactionBoundary(m,()->{synchronized(m){}});yes(b.execute(()->b.execute(()->7))==7);});
++        check("revocation_waits_for_running_transaction",() -> {
++            Object m=new Object();AtomicBoolean valid=new AtomicBoolean(true);List<String> order=Collections.synchronizedList(new ArrayList<>());
++            CountDownLatch started=new CountDownLatch(1),release=new CountDownLatch(1),revokeAttempt=new CountDownLatch(1);
++            AtomicReference<Throwable> failure=new AtomicReference<>();
++            SessionTransactionBoundary b=new SessionTransactionBoundary(m,()->{if(!valid.get())throw new IllegalStateException("SESSION_INVALID");});
++            Thread transaction=new Thread(()->{try {b.execute(()->{order.add("begin");started.countDown();await(release);order.add("commit");return 1;});}catch(Throwable e){failure.set(e);}});
++            Thread revoke=new Thread(()->{try {revokeAttempt.countDown();synchronized(m){valid.set(false);order.add("revoke");}}catch(Throwable e){failure.set(e);}});
++            transaction.start();await(started);revoke.start();await(revokeAttempt);release.countDown();join(transaction);join(revoke);
++            yes(failure.get()==null);yes(order.equals(Arrays.asList("begin","commit","revoke")));
++            expect("SESSION_INVALID",()->b.execute(()->1));
++        });
++        check("revoked_before_boundary_never_starts",() -> {Object m=new Object();AtomicBoolean valid=new AtomicBoolean(true),ran=new AtomicBoolean();SessionTransactionBoundary b=new SessionTransactionBoundary(m,()->{if(!valid.get())throw new IllegalStateException("SESSION_INVALID");});synchronized(m){valid.set(false);}expect("SESSION_INVALID",()->b.execute(()->{ran.set(true);return 1;}));yes(!ran.get());});
++        check("boundary_lock_released_after_failure",() -> {Object m=new Object();SessionTransactionBoundary b=new SessionTransactionBoundary(m,()->{});expect("BUSINESS_RULE",()->b.execute(()->{throw new IllegalStateException("BUSINESS_RULE");}));AtomicBoolean ran=new AtomicBoolean();Thread next=new Thread(()->b.execute(()->{ran.set(true);return 1;}));next.start();join(next);yes(ran.get());});
+         System.out.println("TOTAL "+passed);
+     }
+ }
+--- a/tools/command_integrity.py
++++ b/tools/command_integrity.py
+@@ -4,7 +4,14 @@
+ '''
+ def normalize_command(source):
+     return source.replace(ORIGIN_GUARD,'')
++def normalize_repository(source):
++    wrapper='''    @Synchronized fun saveDraft(op: String,lines: List<CartLine>,customerId: String?=null) {
++        inSessionTransaction {saveDraftAuthorized(op,lines,customerId)}
++    }
++    private fun saveDraftAuthorized(op: String,lines: List<CartLine>,customerId: String?) {'''
++    return source.replace(wrapper,'''    @Synchronized fun saveDraft(op: String,lines: List<CartLine>,customerId: String?=null) {''')
+ def commands(source):
++    source=normalize_repository(source)
+     result={}
+     for match in re.finditer(r'    @Synchronized fun (\w+)\(',source):
+         end=re.search(r'\n    (?:@Synchronized |private |fun |override )',source[match.end():])
+--- a/tools/run_access_core.py
++++ b/tools/run_access_core.py
+@@ -3,8 +3,8 @@
+ import subprocess,tempfile,hashlib,re,json
+ ROOT=Path(__file__).resolve().parents[1]
+ K=ROOT/'android-client/app/src/main/java/cm/multicommerce/client'
+-EV=ROOT/'evidence/CP-BLOC02A';EV.mkdir(parents=True,exist_ok=True)
+-sources=[K/(n+'.java') for n in ['SessionLedger','AccessRequestGate','PasswordHasher']]+[ROOT/'tests-jvm/AccessCoreChecks.java']
++EV=ROOT/'evidence/CP-BLOC02B';EV.mkdir(parents=True,exist_ok=True)
++sources=[K/(n+'.java') for n in ['SessionLedger','AccessRequestGate','PasswordHasher','SessionTransactionBoundary']]+[ROOT/'tests-jvm/AccessCoreChecks.java']
+ with tempfile.TemporaryDirectory() as tmp:
+  build=subprocess.run(['javac','--release','17','-d',tmp,*map(str,sources)],capture_output=True,text=True,timeout=60)
+  (EV/'jvm-compile.log').write_text(build.stdout+build.stderr)
+--- a/tools/test_access_migration.py
++++ b/tools/test_access_migration.py
+@@ -0,0 +1,40 @@
++from pathlib import Path
++import unittest,sqlite3,json
++ROOT=Path(__file__).resolve().parents[1]
++ASSETS=ROOT/'android-client/app/src/main/assets'
++class AccessMigrationTests(unittest.TestCase):
++ def setUp(self):
++  self.db=sqlite3.connect(':memory:');self.db.execute('PRAGMA foreign_keys=ON')
++  self.db.executescript((ROOT/'evidence/CP-BLOC02B/access_schema_v1.sql').read_text())
++  self.db.execute("INSERT INTO companies VALUES('co','Entreprise test')")
++  self.db.execute("INSERT INTO stores VALUES('s','co','Magasin test','TST',0)")
++  self.db.execute("INSERT INTO roles VALUES('OWNER','Propriétaire','[]')")
++  self.db.execute("INSERT INTO users(id,login,name,enabled,salt,verifier,iterations) VALUES('u','owner','Test',1,'salt-test','verifier-test',600000)")
++  self.db.execute("INSERT INTO memberships VALUES('u','s','OWNER')")
++  self.db.execute("INSERT INTO settings VALUES('owner','u')")
++  self.db.execute("INSERT INTO security_events VALUES('old','now','u','s','LOGIN','u','Connexion')")
++  self.db.commit()
++  self.before={t:self.db.execute('SELECT * FROM '+t).fetchall() for t in ['companies','stores','roles','users','memberships','settings']}
++  # Same individual statements used by Android SQLiteOpenHelper upgrade.
++  with self.db:
++   for line in (ASSETS/'access_migration_1_2.sql').read_text().splitlines():
++    if line.strip():self.db.execute(line)
++ def tearDown(self):self.db.close()
++ def test_all_identity_and_credential_rows_preserved(self):
++  for table,rows in self.before.items():self.assertEqual(rows,self.db.execute('SELECT * FROM '+table).fetchall())
++ def test_old_event_not_fabricated(self):
++  self.assertEqual(('old','now','u','s','LOGIN','u','Connexion','{}','{}'),self.db.execute('SELECT * FROM security_events').fetchone())
++ def test_append_structured_before_after(self):
++  self.db.execute("INSERT INTO security_events VALUES('new','later','u','s','ACCESS_CHANGED','v','Test',?,?)",('{"role":"EMPLOYEE"}','{"role":"SELLER"}'))
++  before,after=self.db.execute("SELECT before_state,after_state FROM security_events WHERE id='new'").fetchone()
++  self.assertEqual('EMPLOYEE',json.loads(before)['role']);self.assertEqual('SELLER',json.loads(after)['role'])
++ def test_migrated_events_cannot_be_updated(self):
++  with self.assertRaises(sqlite3.IntegrityError):self.db.execute("UPDATE security_events SET before_state='changed'")
++ def test_migrated_events_cannot_be_deleted(self):
++  with self.assertRaises(sqlite3.IntegrityError):self.db.execute('DELETE FROM security_events')
++ def test_fresh_schema_matches_migrated_columns(self):
++  fresh=sqlite3.connect(':memory:');fresh.executescript((ASSETS/'access_schema.sql').read_text())
++  for table in [*self.before,'security_events']:
++   self.assertEqual(self.db.execute('PRAGMA table_info('+table+')').fetchall(),fresh.execute('PRAGMA table_info('+table+')').fetchall())
++  fresh.close()
++if __name__=='__main__':unittest.main()
+--- a/tools/test_access_sql.py
++++ b/tools/test_access_sql.py
+@@ -43,16 +43,16 @@
+   self.db.execute("DELETE FROM memberships WHERE user=? AND store=?",('u','a'))
+   self.assertEqual([('b',)],self.db.execute("SELECT store FROM memberships WHERE user='u'").fetchall())
+  def test_event_update_forbidden(self):
+-  self.db.execute("INSERT INTO security_events VALUES('e','now','u','a','TEST','u','motif')")
++  self.db.execute("INSERT INTO security_events(id,at,actor,store,event,target,reason) VALUES('e','now','u','a','TEST','u','motif')")
+   with self.assertRaises(sqlite3.IntegrityError):self.db.execute("UPDATE security_events SET reason='changed'")
+  def test_event_delete_forbidden(self):
+-  self.db.execute("INSERT INTO security_events VALUES('e','now','u','a','TEST','u','motif')")
++  self.db.execute("INSERT INTO security_events(id,at,actor,store,event,target,reason) VALUES('e','now','u','a','TEST','u','motif')")
+   with self.assertRaises(sqlite3.IntegrityError):self.db.execute("DELETE FROM security_events")
+  def test_transaction_rolls_back_password_if_audit_fails(self):
+   with self.assertRaises(sqlite3.IntegrityError):
+    with self.db:
+     self.db.execute("UPDATE users SET verifier='changed',revision=revision+1 WHERE id='u'")
+-    self.db.execute("INSERT INTO security_events VALUES('e',NULL,'u','a','TEST','u','reason')")
++    self.db.execute("INSERT INTO security_events(id,at,actor,store,event,target,reason) VALUES('e',NULL,'u','a','TEST','u','reason')")
+   self.assertEqual(('verifier-test',0),self.db.execute("SELECT verifier,revision FROM users WHERE id='u'").fetchone())
+  def test_weak_hash_parameters_rejected(self):
+   with self.assertRaises(sqlite3.IntegrityError):self.db.execute("UPDATE users SET iterations=1")
+--- a/tools/test_access_wiring.py
++++ b/tools/test_access_wiring.py
+@@ -6,7 +6,7 @@
+ class AccessWiringTests(unittest.TestCase):
+  def test_live_session_guard_is_required_in_production(self):
+   s=(K/'LocalCommerce.kt').read_text()
+-  self.assertIn('authorizer!=null || (debug && name!="commerce-risk-02.db")',s)
++  self.assertIn('(authorizer!=null && transactionBoundary!=null) || (debug && name!="commerce-risk-02.db")',s)
+   self.assertIn('authorizer?.invoke(p)',s)
+  def test_main_binds_live_token_to_commerce(self):
+   s=(K/'MainActivity.kt').read_text()
+--- a/tools/test_read_sources.py
++++ b/tools/test_read_sources.py
+@@ -5,7 +5,8 @@
+ class ReadSourceTests(unittest.TestCase):
+  def test_existing_commands_unchanged(self):
+   import re
+-  source=(K/'LocalCommerce.kt').read_text()
++  from command_integrity import normalize_repository
++  source=normalize_repository((K/'LocalCommerce.kt').read_text())
+   expected=json.loads((ROOT/'evidence/CP-FUNC07/previous-command-sha256.json').read_text())
+   for name,digest in expected.items():
+    m=re.search(r'    @Synchronized fun '+name+r'\(',source)
+--- a/tools/test_transaction_wiring.py
++++ b/tools/test_transaction_wiring.py
+@@ -0,0 +1,34 @@
++from pathlib import Path
++import unittest
++ROOT=Path(__file__).resolve().parents[1]
++K=ROOT/'android-client/app/src/main/java/cm/multicommerce/client'
++class TransactionWiringTests(unittest.TestCase):
++ def test_command_is_wrapped_before_authorization_and_sql(self):
++  s=(K/'LocalCommerce.kt').read_text()
++  self.assertIn('inSessionTransaction {commandAuthorized(permission,op,payload,work)}',s)
++  self.assertIn('private fun commandAuthorized',s)
++  self.assertIn('transactionBoundary.execute(java.util.concurrent.Callable {work()})',s)
++ def test_draft_is_wrapped_too(self):
++  s=(K/'LocalCommerce.kt').read_text()
++  self.assertIn('inSessionTransaction {saveDraftAuthorized(op,lines,customerId)}',s)
++ def test_boundary_and_revocation_share_repository_monitor(self):
++  s=(K/'SecurityRepository.kt').read_text()
++  self.assertIn('SessionTransactionBoundary(this)',s)
++  for method in ['setAccess','setEnabled','saveRole','changePassword','lockAll']:
++   self.assertIn('@Synchronized fun '+method,s)
++ def test_ui_lock_denies_new_commands_without_waiting(self):
++  s=(K/'SecurityViewModel.kt').read_text().split('fun lock()',1)[1].split('fun refresh',1)[0]
++  self.assertLess(s.index('activeToken=null'),s.index('worker.execute'))
++  self.assertIn('check(access.isSessionActive(session.token))',(K/'MainActivity.kt').read_text())
++ def test_no_password_material_in_structured_audit(self):
++  s=(K/'SecurityRepository.kt').read_text()
++  import re
++  for field in re.findall(r'json\("([^"]+)"',s):
++   self.assertNotIn(field,['password','salt','verifier','token'])
++ def test_access_migration_is_explicit_and_non_destructive(self):
++  s=(K/'SecurityRepository.kt').read_text()
++  self.assertIn('SQLiteOpenHelper(context,name,null,2)',s)
++  self.assertIn('oldVersion==1 && newVersion==2',s)
++  sql=(ROOT/'android-client/app/src/main/assets/access_migration_1_2.sql').read_text().upper()
++  self.assertNotIn('DROP ',sql);self.assertNotIn('DELETE ',sql)
++if __name__=='__main__':unittest.main()

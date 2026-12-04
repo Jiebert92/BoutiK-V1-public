@@ -1,0 +1,8 @@
+test_state_is_session_owned_and_cleared (tools.test_catalog_integration.CatalogIntegrationTests.test_state_is_session_owned_and_cleared) ... ok
+test_variant_first_purchase_is_one_transaction (tools.test_catalog_integration.CatalogIntegrationTests.test_variant_first_purchase_is_one_transaction) ... ok
+test_wizard_freezes_native_inputs_before_worker (tools.test_catalog_integration.CatalogIntegrationTests.test_wizard_freezes_native_inputs_before_worker) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.811s
+
+OK

@@ -1,0 +1,19 @@
+{
+  "checkpoint": "CP-AUDIT01",
+  "version": "0.0.14-CP-AUDIT01",
+  "phase_complete": false,
+  "android_compiled": false,
+  "apk_generated": false,
+  "visual_acceptance_complete": false,
+  "new_business_features_added": false,
+  "business_tests_before": 216,
+  "source_checks_after": 46,
+  "native_instrumented_supplied_not_run": 64,
+  "native_unit_supplied_not_run": 27,
+  "blockers": [
+    "GRADLE_9_1_0_NOT_AVAILABLE",
+    "ANDROID_SDK_36_NOT_AVAILABLE",
+    "REMAINING_SCREEN_LAYOUT_GAPS",
+    "NATIVE_REGRESSION_AND_VISUAL_TESTS_NOT_EXECUTED"
+  ]
+}

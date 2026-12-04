@@ -1,0 +1,15 @@
+{
+  "risk-prototype/accounts_schema.sql": "8da5fe6d9f9c5de03c30eeb0c0f4f45ecca1622359ed42ba24813b551bccd77d",
+  "risk-prototype/cash_schema.sql": "e0181b8746ea40314808087a4a739406606eab5b3f504764b148d43e5f0a8e69",
+  "risk-prototype/inventory_schema.sql": "561565c90c246c0bb9f28d5c4f71add7c8806e3de9cae7549988ddbc41552e90",
+  "risk-prototype/schema.sql": "b653ee4a40415ed9574b3fc3a8c7f5eac4b1ff2a567670db3731d7a162711bc0",
+  "android-client/app/src/main/assets/accounts_schema.sql": "8da5fe6d9f9c5de03c30eeb0c0f4f45ecca1622359ed42ba24813b551bccd77d",
+  "android-client/app/src/main/assets/browse_queries.json": "482bb85f815c2814d70b777a06a796876b243e1f856454df2cce6c1eb44ab704",
+  "android-client/app/src/main/assets/cash_schema.sql": "e0181b8746ea40314808087a4a739406606eab5b3f504764b148d43e5f0a8e69",
+  "android-client/app/src/main/assets/inventory_schema.sql": "561565c90c246c0bb9f28d5c4f71add7c8806e3de9cae7549988ddbc41552e90",
+  "android-client/app/src/main/assets/read_queries.json": "e1d49f99e471ca3bd07d43620bcc6febde8d2e718b481482cca2c569254e8caa",
+  "android-client/app/src/main/assets/schema.sql": "b653ee4a40415ed9574b3fc3a8c7f5eac4b1ff2a567670db3731d7a162711bc0",
+  "android-client/app/src/main/java/cm/multicommerce/client/CommerceDomain.kt": "516c0fb6adbc1ea0cc1890ea0c1758c7e1fc3f211de25dd027badd2fec9d6d12",
+  "android-client/app/src/main/java/cm/multicommerce/client/LocalCommerce.kt": "df8cbba69d477869c65bc8731957ad9731b6058066bc9f0d089a657b1467b15f",
+  "android-client/app/src/main/java/cm/multicommerce/client/StockFilters.kt": "8e2b59916c540f66b7c3186e7d7b17ff2299d3e32ac0bed9d46fc907cdb23fca"
+}

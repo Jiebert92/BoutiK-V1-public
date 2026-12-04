@@ -1,0 +1,132 @@
+[
+  {
+    "file": "Opaline_DEV/android-client/app/build.gradle.kts",
+    "before_sha256": "47abd365999927118e545d48cb0c229c850378b76433bf44ab72ab9dadebfaad",
+    "after_sha256": "5086746eb2b269615231d7fa9017bed907ac00be0c62ed8394c884c1f50757ce"
+  },
+  {
+    "file": "Opaline_DEV/android-client/app/src/androidTest/java/cm/multicommerce/client/ViewportB56Test.kt",
+    "before_sha256": null,
+    "after_sha256": "d22c0c552b3773e47886b91a8f1c020a9a9d64462da11b672345bf7bdbe00b41"
+  },
+  {
+    "file": "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/CommerceViewModel.kt",
+    "before_sha256": "8c527b16839658af7d93ad1082acbf16c346815309128b8f38907f2aefe2742d",
+    "after_sha256": "c536278a16acf7702a06d1feda7226a42106da3896402f3f595c69e0691ddd24"
+  },
+  {
+    "file": "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/FloorPlanScreens.kt",
+    "before_sha256": "7a1d56a874f84efbf96a60fe1397f64ce04334a8944bc12f7bf1af3dd840a35b",
+    "after_sha256": "7741f35d64496064bbebb635649c7ad9a14ace2154bbd79a991241bce4087a21"
+  },
+  {
+    "file": "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/FloorViewport.kt",
+    "before_sha256": null,
+    "after_sha256": "7c27c2b2d9b81ff1c60e4cfc0b7d4ecf18d0a908003ff55b0edc4d101eb25870"
+  },
+  {
+    "file": "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/GovernanceScreens.kt",
+    "before_sha256": "eaa73dd9498e48ceb2b27660527a5f4f87ced3498819554d34050a86cc041bac",
+    "after_sha256": "08e3d8032cdf40a2a3e38aff0deaf671655117ad3573e4255127726b643d2581"
+  },
+  {
+    "file": "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/LocalCommerce.kt",
+    "before_sha256": "fb344266d026b6477fad621d4f1d1f35864ff3cb70d3d61ba6ccaf2bffce85fe",
+    "after_sha256": "cce011eb48d6b6f416bfeb2d49ad8f466477faaddfa335fdaf63fff475ac07fe"
+  },
+  {
+    "file": "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/OpalineComponents.kt",
+    "before_sha256": "6f45624f1d24e70dc8547afd66bcb4d9ede07c5e988473e67088a8aba1781414",
+    "after_sha256": "7e82c80dffa304661289251acba85ad2659a9e73fbd078618bee74d739cb7140"
+  },
+  {
+    "file": "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/OpalineLayouts.kt",
+    "before_sha256": "441b37afacaac1f9a749d3f8dce14cd426622e6214e6c3dce28eb59562ddb978",
+    "after_sha256": "54caf5ee8fc918b71b1b4d3c0f3e62fc242a525cf56af8571a4445473325fe3d"
+  },
+  {
+    "file": "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/ViewportPolicy.java",
+    "before_sha256": null,
+    "after_sha256": "b1d325bd3c3266b5b4ae7082c9ce82d9aae94697804a73bae0796d3a0f4d8304"
+  },
+  {
+    "file": "Opaline_DEV/android-client/app/src/main/res/values/strings_b56.xml",
+    "before_sha256": null,
+    "after_sha256": "32f9bf1fc1ad8c53fa8f38540eb110b66869de26cddefe1bf39cf2200068f9bf"
+  },
+  {
+    "file": "Opaline_DEV/android-client/app/src/main/res/values-en/strings_b56.xml",
+    "before_sha256": null,
+    "after_sha256": "13862e89ed15745cf9f81393e312a1236b39e2761374683428c5e57ea1750b6f"
+  },
+  {
+    "file": "Opaline_DEV/tests-jvm/ViewportChecks.java",
+    "before_sha256": null,
+    "after_sha256": "8cfb08e57f7f0343768d847f1e1890687f5e4342eda1ab80151bf84cb3f9c686"
+  },
+  {
+    "file": "Opaline_DEV/tools/qualify_b56.py",
+    "before_sha256": null,
+    "after_sha256": "5560499569f5ad00e6bfdaa7dda2ffb7608deb61876434c5b2cb222c9d1df56b"
+  },
+  {
+    "file": "Opaline_DEV/tools/source_resources.py",
+    "before_sha256": null,
+    "after_sha256": "808013574124a75abee08d42e9bb6a3e2423e54c0f8a8a3b220bad088ead2953"
+  },
+  {
+    "file": "Opaline_DEV/tools/test_audit01_sources.py",
+    "before_sha256": "a42f95eb5c82cbe39d50c3259cc2558593dbc2a2dd59ca9dfcb95bff8377eccb",
+    "after_sha256": "83d28d8bfce3bccb8fc3c337d90c1c5be2461cb78fa2a3b2a2c22599cb3616fc"
+  },
+  {
+    "file": "Opaline_DEV/tools/test_audit56.py",
+    "before_sha256": null,
+    "after_sha256": "014d05b86cf4b5a8fc4996778b6b80b6c77244fc3431e046d3f4cdb347252d5f"
+  },
+  {
+    "file": "Opaline_DEV/tools/test_commerce_execution.py",
+    "before_sha256": "f6a6012bdd066cf99eba9e16476263e543c66d2be0fef89b248a6fbb5f439f90",
+    "after_sha256": "7ef5220a51950e63dddbbd07d08218ac2c3199f520c2024e41e4300c53152c64"
+  },
+  {
+    "file": "Opaline_DEV/tools/test_cost_integration.py",
+    "before_sha256": "3f620de228229ebef02fc56d26be1633cbc65eec03c08f52a1cc4165418829db",
+    "after_sha256": "cdfe320818310f032424d0b5264c216c5564e20344f232f519acc4b43198aaf0"
+  },
+  {
+    "file": "Opaline_DEV/tools/test_floor_corrections12.py",
+    "before_sha256": "d12dfb9fc708141489009fb793e811b2c95cb00b8839f73ee0da12d074545699",
+    "after_sha256": "4fd6f88f904e682e7b4cde2c43d283dbc5955da6c53d300cc91c25f03effdce5"
+  },
+  {
+    "file": "Opaline_DEV/tools/test_journey_delivery.py",
+    "before_sha256": "125c9b3da8db0c7addcfe83c3adea6fcd0c3c289e4e15c95ea80a04ab229b150",
+    "after_sha256": "e0a15fc0df4eb470b43878ef6b7d7a9f8bc32d1f6c51372a4e7de1060b4e6860"
+  },
+  {
+    "file": "Opaline_DEV/tools/test_read_sources.py",
+    "before_sha256": "321576ff65bd6680088cc360c6bb45cd557dfa42f8884493d92063cbcb1b3cc5",
+    "after_sha256": "369aa2e315187a25603707614793c7fb57aadb9579da0b79678a375b2b42eb25"
+  },
+  {
+    "file": "Opaline_DEV/tools/test_sector_integration.py",
+    "before_sha256": "df67343663ed090082cc03afbedecde5ad4f17ec276cd0255aef6b43cc5204fa",
+    "after_sha256": "e500051f1ea23bab8505c42005ff9309428b09251d1b5cabacf61403fff9f962"
+  },
+  {
+    "file": "Opaline_DEV/tools/test_stock_integration.py",
+    "before_sha256": "5a54d6b536a886762dc369c0e25d732156fdbebaff2986b73bcdae46327bbd7f",
+    "after_sha256": "e5e607b4fc52e8d4e7f0810061cc68962aef3b70f5f37454166d705c94f55fff"
+  },
+  {
+    "file": "Opaline_DEV/tools/test_workspace_lifecycle.py",
+    "before_sha256": "f2ccabb9e54db2bd7dc498b43461324a0ddbe119a98c04a3eb2c7a4f82e19bdc",
+    "after_sha256": "5ac86e68f4ca69236a732d9c5f991e836f2f338679806ec8467754e4fd8dba27"
+  },
+  {
+    "file": "Opaline_DEV/tools/validate_android_b56.sh",
+    "before_sha256": null,
+    "after_sha256": "03e25246cff1108368f8701e4efa8606bc6007aa88acef391f90380c60c19748"
+  }
+]

@@ -1,0 +1,38 @@
+[32m.[0m[31mF[0m[31mF[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[31mF[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[31mF[0m[32m.[0m[31mF[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[32m.[0m[31m           [100%][0m
+=================================== FAILURES ===================================
+[1m[31mE   AssertionError: '    [449 chars]     checkRule(quantity<=before,"PENDING_QUANT[644 chars]   }' != '    [449 chars]     val reservedForRisks=scalar("SELECT COALE[888 chars]   }'[0m
+[1m[31m    Diff is 1538 characters long. Set self.maxDiff to None to see it. : resolvePending[0m
+[1m[31m/usr/lib/python3.12/unittest/case.py[0m:715: AssertionError: '    [449 chars]     checkRule(quantity<=before,"PENDING_QUANT[644 chars]   }' != '    [449 chars]     val reservedForRisks=scalar("SELECT COALE[888 chars]   }'
+[1m[31mE   AssertionError: '19f86f3049040772af53d569699b0e8ebcf0ace9e5d267a2c8debab822c77b38' != 'af51d356046d5631cfff391952539c5507317c2d80afcc1dae2e1fa43e2d1c52'[0m
+[1m[31m    - 19f86f3049040772af53d569699b0e8ebcf0ace9e5d267a2c8debab822c77b38[0m
+[1m[31m    + af51d356046d5631cfff391952539c5507317c2d80afcc1dae2e1fa43e2d1c52[0m
+[1m[31m     : catalogView[0m
+[1m[31m/usr/lib/python3.12/unittest/case.py[0m:715: AssertionError: '19f86f3049040772af53d569699b0e8ebcf0ace9e5d267a2c8debab822c77b38' != 'af51d356046d5631cfff391952539c5507317c2d80afcc1dae2e1fa43e2d1c52'
+[1m[31mE   AssertionError: True is not false : VariantPackagingEditor.kt[0m
+[1m[31m/usr/lib/python3.12/unittest/case.py[0m:721: AssertionError: True is not false : VariantPackagingEditor.kt
+[1m[31mE   AssertionError: '4b989ce8501785d20f6ae8e630be54bd5009fb9ccad55077ad064ed8951a0b46' != 'f0f6aab2f0107733187d36d779b4548e4f2c806f6981019208ac5412f84fb00d'[0m
+[1m[31m    - 4b989ce8501785d20f6ae8e630be54bd5009fb9ccad55077ad064ed8951a0b46[0m
+[1m[31m    + f0f6aab2f0107733187d36d779b4548e4f2c806f6981019208ac5412f84fb00d[0m
+[1m[31m     : resolvePending[0m
+[1m[31m/usr/lib/python3.12/unittest/case.py[0m:715: AssertionError: '4b989ce8501785d20f6ae8e630be54bd5009fb9ccad55077ad064ed8951a0b46' != 'f0f6aab2f0107733187d36d779b4548e4f2c806f6981019208ac5412f84fb00d'
+[1m[31mE   AssertionError: 'e06432e1d181ea89a374a45be23414d33dbe6cb9a2591ce76f18ca5ca285eb2d' != 'b00466db5a9cf1531e78a6fb862b1a37bdfd38d796fb40de88a75d9e9cf276e0'[0m
+[1m[31m    - e06432e1d181ea89a374a45be23414d33dbe6cb9a2591ce76f18ca5ca285eb2d[0m
+[1m[31m    + b00466db5a9cf1531e78a6fb862b1a37bdfd38d796fb40de88a75d9e9cf276e0[0m
+[1m[31m     : saveCustomerProfile[0m
+[1m[31m/usr/lib/python3.12/unittest/case.py[0m:715: AssertionError: 'e06432e1d181ea89a374a45be23414d33dbe6cb9a2591ce76f18ca5ca285eb2d' != 'b00466db5a9cf1531e78a6fb862b1a37bdfd38d796fb40de88a75d9e9cf276e0'
+[33m=============================== warnings summary ===============================[0m
+../../opt/pyvenv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /opt/pyvenv/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+[36m[1m=========================== short test summary info ============================[0m
+[31mFAILED[0m tools/test_audit01_sources.py::[1mAudit01Sources::test_business_protected[0m - AssertionError: '    [449 chars]     checkRule(quantity<=before,"PENDING_QU...
+[31mFAILED[0m tools/test_audit56.py::[1mAudit56::test_review_ledger_remains_exact[0m - AssertionError: '19f86f3049040772af53d569699b0e8ebcf0ace9e5d267a2c8debab822...
+[31mFAILED[0m tools/test_cost_integration.py::[1mCostIntegrationTests::test_all_kotlin_files_parse[0m - AssertionError: True is not false : VariantPackagingEditor.kt
+[31mFAILED[0m tools/test_read_sources.py::[1mReadSourceTests::test_existing_commands_unchanged[0m - AssertionError: '4b989ce8501785d20f6ae8e630be54bd5009fb9ccad55077ad064ed895...
+[31mFAILED[0m tools/test_sector_integration.py::[1mSectorIntegrationTests::test_old_commands_unchanged_unless_explicitly_reviewed[0m - AssertionError: 'e06432e1d181ea89a374a45be23414d33dbe6cb9a2591ce76f18ca5ca2...
+[31m[31m[1m5 failed[0m, [32m20 passed[0m, [33m1 warning[0m, [32m253 subtests passed[0m[31m in 8.36s[0m[0m

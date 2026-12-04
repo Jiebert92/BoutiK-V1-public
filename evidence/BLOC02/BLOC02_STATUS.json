@@ -1,0 +1,43 @@
+{
+  "delivery": "BLOC02",
+  "versionCode": 19,
+  "versionName": "0.0.19-BLOC02",
+  "source_implementation_delivered": true,
+  "user_authorized_delivery_without_android_validation": true,
+  "android_compiled": false,
+  "apk_produced": false,
+  "android_tests_executed": false,
+  "native_visual_acceptance": false,
+  "user_acceptance": false,
+  "tooling_tests_passed": 136,
+  "tooling_tests_skipped": 0,
+  "linux_real_sqlcipher_tests_included": 10,
+  "linux_sqlcipher_version": "4.12.0 community",
+  "jvm_security_checks_separate": 43,
+  "jvm_scenarios_in_tooling_tests": {
+    "commerce": 8,
+    "recovery": 15,
+    "pin_policy": 13,
+    "reauthentication": 10
+  },
+  "kotlin_grammar_files": 34,
+  "kotlin_grammar_all_pass": true,
+  "native_tests_supplied": 101,
+  "native_test_breakdown": {
+    "AccessMigrationTest.kt": 1,
+    "CommerceWorkspaceTest.kt": 5,
+    "EncryptedStorageTest.kt": 5,
+    "InventoryMigrationTest.kt": 2,
+    "NativeAccountsTest.kt": 14,
+    "NativeRepositoryTest.kt": 42,
+    "OpalineDialogTest.kt": 2,
+    "OpalineSettingsTest.kt": 2,
+    "OpalineVisualTest.kt": 2,
+    "SecurityRepositoryTest.kt": 26,
+    "TestDatabaseFiles.kt": 0
+  },
+  "access_schema_version": 4,
+  "commerce_schema_version": 3,
+  "database_encryption_dependency": "net.zetetic:sqlcipher-android:4.12.0",
+  "no_next_block_started": true
+}

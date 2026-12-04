@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="b56_plan">Plan</string>
+    <string name="b56_list">Accessible list</string>
+    <string name="b56_zoom_out">Zoom out</string>
+    <string name="b56_zoom_in">Zoom in</string>
+    <string name="b56_fit">Fit room</string>
+    <string name="b56_reset">100 %</string>
+    <string name="b56_center">Center</string>
+    <string name="b56_left">Left</string>
+    <string name="b56_right">Right</string>
+    <string name="b56_up">Up</string>
+    <string name="b56_down">Down</string>
+    <string name="b56_camera_help">Scroll the plan or use the buttons. Zoom never moves tables. Use the list for larger targets.</string>
+    <string name="b56_search_table">Search tables</string>
+    <string name="b56_list_help">Choose a table, then a seat. Actions and permissions are the same as in the plan.</string>
+    <string name="b56_no_table">No table matches the search.</string>
+    <string name="b56_previous">Previous</string>
+    <string name="b56_next">Next</string>
+    <string name="b56_table_actions">Actions for table %1$s</string>
+    <string name="b56_position">Position without dragging</string>
+    <string name="b56_position_help">Set the position, then save. The same collision and permission checks as the plan apply.</string>
+    <string name="b56_save">Save</string>
+    <string name="b56_cancel">Cancel</string>
+    <string name="b56_discard_title">Discard changes?</string>
+    <string name="b56_discard_help">The saved profile will reload. Unsaved changes will be lost.</string>
+    <string name="b56_reload">Discard and reload</string>
+    <string name="b56_keep">Keep editing</string>
+</resources>

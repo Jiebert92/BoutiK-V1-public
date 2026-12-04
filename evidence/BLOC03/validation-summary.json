@@ -1,0 +1,19 @@
+{
+  "uniqueTests": 184,
+  "regressionTests": 136,
+  "catalogueTests": 48,
+  "failures": 0,
+  "skipped": 0,
+  "androidCompilation": "NOT_RUN",
+  "androidInstrumentedTests": "SUPPLIED_NOT_RUN",
+  "nativeCatalogueTestsSupplied": 27,
+  "totalInstrumentedTestsSupplied": 128,
+  "nativeVisualRecipe": "NOT_RUN",
+  "testGroups": [
+    "regression-tests.log",
+    "catalog-tests.log",
+    "final-changes-tests.log",
+    "final-encrypted-migration-tests.log"
+  ],
+  "notes": "The initial full run exceeded its time budget. Two disjoint groups completed successfully; supplemental checks cover the final changed sources. These are Linux SQLCipher/SQLite/JVM/source checks, not Android execution."
+}

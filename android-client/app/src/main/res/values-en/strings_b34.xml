@@ -1,0 +1,590 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_00033815fdcb" formatted="false">Créer un profil personnalisé</string>
+    <string name="ui_0016a89b1156" formatted="false">Ouvrez votre caisse avant d’encaisser.</string>
+    <string name="ui_00b760da2a17" formatted="false">Ajouter Mobile Money ou carte</string>
+    <string name="ui_011b0b134b6e" formatted="false">Latest changes</string>
+    <string name="ui_012e2748d600" formatted="false">▾</string>
+    <string name="ui_0173abe268c0" formatted="false">Retrait : facturer et imputer l’acompte</string>
+    <string name="ui_02cbecd57096" formatted="false">Supprimer ce brouillon ?</string>
+    <string name="ui_02f653229afd" formatted="false">Unrecorded due dates, up to three months ahead. Recorded unpaid expenses are listed under Actual expenses.</string>
+    <string name="ui_03ce55f25ae4" formatted="false">Supprimer cette chaise</string>
+    <string name="ui_043ea72d3589" formatted="false">Place d’arrivée</string>
+    <string name="ui_04b03992d3ed" formatted="false">My activity</string>
+    <string name="ui_05d8ea16cf6e" formatted="false">Rembourser l’acompte</string>
+    <string name="ui_064ffcdd79fe" formatted="false">Essai de 30 jours à la première configuration, puis les métiers achetés sont déverrouillés par une licence signée, émise dans l’application Administrateur.</string>
+    <string name="ui_06f94da9664f" formatted="false">Verser une avance</string>
+    <string name="ui_077a884497e5" formatted="false">Où ça se range</string>
+    <string name="ui_07f2f42494bf" formatted="false">Votre mot de passe propriétaire</string>
+    <string name="ui_08022b518668" formatted="false">Séance complète</string>
+    <string name="ui_084d74048699" formatted="false">Servi</string>
+    <string name="ui_09651c4adef3" formatted="false">Cette photo est absente de cet appareil (par exemple après une restauration sur un autre téléphone). La référence reste dans l\'historique, sans image affichée.</string>
+    <string name="ui_09c70c7c9bdd" formatted="false">Ajouter le composant</string>
+    <string name="ui_0ab8547270df" formatted="false">Confirmez votre PIN personnel : c’est lui qui sera déverrouillé par votre empreinte ou votre visage.</string>
+    <string name="ui_0ac3d2cb3005" formatted="false">Sign in</string>
+    <string name="ui_0b2e2b73d498" formatted="false">No items.</string>
+    <string name="ui_0b671825ee26" formatted="false">Valider mon prix</string>
+    <string name="ui_0b8215d60833" formatted="false">Seule la saisie non validée est supprimée. Les produits et fournisseurs déjà créés sont conservés.</string>
+    <string name="ui_0c29024dfe18" formatted="false">Tous les articles de cette saisie seront rattachés au même lot. Vous pouvez réutiliser ce lot pour un autre fournisseur.</string>
+    <string name="ui_0c424dd37d7e" formatted="false">Demander un transfert</string>
+    <string name="ui_0c4eb1dd368c" formatted="false">New packaging</string>
+    <string name="ui_0c6ae4730801" formatted="false">Chargement du mode d\'affichage…</string>
+    <string name="ui_0e533d55df82" formatted="false">+ Créer un produit</string>
+    <string name="ui_0ee0b1645aa5" formatted="false">Review and act →</string>
+    <string name="ui_0f52388fb152" formatted="false">Create packaging</string>
+    <string name="ui_0fc6230af667" formatted="false">Exporter une archive chiffrée…</string>
+    <string name="ui_0ff20666475f" formatted="false">Activité commerciale</string>
+    <string name="ui_103451395067" formatted="false">Catalogue</string>
+    <string name="ui_1051fbfd2d7a" formatted="false">Photo du produit</string>
+    <string name="ui_107665821eea" formatted="false">+ Nouveau conditionnement</string>
+    <string name="ui_10d16cfd7efd" formatted="false">Créer et continuer l\'achat</string>
+    <string name="ui_10e502dfd65d" formatted="false">Reprendre →</string>
+    <string name="ui_1129d333692f" formatted="false">Une zone peut rester vide. Vous y ajouterez les tables ensuite.</string>
+    <string name="ui_12750c35d29a" formatted="false">Réceptions en attente de décision</string>
+    <string name="ui_1298f9be8b11" formatted="false">Accepter / refuser</string>
+    <string name="ui_1316622345e8" formatted="false">Share</string>
+    <string name="ui_13742ba927fe" formatted="false">Advance history</string>
+    <string name="ui_149610cb04ef" formatted="false">Les prix, quantités, états de préparation et mouvements de stock ne changent pas. Une modification depuis la sélection entraînera un refus et une nouvelle vérification.</string>
+    <string name="ui_1524e9e96b23" formatted="false">Nouvelle commande · plusieurs produits</string>
+    <string name="ui_153f04f63385" formatted="false">Partager ce rapport</string>
+    <string name="ui_156bfe2eff3d" formatted="false">C\'est la dernière chaise de la table : elle ne peut pas être retirée.</string>
+    <string name="ui_156c4bbc7dcc" formatted="false">Pertes confirmées et décisions</string>
+    <string name="ui_157394a960de" formatted="false">La marchandise est-elle déjà là ?</string>
+    <string name="ui_15b47ff91be1" formatted="false">1 · Fournisseur et arrivée</string>
+    <string name="ui_15b6b4a1510a" formatted="false">Simulation en cours…</string>
+    <string name="ui_1608b6cd976f" formatted="false">Import a photo</string>
+    <string name="ui_162e128fe79e" formatted="false">Create a customer</string>
+    <string name="ui_164b99277886" formatted="false">Add a line</string>
+    <string name="ui_1693455ca064" formatted="false">Ouvrir une séance</string>
+    <string name="ui_16a3a7723b50" formatted="false">Opérations plus anciennes</string>
+    <string name="ui_16af7be312e1" formatted="false">Order</string>
+    <string name="ui_16bf4b5e9526" formatted="false">Toujours visibles en mode Standard</string>
+    <string name="ui_1742d127d346" formatted="false">Negotiate group or cart price</string>
+    <string name="ui_174d0d30c309" formatted="false">Ajouter une commande</string>
+    <string name="ui_17cdf9fee203" formatted="false">À qui achetez-vous ?</string>
+    <string name="ui_1826eacf23b7" formatted="false">Partager un frais entre des achats</string>
+    <string name="ui_18b23488e966" formatted="false">Affichage</string>
+    <string name="ui_18cab2889216" formatted="false">Retirer le filtre</string>
+    <string name="ui_18f4af66c30d" formatted="false">Cinq métiers, un seul espace.</string>
+    <string name="ui_19d8edea155a" formatted="false">Achats de ce lot</string>
+    <string name="ui_1b30a3406257" formatted="false">Émettre un avoir justifié</string>
+    <string name="ui_1c1bf1aaf724" formatted="false">Cette section crée du stock préparé. Elle est distincte du suivi de préparation des commandes.</string>
+    <string name="ui_1c52ee0595fd" formatted="false">Plus de 100 lignes : ce déplacement dépasse la limite de cette version.</string>
+    <string name="ui_1c868d981569" formatted="false">+ Créer un fournisseur</string>
+    <string name="ui_1cbea4fa8ba9" formatted="false">No results.</string>
+    <string name="ui_1d782c698e8e" formatted="false">New sale for this customer</string>
+    <string name="ui_1d9259b5a5ef" formatted="false">Terminer cet article</string>
+    <string name="ui_1dabba21cdad" formatted="false">✓</string>
+    <string name="ui_1de004729fb0" formatted="false">Rien ne demande votre attention pour le moment.</string>
+    <string name="ui_1e8c9a584ce8" formatted="false">+ Tables</string>
+    <string name="ui_1f41cb6d2c03" formatted="false">Move guest or ordered items</string>
+    <string name="ui_21588356404d" formatted="false">DÉTAIL DES ARTICLES</string>
+    <string name="ui_218bbe58eb20" formatted="false">No data recorded.</string>
+    <string name="ui_223655732948" formatted="false">Relevé de dette détaillé</string>
+    <string name="ui_2288114b15f2" formatted="false">Notez ce code sur un support conservé en lieu sûr, hors de cet appareil. Il ne sera plus affiché.</string>
+    <string name="ui_22e0de4657b0" formatted="false">Facultatif — la photo aide à reconnaître et à prouver, elle ne bloque jamais l\'enregistrement.</string>
+    <string name="ui_2304b0b167e3" formatted="false">Retour aux achats</string>
+    <string name="ui_23269c77fb11" formatted="false">My team and stores →</string>
+    <string name="ui_233000b448f0" formatted="false">Record inspection</string>
+    <string name="ui_2344aa4aa7f3" formatted="false">Production de portions et recettes</string>
+    <string name="ui_238d376ed60f" formatted="false">La destination est déterminée par le produit. Le prix courant et la règle appliquée sont conservés dans la commande.</string>
+    <string name="ui_23e8aadef425" formatted="false">+ Nouveau produit</string>
+    <string name="ui_23fca70a939b" formatted="false">Supprimer le brouillon</string>
+    <string name="ui_241bf8d1700a" formatted="false">Modifier l\'attente / la facture</string>
+    <string name="ui_24d0a9474f65" formatted="false">Simuler sans changer le catalogue</string>
+    <string name="ui_24d2a7ca8989" formatted="false">Total du groupe</string>
+    <string name="ui_2566c6a4e4fd" formatted="false">View product record</string>
+    <string name="ui_257f06610d77" formatted="false">Des fournisseurs</string>
+    <string name="ui_2610caff395a" formatted="false">Renseigner l’emplacement</string>
+    <string name="ui_279124dbf1de" formatted="false">Réinitialiser son mot de passe</string>
+    <string name="ui_27e727b80438" formatted="false">En dessous du coût complet estimé : marge négative estimée.</string>
+    <string name="ui_27f8097d4157" formatted="false">Les places n’appartiennent pas à la même addition de groupe. Dissolvez le groupe concerné avant de transférer entre payeurs différents.</string>
+    <string name="ui_283e44e0cae5" formatted="false">New customer</string>
+    <string name="ui_28486cb5d5dc" formatted="false">Frais en plus pour ce produit (transport, etc.)</string>
+    <string name="ui_2933fe5888c5" formatted="false">Mouvements plus anciens</string>
+    <string name="ui_29adf6bc90f3" formatted="false">+ Ajouter un article</string>
+    <string name="ui_29d620ec4f6a" formatted="false">Invoice profile</string>
+    <string name="ui_29d94922512b" formatted="false">Item</string>
+    <string name="ui_2af03f9d4cf0" formatted="false">Aucune personne installée ici. Des consommations restent à régler ou à transférer ; la place n’est pas encore libérée.</string>
+    <string name="ui_2b340cc7e9be" formatted="false">· Configuration verrouillée</string>
+    <string name="ui_2bcac60f1794" formatted="false">Operating expenses and supporting documents</string>
+    <string name="ui_2c0b9cd234fb" formatted="false"> ›</string>
+    <string name="ui_2cfda753bed2" formatted="false">+ Créer une variante de ce produit</string>
+    <string name="ui_2d3b7d16b5aa" formatted="false">Close session</string>
+    <string name="ui_2eb4490f83d4" formatted="false">Comment ça se vend</string>
+    <string name="ui_2ecf1106f3f3" formatted="false">Enregistrer le taux manuel</string>
+    <string name="ui_2f0b7227c11c" formatted="false">Miniature de la catégorie</string>
+    <string name="ui_309a8622f292" formatted="false">Vos priorités</string>
+    <string name="ui_30a8b7846961" formatted="false">Confirm</string>
+    <string name="ui_30b0e9a45aba" formatted="false">Précédent</string>
+    <string name="ui_30c00b192ce9" formatted="false">Revenir à ce point ?</string>
+    <string name="ui_318cd24d48eb" formatted="false">Removal will be audited. History is retained.</string>
+    <string name="ui_31d6343a8b5b" formatted="false">Saisissez au moins 2 caractères. La recherche couvre le catalogue, les clients, les fournisseurs et les factures de ce magasin.</string>
+    <string name="ui_329c5f111ac8" formatted="false">Vendre →</string>
+    <string name="ui_32e45b3005ac" formatted="false">No unrecorded due dates within the displayed horizon.</string>
+    <string name="ui_33440c6513d2" formatted="false">Save draft</string>
+    <string name="ui_335ffcdee7f0" formatted="false">Configurer un tarif par quantité</string>
+    <string name="ui_34284c1fe8c2" formatted="false">Revenir aux plus récentes</string>
+    <string name="ui_34e5620932ad" formatted="false">Modifier la table</string>
+    <string name="ui_358339d0100e" formatted="false">Préparer le stock →</string>
+    <string name="ui_35991263a907" formatted="false">2 / 3 · Votre code PIN personnel</string>
+    <string name="ui_37007de09374" formatted="false">Tourner +45°</string>
+    <string name="ui_379cd41d6bdf" formatted="false">Recharger les lignes</string>
+    <string name="ui_38193f24e48f" formatted="false">Ajouter un établissement</string>
+    <string name="ui_3acc344690a6" formatted="false">Points de restauration sur cet appareil et archive portable chiffrée, restauration contrôlée, même hors ligne.</string>
+    <string name="ui_3b4c2bcb8c87" formatted="false">Rechercher dans l’application</string>
+    <string name="ui_3b7cc04e6129" formatted="false">Supprimer le brouillon de commande</string>
+    <string name="ui_3bbca2b1d1ff" formatted="false">Adresse et téléphone non renseignés — complétez la fiche : ils apparaîtront sur vos factures.</string>
+    <string name="ui_3bc3807f225b" formatted="false">Continue</string>
+    <string name="ui_3bf502e3d281" formatted="false">Import a CSV file</string>
+    <string name="ui_3c9521044de2" formatted="false">Voir les mouvements du lot</string>
+    <string name="ui_3d0bc7f7afa8" formatted="false">Choisir la zone</string>
+    <string name="ui_3dc9e05aa29d" formatted="false">Compter ce lot</string>
+    <string name="ui_3de5132a218a" formatted="false">Configurer l’établissement</string>
+    <string name="ui_3e1eafe5296a" formatted="false">Unlock</string>
+    <string name="ui_3f21e36b8ccd" formatted="false">Fixer le prix de vente de cet article</string>
+    <string name="ui_3f2aaae20144" formatted="false">Select</string>
+    <string name="ui_3f6bf38a8187" formatted="false">Le prêt retire la dernière place libre de cette table et ajoute une place à la destination. Il ne déplace ni client ni consommation.</string>
+    <string name="ui_3f7a9e1fe253" formatted="false">+ Même article, autre conditionnement</string>
+    <string name="ui_3fbd98bf1948" formatted="false">New expense</string>
+    <string name="ui_406c28749e34" formatted="false">Prêter une place libre à une autre table</string>
+    <string name="ui_40849d3ab378" formatted="false">Vérifiez les articles, la réception et le paiement avant de confirmer.</string>
+    <string name="ui_40b78d0dd318" formatted="false">Retour à la liste</string>
+    <string name="ui_40c0cd6ba2a7" formatted="false">J’ai conservé le code en lieu sûr.</string>
+    <string name="ui_40d6f0c02bae" formatted="false">Des produits</string>
+    <string name="ui_41e22ed93372" formatted="false">Remove</string>
+    <string name="ui_42e37604b638" formatted="false">Edit</string>
+    <string name="ui_430ce68b0f66" formatted="false">Proposer les paliers gros / semi-gros</string>
+    <string name="ui_456ba4aaaad6" formatted="false">Ce produit est archivé.</string>
+    <string name="ui_461a09d11952" formatted="false">Rester ici</string>
+    <string name="ui_4646d09210a2" formatted="false">Destination : </string>
+    <string name="ui_46ad3916f6a0" formatted="false">Cancel</string>
+    <string name="ui_4757c4a31593" formatted="false">Table </string>
+    <string name="ui_484d4bbe7ecd" formatted="false">Refresh choices</string>
+    <string name="ui_486dcaa50b26" formatted="false">Certains prix ont été négociés à la vente.</string>
+    <string name="ui_48811e4defc2" formatted="false">Create a room area</string>
+    <string name="ui_48c44716690a" formatted="false">Direct purchase from this supplier</string>
+    <string name="ui_48e2ee2eec4f" formatted="false">Ce taux est ancien. Actualisez-le avant de poursuivre.</string>
+    <string name="ui_495eda212258" formatted="false">Demander une exception de crédit</string>
+    <string name="ui_4974161dd854" formatted="false">Quitter</string>
+    <string name="ui_49b71c07524e" formatted="false">Create area</string>
+    <string name="ui_4a1e847ec470" formatted="false">Voir</string>
+    <string name="ui_4ae31a5832d1" formatted="false">Aucune ligne non réglée à transférer.</string>
+    <string name="ui_4b5987eb0427" formatted="false">Got it</string>
+    <string name="ui_4ba3593061a5" formatted="false">Retirer cette présentation</string>
+    <string name="ui_4c396d6eb94f" formatted="false">Partager la fiche</string>
+    <string name="ui_4dbbbbc47867" formatted="false">Lancez la recherche pour charger le journal complet par pages.</string>
+    <string name="ui_4dd1d77e2cbc" formatted="false">Retour aux fournisseurs</string>
+    <string name="ui_4e22934d616b" formatted="false">Document d\'origine conservé par la boutique.</string>
+    <string name="ui_4f0db3521d63" formatted="false">Annuler le reste non reçu</string>
+    <string name="ui_4f4b1975df8a" formatted="false">Photo de l’article</string>
+    <string name="ui_4f9a0fb4d96b" formatted="false">Issued invoices will not change. The reason will be retained in the audit log.</string>
+    <string name="ui_5062a3e8ccb7" formatted="false">Seul le propriétaire peut activer une licence.</string>
+    <string name="ui_50d7026e31bc" formatted="false">CLIENT</string>
+    <string name="ui_51ff22e001dc" formatted="false">Prix de cette variante</string>
+    <string name="ui_523e1279b91d" formatted="false">1 / 3 · Votre compte propriétaire</string>
+    <string name="ui_52830e0750a0" formatted="false">Document d’origine à l’émission</string>
+    <string name="ui_52d1d68ec167" formatted="false">Create a restore point</string>
+    <string name="ui_530510ed52e3" formatted="false">Archiver / réactiver un conditionnement</string>
+    <string name="ui_535ebb5e5961" formatted="false">Alertes importantes</string>
+    <string name="ui_53f3a3a42188" formatted="false">Voir le calcul</string>
+    <string name="ui_541ca9e046aa" formatted="false">Mettre en quarantaine</string>
+    <string name="ui_545e4ef00b7e" formatted="false">My team and stores</string>
+    <string name="ui_54ac41638e15" formatted="false">Consommations à transférer</string>
+    <string name="ui_54db7a67e120" formatted="false">Ajouter un frais d’achat</string>
+    <string name="ui_55ae56e571a9" formatted="false">« Automatique » : la miniature suit le type de la catégorie, ou celui de sa catégorie parente.</string>
+    <string name="ui_55e41c79b5c9" formatted="false">Date dépassée : non vendable. L’isolement ne confirme pas une destruction.</string>
+    <string name="ui_57254bac9526" formatted="false">Les anciens prix et calculs ne changent pas.</string>
+    <string name="ui_57b5f2826805" formatted="false">Relâcher</string>
+    <string name="ui_5975a68bed48" formatted="false">Une chaise sera retirée de la première table et aimantée au bord de la seconde. La forme des tables reste inchangée.</string>
+    <string name="ui_5adca8035e4e" formatted="false">Aucune table dans cette zone</string>
+    <string name="ui_5b498007dc89" formatted="false">3 · Votre boutique</string>
+    <string name="ui_5c5fceac7466" formatted="false">New order from this supplier</string>
+    <string name="ui_5c9250e4430d" formatted="false">Ajouter une personne</string>
+    <string name="ui_5d3ea15dd215" formatted="false">Utiliser l\'avance du client</string>
+    <string name="ui_5d78e9f60bb9" formatted="false">Préparation et stations</string>
+    <string name="ui_5d7d85fa2b3c" formatted="false">Une place plus loin est en service ou dans un groupe : libérez-la avant de retirer cette chaise.</string>
+    <string name="ui_5d7ea785d1dd" formatted="false">Ajouter une table</string>
+    <string name="ui_5dea6fc3a7f3" formatted="false">Enregistrer un retour</string>
+    <string name="ui_5e5d0216ce0b" formatted="false">Delete</string>
+    <string name="ui_5e9b6b1225d2" formatted="false">Configurer le service d’un produit</string>
+    <string name="ui_5fca5340978a" formatted="false">Pays &amp; monnaie</string>
+    <string name="ui_5fd5bd6c50d5" formatted="false">Retrouver mon accès</string>
+    <string name="ui_6011ddbd4e91" formatted="false">Transférer cette chaise ?</string>
+    <string name="ui_601818970236" formatted="false">Record a payment</string>
+    <string name="ui_6053619891b2" formatted="false">Contrôler l’écart courant</string>
+    <string name="ui_60a592529cc6" formatted="false">Réceptions de cet achat</string>
+    <string name="ui_60abd4c8b73e" formatted="false">Nouvelle recette</string>
+    <string name="ui_60c1e34b3db1" formatted="false">Prix unitaire</string>
+    <string name="ui_6160bef9de41" formatted="false">La facture est prête, mais son aperçu ne peut pas s\'afficher sur cet appareil.</string>
+    <string name="ui_61b2ecb6de8b" formatted="false">Figer ce coût rendu</string>
+    <string name="ui_61d8da049493" formatted="false">Retour à l’accueil</string>
+    <string name="ui_62118cfdcd99" formatted="false">Un nouveau code invalide immédiatement l’ancien. Conservez-le hors de cet appareil, comme un mot de passe.</string>
+    <string name="ui_626ba7a89fc2" formatted="false">Confirm</string>
+    <string name="ui_62a1a2435ca6" formatted="false">← Retour au catalogue</string>
+    <string name="ui_63acd67afdab" formatted="false">Restaurer depuis une archive…</string>
+    <string name="ui_63df27a2a9f9" formatted="false">Places par table</string>
+    <string name="ui_64774cce5542" formatted="false">Variantes</string>
+    <string name="ui_64aa6ea4a86a" formatted="false">Export catalogue (CSV)</string>
+    <string name="ui_658fcebc52fd" formatted="false">Retour aux lots</string>
+    <string name="ui_65eefc86e736" formatted="false">Ajouter une charge</string>
+    <string name="ui_662dc9bbab68" formatted="false">Le service est configuré par place : sélectionnez une place sur le plan avant de commander.</string>
+    <string name="ui_6743cd4638bf" formatted="false">Seul le propriétaire règle le mode de cet établissement.</string>
+    <string name="ui_680f1c1f00c0" formatted="false">Choisissez une période, puis touchez « Calculer » : les ventes et les encaissements de la boutique s’afficheront ici.</string>
+    <string name="ui_68a507a9c35f" formatted="false">Équipe, boutiques, profils &amp; droits, mot de passe, PIN personnel et code de secours se gèrent au même endroit.</string>
+    <string name="ui_69f1b649ffea" formatted="false">Réunir les tables</string>
+    <string name="ui_6a27e6f814be" formatted="false">Tout est facultatif : remplissez ce que vous connaissez, vous pourrez compléter plus tard. La photo se pose depuis la fiche de la personne, dans l\'onglet Équipe.</string>
+    <string name="ui_6a564a1e4b6c" formatted="false">Save order</string>
+    <string name="ui_6a9976705d88" formatted="false">Aucun résultat. Essayez un autre mot ou créez un choix.</string>
+    <string name="ui_6b2b8f1b80e0" formatted="false">Activity</string>
+    <string name="ui_6bb349136cb0" formatted="false">Nouvelle découpe</string>
+    <string name="ui_6bb3a57dd99f" formatted="false">Marquer traitée</string>
+    <string name="ui_6bbe02249c30" formatted="false">Modifier ce profil</string>
+    <string name="ui_6c18c2642c39" formatted="false">Un affichage Standard riche mais épuré, ou les capacités Expert pour construire et régler plus finement.</string>
+    <string name="ui_6ccd37081cab" formatted="false">Add packaging</string>
+    <string name="ui_6d2820a41069" formatted="false">La marchandise est déjà là · elle entre en stock tout de suite</string>
+    <string name="ui_6d3fbd95a15f" formatted="false">Préparez votre première vente</string>
+    <string name="ui_6d8f0e68e3a5" formatted="false">Pour déplacer une personne ou des consommations, sélectionnez sa place sur le plan de salle.</string>
+    <string name="ui_6e01f78b9eb4" formatted="false">· </string>
+    <string name="ui_6e5e4d126248" formatted="false">Définissez une fois le service de chaque produit. La commande sera ensuite orientée automatiquement. Aucun classement n’est déduit du nom du produit.</string>
+    <string name="ui_6ea355ebf218" formatted="false">Add a variant</string>
+    <string name="ui_6f0f4bbdb64a" formatted="false">After</string>
+    <string name="ui_6f2cfb2d8286" formatted="false">This store</string>
+    <string name="ui_6fd1f2ec19a2" formatted="false">La demande n’est ni une vente ni une réception destination.</string>
+    <string name="ui_7064563d2262" formatted="false">Pendant l’essai, les cinq métiers sont ouverts.</string>
+    <string name="ui_7100282d92f8" formatted="false">Retirer cette photo</string>
+    <string name="ui_711e5f2e198d" formatted="false">Close</string>
+    <string name="ui_71dc74873e23" formatted="false">Save</string>
+    <string name="ui_71e53937ef5a" formatted="false">Libérer la quarantaine</string>
+    <string name="ui_721e085b0cc0" formatted="false">−1</string>
+    <string name="ui_725c59df4615" formatted="false">Remove from record</string>
+    <string name="ui_72bbb88d80c3" formatted="false">La monnaie comptable est fixée à la création de l’espace. Changer de pays ne convertit pas les montants historiques. Les achats étrangers conservent leur monnaie et leur taux.</string>
+    <string name="ui_72f1625455b0" formatted="false">Places pour cette séance</string>
+    <string name="ui_72f55564ccdf" formatted="false">Save service settings</string>
+    <string name="ui_732204b86338" formatted="false">Décider pour le stock en attente</string>
+    <string name="ui_733d1c742675" formatted="false">Search</string>
+    <string name="ui_73cbb84dd08c" formatted="false">Droit sensible</string>
+    <string name="ui_74b4bcfee157" formatted="false">Move selection</string>
+    <string name="ui_751a521b786a" formatted="false">Client anonyme · paiement intégral</string>
+    <string name="ui_755025785566" formatted="false">Unlock invoice profile?</string>
+    <string name="ui_75b9a2f2d02f" formatted="false">Share invoice (PDF)</string>
+    <string name="ui_75c7b96872f6" formatted="false">Fiche de la personne</string>
+    <string name="ui_75f19b3c1639" formatted="false">Actuelle</string>
+    <string name="ui_7616d56fb116" formatted="false">Recevoir / rembourser une avance</string>
+    <string name="ui_76b11087681b" formatted="false">Create a variant</string>
+    <string name="ui_77ac7ce59855" formatted="false">Le service de ce produit n’est pas encore configuré. Aucun circuit n’est choisi au hasard.</string>
+    <string name="ui_77bf4e88dbc8" formatted="false">Activer</string>
+    <string name="ui_78508dfd8199" formatted="false">Refresh profile</string>
+    <string name="ui_7866e82f831e" formatted="false">Coefficient validé</string>
+    <string name="ui_78e443df6c04" formatted="false">Pas de vente et reliquats</string>
+    <string name="ui_78fb5b527072" formatted="false">Actualiser sans répéter la commande</string>
+    <string name="ui_79359ce59ff3" formatted="false">Inclure aussi « À traiter »</string>
+    <string name="ui_79a44c26e0c1" formatted="false">À savoir</string>
+    <string name="ui_79bdfcd63ef7" formatted="false">Supplier payment</string>
+    <string name="ui_79e5572cb4be" formatted="false">Photos déjà enregistrées</string>
+    <string name="ui_7a0aa1554ac7" formatted="false">FACTURE</string>
+    <string name="ui_7a81bce11b9f" formatted="false">Mettre à statuer</string>
+    <string name="ui_7aa5e53d319a" formatted="false">Aucun taux disponible. Actualisez les taux dans les réglages, ou demandez au propriétaire d’enregistrer un taux manuel.</string>
+    <string name="ui_7b50ddedeaf7" formatted="false">Current store</string>
+    <string name="ui_7ba96f08a0bf" formatted="false">Invoice</string>
+    <string name="ui_7bb37df5cb36" formatted="false">›</string>
+    <string name="ui_7bebc6c847e9" formatted="false">Comptage unitaire et dossiers d’inventaire disponibles dans Stock. Sauvegarde locale (points de restauration et archive portable chiffrée) disponible ci-dessus ; synchronisation non disponible.</string>
+    <string name="ui_7c085ea12c69" formatted="false">Enregistrer la sélection</string>
+    <string name="ui_7ca4c5da6b3d" formatted="false">Le reste non reçu a été annulé.</string>
+    <string name="ui_7cd6caff49bc" formatted="false">Tarifs par quantité</string>
+    <string name="ui_7cdde82aa37e" formatted="false">Les choix personnalisés sont propres à cette boutique et restent disponibles aux prochains achats et variantes. Les choix déjà utilisés restent dans l’historique.</string>
+    <string name="ui_7cf8758e9b25" formatted="false">Suivre les règlements clients →</string>
+    <string name="ui_7d7646d40937" formatted="false">Add details</string>
+    <string name="ui_7e46d273bd28" formatted="false">Décider des réceptions en attente →</string>
+    <string name="ui_7e697b73bc1b" formatted="false">Confirmer cet appareil</string>
+    <string name="ui_7f3872acf21d" formatted="false">+ Ajouter un frais</string>
+    <string name="ui_7fc905d08ad1" formatted="false">Valable un an et une seule fois. Ne le partagez pas. Le nouveau code remplace l’ancien.</string>
+    <string name="ui_7fe35f19bddb" formatted="false">Export to CSV (spreadsheet)</string>
+    <string name="ui_80d56f2a69ef" formatted="false">Commande : la marchandise arrivera plus tard.</string>
+    <string name="ui_80f1799691a9" formatted="false">Facture prête : elle sera jointe à l\'enregistrement.</string>
+    <string name="ui_8135e1859b67" formatted="false">← Compte</string>
+    <string name="ui_8156559774c1" formatted="false">Add a planned expense</string>
+    <string name="ui_81a6bf242044" formatted="false">Une séance est ouverte : le transfert de mobilier est bloqué. Pour déplacer un client, revenez en mode Service.</string>
+    <string name="ui_823e4310e246" formatted="false">Le produit est créé sans stock. L’achat apportera la marchandise.</string>
+    <string name="ui_8243ae53553f" formatted="false">Aucune commande en cours</string>
+    <string name="ui_839405e1c040" formatted="false">Unlock for future invoices</string>
+    <string name="ui_83b9a14e0f88" formatted="false">Quitter ce parcours ?</string>
+    <string name="ui_841811c5640b" formatted="false">Add items to this batch</string>
+    <string name="ui_851c246c8872" formatted="false">Votre catalogue attend ses premiers articles</string>
+    <string name="ui_85f04b5cdb2f" formatted="false">PDF, UTF-8 text and CSV · up to 8 MiB · retained in the encrypted database and its backup.</string>
+    <string name="ui_8664f2edded3" formatted="false">Import a file</string>
+    <string name="ui_869e92a490d9" formatted="false">Keep</string>
+    <string name="ui_8705b163627f" formatted="false">Demandes de crédit</string>
+    <string name="ui_8731c83c9adf" formatted="false">Conditionnements</string>
+    <string name="ui_87a19d69d8ea" formatted="false">Modifier la fiche</string>
+    <string name="ui_889aacd702b2" formatted="false">Create a group</string>
+    <string name="ui_8903388b2edd" formatted="false">Seules les dernières places libres peuvent être retirées. Une place occupée, liée à un groupe ou portant une commande reste protégée.</string>
+    <string name="ui_895527b6918e" formatted="false">Annuler la ligne</string>
+    <string name="ui_89bbd49fe643" formatted="false">Revoir les articles</string>
+    <string name="ui_8a0280b604a4" formatted="false">Retour aux commandes</string>
+    <string name="ui_8a1c9556bfa6" formatted="false">Export to PDF</string>
+    <string name="ui_8a9412458d42" formatted="false">Touchez de 2 à 12 tables sur le plan. Leurs commandes présentes et futures rejoignent la même addition.</string>
+    <string name="ui_8b08c4b441f5" formatted="false">Verser un acompte pour cette commande</string>
+    <string name="ui_8b0bac9f42aa" formatted="false">Advanced details</string>
+    <string name="ui_8b317b0c50ee" formatted="false">Expert</string>
+    <string name="ui_8b580321aa82" formatted="false">Remove this document?</string>
+    <string name="ui_8b75012a7521" formatted="false">Clôturer la séance vide et restaurer le plan</string>
+    <string name="ui_8bd1be890bd3" formatted="false">Il vient d\'entrer</string>
+    <string name="ui_8c54187d131c" formatted="false">Tools</string>
+    <string name="ui_8cd1ab7c1278" formatted="false">Receive balance</string>
+    <string name="ui_8cf2f61a8875" formatted="false">Un code court, rien que pour vous, pour vous connecter vite sur cet appareil. Définissez-le maintenant ; vous pourrez le changer dans Mon équipe &amp; mes boutiques.</string>
+    <string name="ui_8e13f86fbfd7" formatted="false">Retour, avoir ou remboursement →</string>
+    <string name="ui_8e9c007bb3dc" formatted="false">New seating session</string>
+    <string name="ui_8eb277dfebdb" formatted="false">Valider la proposition</string>
+    <string name="ui_8f2de2e32913" formatted="false">+ Ajouter une autre présentation</string>
+    <string name="ui_8f945bc10361" formatted="false">Actualiser les règles et disponibilités</string>
+    <string name="ui_8fb0d61f0ad3" formatted="false">Add a chair</string>
+    <string name="ui_9011d40f6216" formatted="false">Taux de change</string>
+    <string name="ui_9020f117b3fb" formatted="false">Create customer</string>
+    <string name="ui_906ca1867041" formatted="false">Activer l’empreinte</string>
+    <string name="ui_9076aa39c01d" formatted="false">Un code court, rien que pour vous, pour vous connecter vite sur cet appareil. Il se définit maintenant, en même temps que le mot de passe ; vous pourrez le changer dans Mon équipe &amp; mes boutiques.</string>
+    <string name="ui_9087bd3ccdbe" formatted="false">Add a choice</string>
+    <string name="ui_9190800d06be" formatted="false">Retirer ce frais</string>
+    <string name="ui_92e5368fc220" formatted="false">Réserver ce panier →</string>
+    <string name="ui_92ef353ef25f" formatted="false">Bill the group</string>
+    <string name="ui_930838a0b263" formatted="false">Créer un batch traçable</string>
+    <string name="ui_93202b9177c4" formatted="false">Préparer des portions</string>
+    <string name="ui_935dfc5dfba5" formatted="false">+ Ajouter un produit à la commande</string>
+    <string name="ui_936cbfb5de53" formatted="false">Partager une charge entre mes boutiques</string>
+    <string name="ui_947cc07e2b3e" formatted="false">Amount</string>
+    <string name="ui_94a5a6d3bf22" formatted="false">Votre panier</string>
+    <string name="ui_963ae4344832" formatted="false">Enregistrer et me reconnecter</string>
+    <string name="ui_969418f4d5ae" formatted="false">Create</string>
+    <string name="ui_96bc87e8d5ba" formatted="false">Account history</string>
+    <string name="ui_98aa75641392" formatted="false">Les nouvelles places et commandes de ces séances rejoignent aussi cette addition. Une seule facture règle les lignes servies.</string>
+    <string name="ui_98ca88bc3527" formatted="false">Vous enregistrez un paiement déjà effectué. Aucun transfert bancaire ou Mobile Money n’est déclenché. Les frais saisis sont distincts du paiement fournisseur.</string>
+    <string name="ui_98f3b7258c00" formatted="false">Identifier un appareil</string>
+    <string name="ui_999b0b2dbc45" formatted="false">Switch user</string>
+    <string name="ui_9aff6c5679b2" formatted="false">Précédente</string>
+    <string name="ui_9b31668fb836" formatted="false">Couleurs, tailles et autres variantes se créent ensuite depuis « Créer une variante », sans ressaisir le produit.</string>
+    <string name="ui_9bb40e058cfa" formatted="false">Create and select</string>
+    <string name="ui_9be39c879194" formatted="false">Save and lock</string>
+    <string name="ui_9d9c734f7178" formatted="false">← Retour à la liste</string>
+    <string name="ui_9e79ea6b9a81" formatted="false">Isoler la quantité expirée</string>
+    <string name="ui_9ef12b0e3b83" formatted="false">Offrir des portions</string>
+    <string name="ui_9f17b96eca20" formatted="false">Aucune licence activée pour le moment.</string>
+    <string name="ui_9f355787d7ad" formatted="false">Plan → record expense → pay → retain evidence. Purchase costs remain separate.</string>
+    <string name="ui_9f77df68a6e4" formatted="false">Latest invoices</string>
+    <string name="ui_9facf842bc6d" formatted="false">Installer les stations proposées</string>
+    <string name="ui_9fb440435a04" formatted="false">Open</string>
+    <string name="ui_a0b86bb153ed" formatted="false">New supplier</string>
+    <string name="ui_a195c4b0bb9b" formatted="false">+ Créer une catégorie</string>
+    <string name="ui_a1fd1e2fab90" formatted="false">Votre saisie précédente ne sera pas remplacée. Reprenez-la ou supprimez-la explicitement avant de démarrer un nouvel approvisionnement depuis cette fiche.</string>
+    <string name="ui_a22c922f069c" formatted="false">Vous pouvez laisser ces champs vides et les compléter plus tard.</string>
+    <string name="ui_a258a8ef030a" formatted="false">Quantité</string>
+    <string name="ui_a2715f4aeec9" formatted="false">Rouvrir</string>
+    <string name="ui_a2c955d66291" formatted="false">Rattacher au fournisseur identifié</string>
+    <string name="ui_a318c24216de" formatted="false">+</string>
+    <string name="ui_a47723e33a81" formatted="false">Aucun client correspondant.</string>
+    <string name="ui_a4b5ba6d4d90" formatted="false">Créez un produit, puis enregistrez et réceptionnez son approvisionnement.</string>
+    <string name="ui_a4ff921cdc78" formatted="false">Select a category</string>
+    <string name="ui_a53f4d489146" formatted="false">Utilisez le code de secours créé auparavant dans Mon équipe &amp; mes boutiques. Sans code, aucune donnée ne sera effacée ou réinitialisée.</string>
+    <string name="ui_a560d002ba21" formatted="false">Operating expenses</string>
+    <string name="ui_a5a848f6e6f0" formatted="false">Activer la licence</string>
+    <string name="ui_a5d58dc5bcc1" formatted="false">Original documents</string>
+    <string name="ui_a6594f80458a" formatted="false">Before</string>
+    <string name="ui_a73724fabf1d" formatted="false">Déverrouiller par empreinte / visage</string>
+    <string name="ui_a76f5d8f4856" formatted="false">Facture soldée à l\'émission.</string>
+    <string name="ui_a852ecf4b2b1" formatted="false">Automatique suit le mode clair ou sombre de l’appareil. Un choix Clair ou Sombre reste actif en permanence.</string>
+    <string name="ui_a86871a430f2" formatted="false">Votre code de secours</string>
+    <string name="ui_a8707ac2d9e7" formatted="false">Edit or archive the plan</string>
+    <string name="ui_a8a06e4a5695" formatted="false">Zone</string>
+    <string name="ui_a8d73f542e04" formatted="false">Restaurer cette sauvegarde ?</string>
+    <string name="ui_a8fff25447a7" formatted="false">Retour aux inventaires</string>
+    <string name="ui_a961c7ba3ef3" formatted="false">Create variant</string>
+    <string name="ui_a9c7d410e03b" formatted="false">Utiliser l’avance du client</string>
+    <string name="ui_aa067584335d" formatted="false">Refresh documents</string>
+    <string name="ui_aa42c3027789" formatted="false">New product</string>
+    <string name="ui_ab2882c86465" formatted="false">TOTAL</string>
+    <string name="ui_ab5b9e9d742c" formatted="false">Verrouiller / changer d’utilisateur</string>
+    <string name="ui_abc34bf67038" formatted="false">Expert mode</string>
+    <string name="ui_ac3bdaa9faa9" formatted="false">Retirer ce produit de la commande</string>
+    <string name="ui_ac6609f39cb9" formatted="false">Des catégories</string>
+    <string name="ui_ad1158d2042a" formatted="false">+ Zone</string>
+    <string name="ui_ae93adfc1a84" formatted="false">Move tables</string>
+    <string name="ui_aeb1b786809b" formatted="false">Select period</string>
+    <string name="ui_af273d956b5b" formatted="false">Réessayer</string>
+    <string name="ui_afba2418d6ae" formatted="false">−</string>
+    <string name="ui_afec23922fe9" formatted="false">Catégories disponibles</string>
+    <string name="ui_b0726593c410" formatted="false">Précisez la recherche pour afficher les autres choix.</string>
+    <string name="ui_b0d57ce5a557" formatted="false">Nombre total de tables dans la zone</string>
+    <string name="ui_b169b72d1230" formatted="false">Recherche par événement, entité, opération, motif ou opérateur. Dates UTC. Consultation sans modification.</string>
+    <string name="ui_b257fc8c65da" formatted="false">Publier une nouvelle version</string>
+    <string name="ui_b29b23c175bd" formatted="false">Je confirme l’ajout de ces lignes à une place déjà en cours. Son occupant ne change pas.</string>
+    <string name="ui_b2e93fd401ed" formatted="false">Requires preparation</string>
+    <string name="ui_b2f9207c1378" formatted="false">Choisissez la présentation des factures de cette boutique : elle s’applique à l’écran après chaque vente, dans l’historique et au PDF partagé. L’aperçu ci-dessous utilise le nom, l’adresse, le téléphone et le logo de votre boutique.</string>
+    <string name="ui_b335850643c8" formatted="false">My attention</string>
+    <string name="ui_b39a0e79a0df" formatted="false">Reprendre le brouillon</string>
+    <string name="ui_b47362b1be06" formatted="false">Pour changer le type ou désactiver une station, réaffectez d’abord ses produits et terminez ses commandes. Un renommage ne modifie pas les commandes déjà prises.</string>
+    <string name="ui_b4856ea10bdb" formatted="false">EN RETARD — relancez le fournisseur.</string>
+    <string name="ui_b49cea608d4a" formatted="false">Le plan a changé ou la table est pleine. Fermez puis recommencez.</string>
+    <string name="ui_b4bfebe52389" formatted="false">Que contient le fichier ?</string>
+    <string name="ui_b503ddc279fb" formatted="false">Rechercher / actualiser</string>
+    <string name="ui_b62a2953ee56" formatted="false">Nouveau produit avec un premier achat</string>
+    <string name="ui_b68cf25132c6" formatted="false">Aucune catégorie.</string>
+    <string name="ui_b6dfb6cd1c4f" formatted="false">Supprimer le brouillon d’achat direct</string>
+    <string name="ui_b7c93a0a26b0" formatted="false">Choisir un environnement</string>
+    <string name="ui_b7e6f6177984" formatted="false">Clôturer une période</string>
+    <string name="ui_b9551634f4b5" formatted="false">Les articles rejoignent le lot choisi, ou un nouveau lot numéroté automatiquement. Aucun stock n’est créé à cette étape.</string>
+    <string name="ui_b996a4672c71" formatted="false">Avoirs et remboursements liés</string>
+    <string name="ui_ba30d74b205b" formatted="false">Remplacer le mot de passe</string>
+    <string name="ui_babcfef4e558" formatted="false">Comptoir / service direct, Cuisine, Bar / cocktails, Grill et Pâtisserie sont proposés. Vous pouvez les renommer et en créer d’autres.</string>
+    <string name="ui_bac10aa5e819" formatted="false">Détails de la variante</string>
+    <string name="ui_bb2be639f215" formatted="false">Plus d\'informations</string>
+    <string name="ui_bb48b4d9d841" formatted="false">Code de licence reçu</string>
+    <string name="ui_bbeddc7028f3" formatted="false">Version de test. Données locales chiffrées (SQLCipher, clé protégée par Android Keystore), accès local protégé, non certifié en production et synchronisation inactive. Utilisez uniquement des données de test.</string>
+    <string name="ui_bbfb75afd91c" formatted="false">+ Ajouter un conditionnement</string>
+    <string name="ui_bc2c4a87ea28" formatted="false">Voir les factures plus anciennes</string>
+    <string name="ui_bc5a938bc666" formatted="false">Keep chair</string>
+    <string name="ui_bc73d93550aa" formatted="false">Recherche en cours…</string>
+    <string name="ui_bdbc715e33ea" formatted="false">Cette règle s’applique à ce produit/variante et à ses prochains achats de stock. Elle ne modifie pas les commandes déjà enregistrées ni les autres variantes.</string>
+    <string name="ui_bed18775677f" formatted="false">Demandez la configuration au propriétaire ou au gérant autorisé.</string>
+    <string name="ui_c011a87b0c1d" formatted="false">Retirer cette ligne</string>
+    <string name="ui_c07d2119f442" formatted="false">30 derniers événements de sécurité.</string>
+    <string name="ui_c2cdcfea339c" formatted="false">Quels lots utiliser en premier ?</string>
+    <string name="ui_c37ffafde140" formatted="false">Continuer la saisie</string>
+    <string name="ui_c3a72b2822d1" formatted="false">Replenish this product</string>
+    <string name="ui_c461dbe41569" formatted="false">Points de restauration sur cet appareil</string>
+    <string name="ui_c4c9fe3fb779" formatted="false">Archive or reactivate this choice</string>
+    <string name="ui_c53d54a3497b" formatted="false">Un brouillon existe déjà</string>
+    <string name="ui_c560da4068a3" formatted="false">Un seul message regroupé pour les alertes « Action immédiate » de ce magasin — jamais un message par alerte.</string>
+    <string name="ui_c59dc4e44ff9" formatted="false">+1</string>
+    <string name="ui_c6f311bf59d4" formatted="false">Dissolve group</string>
+    <string name="ui_c73fa9ba0983" formatted="false">Tout est reçu et conforme</string>
+    <string name="ui_c791a2256db8" formatted="false">Aucune station compatible. Créez-en une dans les réglages de préparation.</string>
+    <string name="ui_c7f65bd421ec" formatted="false">Les charges réelles ne sont pas un résultat net : le coût des marchandises et les autres ajustements doivent aussi être pris en compte.</string>
+    <string name="ui_c8094f48e87a" formatted="false">Tous mes magasins</string>
+    <string name="ui_c81f48dce9b4" formatted="false">Open cash session →</string>
+    <string name="ui_c8a135378024" formatted="false">Supprimer ce point ?</string>
+    <string name="ui_c8a6648b5cba" formatted="false">2 · Votre code PIN personnel</string>
+    <string name="ui_c8d141c1e554" formatted="false">Count and close</string>
+    <string name="ui_c927d3723187" formatted="false">Appliquer explicitement le prix décidé</string>
+    <string name="ui_c92d829d3fc1" formatted="false">Keep locked</string>
+    <string name="ui_c93889ba6685" formatted="false">Landed cost</string>
+    <string name="ui_c980e921d74b" formatted="false">Rien n\'est encore enregistré. Les lignes à corriger ne seront pas importées.</string>
+    <string name="ui_c9b3c38247f7" formatted="false">Total</string>
+    <string name="ui_c9c5ef4307c6" formatted="false">3 / 3 · Votre boutique</string>
+    <string name="ui_c9e34cd5f3bb" formatted="false">Observer un rendement</string>
+    <string name="ui_c9e9f6ece484" formatted="false">Order for the table</string>
+    <string name="ui_ca177d6be965" formatted="false">Votre prix de vente</string>
+    <string name="ui_cb8ec74ee70f" formatted="false">Certaines charges chevauchent la période : élargissez les dates pour une comparaison complète.</string>
+    <string name="ui_cb92b1390bb5" formatted="false">La personne devra choisir sa propre phrase de passe à la connexion.</string>
+    <string name="ui_cc429a6822d7" formatted="false">Ces changements concernent uniquement cette séance. À sa clôture, le plan permanent revient automatiquement.</string>
+    <string name="ui_cd048dfdbdae" formatted="false">Create group</string>
+    <string name="ui_cd243d2900d5" formatted="false">Aucune personne installée à cette place. Seul le transfert de lignes est disponible.</string>
+    <string name="ui_cd3fe4162293" formatted="false">Glissez une table ou une chaise en mode Organiser. Sélectionnez une table pour la tourner par pas de 45°. Déposez une chaise près d’une autre table pour la transférer. Les positions sont enregistrées immédiatement. Renommez ou changez la capacité seulement hors séance active.</string>
+    <string name="ui_cef409d2600b" formatted="false">Record receipt</string>
+    <string name="ui_cf3976dd7645" formatted="false">Calculating cost…</string>
+    <string name="ui_cf68d7c46a24" formatted="false">Enregistrer un mouvement</string>
+    <string name="ui_cf8f71383221" formatted="false">Simuler CMP, FIFO ou couche spécifique</string>
+    <string name="ui_cf9179351dd7" formatted="false">Simuler avant publication de K</string>
+    <string name="ui_d0f3048bb0fb" formatted="false">Modifier le produit</string>
+    <string name="ui_d18abced4ca2" formatted="false">Add to cart</string>
+    <string name="ui_d1e9a04e7468" formatted="false">Filmer la facture</string>
+    <string name="ui_d241409828fb" formatted="false">Figer les couches et le résultat</string>
+    <string name="ui_d28df0ff7649" formatted="false">Partager ces détails</string>
+    <string name="ui_d2eb3d7ecad1" formatted="false">Relire le dernier taux enregistré</string>
+    <string name="ui_d412ed265eea" formatted="false">Ajouter un autre nom</string>
+    <string name="ui_d42595610d72" formatted="false">Create tables</string>
+    <string name="ui_d43338f17387" formatted="false">Move a chair</string>
+    <string name="ui_d44da19bea84" formatted="false">Détails du dossier</string>
+    <string name="ui_d4b0abf9940d" formatted="false">Transférer la chaise</string>
+    <string name="ui_d5446dc1f822" formatted="false">Actualisation quotidienne</string>
+    <string name="ui_d5cade7ef319" formatted="false">Stock</string>
+    <string name="ui_d6207f5d04ff" formatted="false">Confirmer / préparer / libérer</string>
+    <string name="ui_d63fc959d6ba" formatted="false">Régler les lignes cochées</string>
+    <string name="ui_d677190e0a99" formatted="false">Service</string>
+    <string name="ui_d6ac7b9bc627" formatted="false">Que souhaitez-vous déplacer ?</string>
+    <string name="ui_d6c119518c89" formatted="false">Lettres A, B, C…</string>
+    <string name="ui_d6e53d8b2288" formatted="false">Régler la table</string>
+    <string name="ui_d70d7e074207" formatted="false">Loading overview…</string>
+    <string name="ui_d71332825a7a" formatted="false">Charger le stock initial</string>
+    <string name="ui_d7d646faaecb" formatted="false">Refresh</string>
+    <string name="ui_d81fe650edea" formatted="false">Traitées</string>
+    <string name="ui_d8b8c6b51051" formatted="false">Packaging, attributes and values</string>
+    <string name="ui_d920b4707f15" formatted="false">Annuler avant expédition</string>
+    <string name="ui_d973fc6e3e3f" formatted="false">Charges communes</string>
+    <string name="ui_da864781a861" formatted="false">Frais en plus (transport, etc.)</string>
+    <string name="ui_dc4e94c595c8" formatted="false">Record a received purchase in this batch</string>
+    <string name="ui_dc8219c4ff0f" formatted="false">Restaurer</string>
+    <string name="ui_dcecb6425e9e" formatted="false">Create a category</string>
+    <string name="ui_dcff3d0a08bd" formatted="false">Je commande, je recevrai plus tard · aucun stock maintenant</string>
+    <string name="ui_dd609210c8d2" formatted="false">Numéros 1, 2, 3…</string>
+    <string name="ui_dd60e0df1201" formatted="false">+ Créer une station</string>
+    <string name="ui_ded4ab35a64c" formatted="false">Déverrouiller par empreinte ou visage</string>
+    <string name="ui_df233dab845a" formatted="false">Créer votre premier produit →</string>
+    <string name="ui_df27e5fbedc5" formatted="false">Demandez au propriétaire ou à un profil autorisé à modifier le catalogue de configurer les produits et les stations.</string>
+    <string name="ui_df2df3bc713a" formatted="false">Suivant</string>
+    <string name="ui_dfb8da850ccc" formatted="false">Réserver le panier courant</string>
+    <string name="ui_e032ff50d13c" formatted="false">Retirer ce conditionnement</string>
+    <string name="ui_e07b996ffbe0" formatted="false">Appliquer à la séance</string>
+    <string name="ui_e0c4e1ccf7eb" formatted="false">Miniature</string>
+    <string name="ui_e0f9f2a97d1a" formatted="false">Client de la vente</string>
+    <string name="ui_e20a865a1fd3" formatted="false">Sécurité</string>
+    <string name="ui_e3b58850e064" formatted="false">Prêter une place pour la séance</string>
+    <string name="ui_e43246f9d972" formatted="false">Open a cash session</string>
+    <string name="ui_e47032e9c518" formatted="false">Loading alerts…</string>
+    <string name="ui_e4c837625e58" formatted="false">Station active</string>
+    <string name="ui_e529db349dab" formatted="false">Station de préparation</string>
+    <string name="ui_e5a0d84131e8" formatted="false">ENCAISSÉ À LA VENTE</string>
+    <string name="ui_e5fe1d073964" formatted="false">Retour aux articles</string>
+    <string name="ui_e69b2d335af2" formatted="false">Pas de date</string>
+    <string name="ui_e6c87b1a60af" formatted="false">Today · all your stores</string>
+    <string name="ui_e715903e859b" formatted="false">Paiement, avoir ou ajustement</string>
+    <string name="ui_e8684512f395" formatted="false">Le même contrôle et la même confirmation s’appliquent qu’au glisser-déposer.</string>
+    <string name="ui_e8b9a5a4d012" formatted="false">L’autorisation système est refusée : activez les notifications de l’application dans les réglages Android pour les recevoir.</string>
+    <string name="ui_e9663a11fc84" formatted="false">Compléter les stations proposées manquantes</string>
+    <string name="ui_ea1ecd8fc0e7" formatted="false">Sa facture</string>
+    <string name="ui_ea39e73a9835" formatted="false">Service du produit</string>
+    <string name="ui_ea80b5adc208" formatted="false">Votre première vente apparaîtra ici.</string>
+    <string name="ui_eb3b76d2f38a" formatted="false">Confirmer la suppression</string>
+    <string name="ui_ec27d22a04ba" formatted="false">· Mode Expert</string>
+    <string name="ui_ec31a26d89b5" formatted="false">Void expense and record refund</string>
+    <string name="ui_ed385c3688f6" formatted="false">Arrange</string>
+    <string name="ui_edacbb90adbd" formatted="false">Qu\'avez-vous gardé ?</string>
+    <string name="ui_ee0e298e1478" formatted="false">Cette table n’a aucune place pour cette séance.</string>
+    <string name="ui_ef0bf090d4f9" formatted="false">Gérer les accès</string>
+    <string name="ui_ef23a5940244" formatted="false">Back</string>
+    <string name="ui_f11efe9e7422" formatted="false">• </string>
+    <string name="ui_f28acc85bfcb" formatted="false">Terminé</string>
+    <string name="ui_f38e68770d4a" formatted="false">Voir la proposition FEFO</string>
+    <string name="ui_f39792e4008c" formatted="false">Tourner −45°</string>
+    <string name="ui_f40d9f5bf883" formatted="false">Votre récapitulatif</string>
+    <string name="ui_f4317255182e" formatted="false">Aucune commande dans cette file.</string>
+    <string name="ui_f46581e5801c" formatted="false">Rembourser / conserver en avance</string>
+    <string name="ui_f4fa29b28f3a" formatted="false">Attention : horizon inférieur à un an.</string>
+    <string name="ui_f548eda8d64f" formatted="false">Loading record…</string>
+    <string name="ui_f64d01443ff9" formatted="false">État de cette version</string>
+    <string name="ui_f6b040ab77b6" formatted="false">Mot de passe propriétaire oublié ?</string>
+    <string name="ui_f706f5541495" formatted="false">Aucune date d\'arrivée attendue.</string>
+    <string name="ui_f7858ab5ac15" formatted="false">Tables réunies : </string>
+    <string name="ui_f81193bd87f5" formatted="false">Operating costs and expenses</string>
+    <string name="ui_f849ac9bf7f6" formatted="false">Créer un pack composé</string>
+    <string name="ui_f86e57582619" formatted="false">+ Ajouter un frais pour cet article</string>
+    <string name="ui_f94cc22c09fc" formatted="false">Expédier</string>
+    <string name="ui_f9dfc32a801a" formatted="false">Modifier ce fournisseur</string>
+    <string name="ui_f9fe655d474e" formatted="false">Empreinte / visage : créez d’abord votre PIN personnel — c’est lui que l’empreinte déverrouille.</string>
+    <string name="ui_fa4b9032110e" formatted="false">1 · Votre compte propriétaire</string>
+    <string name="ui_fa611def0c58" formatted="false">Déverrouillez la configuration pour changer le mode ou la sélection.</string>
+    <string name="ui_fac2362ce7c2" formatted="false">Nouvel inventaire physique</string>
+    <string name="ui_faf9a798db90" formatted="false">Suivante</string>
+    <string name="ui_fb20468f5526" formatted="false">Add tables</string>
+    <string name="ui_fbd2c42c1acb" formatted="false">Create a walk-in customer</string>
+    <string name="ui_fbf213606783" formatted="false">Fixer le prix plus tard</string>
+    <string name="ui_fbf3d47d69c6" formatted="false">← PIN</string>
+    <string name="ui_fbf61af2a16e" formatted="false">No photos yet.</string>
+    <string name="ui_fc3774e41191" formatted="false">Modifier la note du lot</string>
+    <string name="ui_fcba64594f55" formatted="false">LITIGE signalé sur cette commande.</string>
+    <string name="ui_fccd9b2676b7" formatted="false">Ce que c\'est</string>
+    <string name="ui_fcf3934fe5c1" formatted="false">Un compte autorisé dans cet environnement est nécessaire. Sinon, annulez et reconnectez-vous à votre environnement habituel.</string>
+    <string name="ui_fd5b426ad1ad" formatted="false">Release seat</string>
+    <string name="ui_fd5fa1883451" formatted="false">Take a photo</string>
+    <string name="ui_fe5023315e64" formatted="false">Importer la facture</string>
+    <string name="ui_fef5dd6733bf" formatted="false">Costs</string>
+    <string name="ui_ffeeb9b3b02f" formatted="false">Prendre en charge</string>
+</resources>

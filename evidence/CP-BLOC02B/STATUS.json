@@ -1,0 +1,13 @@
+{
+  "checkpoint": "CP-BLOC02B",
+  "version": "0.0.18-CP-BLOC02B",
+  "block2_complete": false,
+  "android_compiled": false,
+  "apk_generated": false,
+  "production_java_jvm_checks_passed": 43,
+  "source_sql_checks_passed": 82,
+  "security_android_tests_supplied_not_executed": 15,
+  "kotlin_grammar_files_passed": 26,
+  "access_schema_version": 2,
+  "commerce_schema_version": 3
+}

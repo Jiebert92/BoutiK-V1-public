@@ -1,0 +1,18 @@
+{
+  "distinctToolingTestsPassed": 235,
+  "fullSuiteBeforeFinalScopeAddition": 234,
+  "supplementalScopeChecksPassed": 16,
+  "additionalDistinctScopeTest": 1,
+  "failures": 0,
+  "skipped": 0,
+  "productionJavaScenarios": 52,
+  "propertyCasesInsideOneJavaScenario": 2000,
+  "nativeCostTestsSuppliedNotRun": 25,
+  "nativeTotalTestsSuppliedNotRun": 153,
+  "androidBuild": "NOT_RUN",
+  "apk": "NOT_PRODUCED",
+  "nativeVisualRecipe": "NOT_RUN",
+  "commercialDatabaseVersion": 5,
+  "sourceVersion": "0.0.21-BLOC04",
+  "note": "The 52 JVM scenarios are inside one tooling test and are not added again to the 235. The 16 final checks overlap the full suite except one new scope test."
+}

@@ -1,0 +1,35 @@
+test_cash_closed_scope (test_commercial_schema.CommercialSchemaTests.test_cash_closed_scope) ... ok
+test_cash_scope (test_commercial_schema.CommercialSchemaTests.test_cash_scope) ... ok
+test_collected_reservation_cannot_cancel (test_commercial_schema.CommercialSchemaTests.test_collected_reservation_cannot_cancel) ... ok
+test_credit_approval_customer_scope (test_commercial_schema.CommercialSchemaTests.test_credit_approval_customer_scope) ... ok
+test_credit_approval_one_use (test_commercial_schema.CommercialSchemaTests.test_credit_approval_one_use) ... ok
+test_credit_approval_requires_pending (test_commercial_schema.CommercialSchemaTests.test_credit_approval_requires_pending) ... ok
+test_credit_limit (test_commercial_schema.CommercialSchemaTests.test_credit_limit) ... ok
+test_credit_note_immutable (test_commercial_schema.CommercialSchemaTests.test_credit_note_immutable) ... ok
+test_credit_on_paid_invoice_creates_refundable (test_commercial_schema.CommercialSchemaTests.test_credit_on_paid_invoice_creates_refundable) ... ok
+test_credit_reduces_due_without_cash (test_commercial_schema.CommercialSchemaTests.test_credit_reduces_due_without_cash) ... ok
+test_credit_store_scope (test_commercial_schema.CommercialSchemaTests.test_credit_store_scope) ... ok
+test_double_refund_denied (test_commercial_schema.CommercialSchemaTests.test_double_refund_denied) ... ok
+test_initial_due (test_commercial_schema.CommercialSchemaTests.test_initial_due) ... ok
+test_payment_reduces_due (test_commercial_schema.CommercialSchemaTests.test_payment_reduces_due) ... ok
+test_refund_reduces_refundable (test_commercial_schema.CommercialSchemaTests.test_refund_reduces_refundable) ... ok
+test_reservation_can_use_own_earmark (test_commercial_schema.CommercialSchemaTests.test_reservation_can_use_own_earmark) ... ok
+test_reservation_revision (test_commercial_schema.CommercialSchemaTests.test_reservation_revision) ... ok
+test_return_cumulative_quantity_limit (test_commercial_schema.CommercialSchemaTests.test_return_cumulative_quantity_limit) ... ok
+test_return_note_scope (test_commercial_schema.CommercialSchemaTests.test_return_note_scope) ... ok
+test_settlement_after_credit_cannot_overpay (test_commercial_schema.CommercialSchemaTests.test_settlement_after_credit_cannot_overpay) ... ok
+test_unpaid_sale_cannot_refund (test_commercial_schema.CommercialSchemaTests.test_unpaid_sale_cannot_refund) ... ok
+test_validated_invoice_unchanged (test_commercial_schema.CommercialSchemaTests.test_validated_invoice_unchanged) ... ok
+test_wallet_application_cannot_overpay (test_commercial_schema.CommercialSchemaTests.test_wallet_application_cannot_overpay) ... ok
+test_wallet_application_reduces_due (test_commercial_schema.CommercialSchemaTests.test_wallet_application_reduces_due) ... ok
+test_wallet_cannot_overdraw (test_commercial_schema.CommercialSchemaTests.test_wallet_cannot_overdraw) ... ok
+test_wallet_deposit_does_not_pay_invoice (test_commercial_schema.CommercialSchemaTests.test_wallet_deposit_does_not_pay_invoice) ... ok
+test_wallet_earmarked_for_reservation (test_commercial_schema.CommercialSchemaTests.test_wallet_earmarked_for_reservation) ... ok
+test_wallet_immutable (test_commercial_schema.CommercialSchemaTests.test_wallet_immutable) ... ok
+test_wallet_store_scope (test_commercial_schema.CommercialSchemaTests.test_wallet_store_scope) ... ok
+test_zero_credit_physical_return (test_commercial_schema.CommercialSchemaTests.test_zero_credit_physical_return) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 27.492s
+
+OK

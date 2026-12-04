@@ -1,0 +1,17 @@
+{
+  "phase": "build",
+  "source_sha256": "636c31fbf7ec56cb517f06fb817bad8861a9c8a0ebcbd8226ac0d0aeb8ccbcc9",
+  "timestamp_utc": "2026-11-22T15:24:28.329895+00:00",
+  "status": "BLOCKED",
+  "commands": [
+    {
+      "argv": [
+        "/home/hatch/workspace/android-env/gradle-9.1.0/bin/gradle",
+        "--version"
+      ],
+      "exit_code": 0,
+      "log": "gradle-version.log"
+    }
+  ],
+  "reason": null
+}

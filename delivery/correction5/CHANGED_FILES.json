@@ -1,0 +1,105 @@
+{
+  "baseSha256": "711361f8968946608ea584a051e8c72e6ed31a16a310b928cae4d6e1c9fa21a3",
+  "files": [
+    {
+      "file": "PROJECT_CHECKPOINT_SALLES_C5.md",
+      "change": "added",
+      "sha256": "555fe995e27b84a8fdd1942db362b22c13be9813362a58e684eed71a52692092"
+    },
+    {
+      "file": "README_LIVRAISON_C5.md",
+      "change": "added",
+      "sha256": "050331c34d5ca5cbf8217a00e86425befd6dc22727690981af95e4ac8d473351"
+    },
+    {
+      "file": "android-client/app/build.gradle.kts",
+      "change": "modified",
+      "sha256": "473e1ddd745a39951d282cc4c875b7b69814d187c2991179ef86a1edd4243d56"
+    },
+    {
+      "file": "android-client/app/src/androidTest/java/cm/multicommerce/client/FloorServiceMoveRepositoryTest.kt",
+      "change": "added",
+      "sha256": "739a8d54491f000911a398ede5a9c9090da7fe6951572681593c4b8d7b65965a"
+    },
+    {
+      "file": "android-client/app/src/androidTest/java/cm/multicommerce/client/SectorRepositoryTest.kt",
+      "change": "modified",
+      "sha256": "c3ded3697a33e484bae48eb2d98a01b0d5eb05fcfa35706d9ca5bbed81d03e6c"
+    },
+    {
+      "file": "android-client/app/src/main/java/cm/multicommerce/client/FloorMovePolicy.java",
+      "change": "added",
+      "sha256": "a1dcf61306d4c2422bc6549abceae64cfcf476ea1022165cdcebc91ca877260e"
+    },
+    {
+      "file": "android-client/app/src/main/java/cm/multicommerce/client/FloorPlanScreens.kt",
+      "change": "modified",
+      "sha256": "6eb307985aca0ee2d0e8d9da550cf63747359d996d88ad1d3bd6ff6475561f7a"
+    },
+    {
+      "file": "android-client/app/src/main/java/cm/multicommerce/client/FloorServiceMoveDialog.kt",
+      "change": "added",
+      "sha256": "a2ef1a675f9253c7dd587cb750eeaccc0b941e194a17a97f6271bf373cfcadb8"
+    },
+    {
+      "file": "android-client/app/src/main/java/cm/multicommerce/client/LocalCommerce.kt",
+      "change": "modified",
+      "sha256": "14e3d5ef1ab79a9f166a3abebf6dfd8857f86d6f8e79a9018026d8fa9b5d5d21"
+    },
+    {
+      "file": "android-client/app/src/main/java/cm/multicommerce/client/SectorScreens.kt",
+      "change": "modified",
+      "sha256": "4af5d34608f3ef53aa09c9b87071b843e32ac6424f24f3cdbf22b686fafe2c82"
+    },
+    {
+      "file": "delivery/correction5/BoutiK_Document_Maitre_v8_2026-11-23.md",
+      "change": "added",
+      "sha256": "922c2cf15a74c01797143a501f408da557caea3710caa31a255ea770f25fe776"
+    },
+    {
+      "file": "delivery/correction5/RAPPORT_CORRECTION_5.md",
+      "change": "added",
+      "sha256": "18ff596a8a09f493dda6344f456bfc0a7beefbdb2e1d3b072eab21885d145b49"
+    },
+    {
+      "file": "delivery/correction5/RAPPORT_PRECEDENT_C34.md",
+      "change": "added",
+      "sha256": "77c5085b89d4990e9b9553859b67425ba5bea48b4329ebde89ea849a93935f51"
+    },
+    {
+      "file": "delivery/correction5/validation/syntax_changed_final.json",
+      "change": "added",
+      "sha256": "ff46a0c23e0395072d4c02bcff9bfa8ab16e8c6aa0b07069cd8f317918927f32"
+    },
+    {
+      "file": "delivery/correction5/validation/syntax_final.log",
+      "change": "added",
+      "sha256": "d080fbb2c4f8d4d904a2b8c3ddb76bad55ddc45f04d891c6ae10a87dbe571d90"
+    },
+    {
+      "file": "delivery/correction5/validation/tests_floor_final.log",
+      "change": "added",
+      "sha256": "1902a5b555ffd528bfcf5f5db0c170932fe5a97a14fd414dacd6789a6604863d"
+    },
+    {
+      "file": "delivery/correction5/validation/tests_integration_final.log",
+      "change": "added",
+      "sha256": "d3564679fd5c7d1d13d90aff856df937ce84aa37aad27444c8b8c409b4825d67"
+    },
+    {
+      "file": "delivery/correction5/validation/tests_legacy_guard_final.log",
+      "change": "added",
+      "sha256": "dab305e0e22683707b6e4dfd6dd9a118010ea3e3a87545f021023814ba8720c1"
+    },
+    {
+      "file": "tests-jvm/FloorMovePolicyChecks.java",
+      "change": "added",
+      "sha256": "03ecfe78422bbe90784b39df55b6b28703db7b2e550389bc513770a38ac71738"
+    },
+    {
+      "file": "tools/test_floor_correction5.py",
+      "change": "added",
+      "sha256": "a73c80edf2de3438ea2ed819b5d3f5d34cd0b6d26f437af6bb28a054b310874d"
+    }
+  ]
+}

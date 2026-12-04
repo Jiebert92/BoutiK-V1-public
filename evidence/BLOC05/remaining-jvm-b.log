@@ -1,0 +1,21 @@
+test_password_reset_disables_old_pin (test_personal_pin.PersonalPinTests.test_password_reset_disables_old_pin) ... ok
+test_pin_and_password_share_attempt_counter (test_personal_pin.PersonalPinTests.test_pin_and_password_share_attempt_counter) ... ok
+test_pin_is_personal_and_requires_current_password (test_personal_pin.PersonalPinTests.test_pin_is_personal_and_requires_current_password) ... ok
+test_pin_migration_preserves_password_and_adds_empty_pin (test_personal_pin.PersonalPinTests.test_pin_migration_preserves_password_and_adds_empty_pin) ... ok
+test_production_policy_on_jvm (test_personal_pin.PersonalPinTests.test_production_policy_on_jvm) ... ok
+test_actual_production_approval_window (test_reauthentication.ReauthenticationTests.test_actual_production_approval_window) ... ok
+test_approval_is_only_after_password_verification_and_audit (test_reauthentication.ReauthenticationTests.test_approval_is_only_after_password_verification_and_audit) ... ok
+test_lock_clears_approval (test_reauthentication.ReauthenticationTests.test_lock_clears_approval) ... ok
+test_sensitive_owner_guard_requires_fresh_approval (test_reauthentication.ReauthenticationTests.test_sensitive_owner_guard_requires_fresh_approval) ... ok
+test_ui_reauthenticates_sensitive_forms (test_reauthentication.ReauthenticationTests.test_ui_reauthenticates_sensitive_forms) ... ok
+test_actual_production_recovery_core (test_recovery_core.RecoveryCoreTests.test_actual_production_recovery_core) ... ok
+test_code_cleared_on_lock_and_stale_result (test_recovery_core.RecoveryCoreTests.test_code_cleared_on_lock_and_stale_result) ... ok
+test_recovery_requires_existing_key_and_no_auto_login (test_recovery_core.RecoveryCoreTests.test_recovery_requires_existing_key_and_no_auto_login) ... ok
+test_secret_not_persisted_or_audited (test_recovery_core.RecoveryCoreTests.test_secret_not_persisted_or_audited) ... ok
+test_all_kotlin_files_parse (test_cost_integration.CostIntegrationTests.test_all_kotlin_files_parse) ... ok
+test_literal_sql_prepares_and_bind_counts_match (test_cost_integration.CostIntegrationTests.test_literal_sql_prepares_and_bind_counts_match) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 33.544s
+
+OK

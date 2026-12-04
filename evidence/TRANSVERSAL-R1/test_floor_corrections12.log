@@ -1,0 +1,16 @@
+PASS 359 production geometry assertions
+test_actual_production_java_geometry (test_floor_corrections12.FloorCorrections12.test_actual_production_java_geometry) ... ok
+test_permissions_revision_and_transaction_boundary (test_floor_corrections12.FloorCorrections12.test_permissions_revision_and_transaction_boundary) ... ok
+test_physical_transfer_does_not_mutate_bills (test_floor_corrections12.FloorCorrections12.test_physical_transfer_does_not_mutate_bills) ... ok
+test_revision_and_store_predicate_prevent_wrong_update (test_floor_corrections12.FloorCorrections12.test_revision_and_store_predicate_prevent_wrong_update) ... ok
+test_rotation_persists_without_capacity_change (test_floor_corrections12.FloorCorrections12.test_rotation_persists_without_capacity_change) ... ok
+test_same_geometry_for_render_and_drop (test_floor_corrections12.FloorCorrections12.test_same_geometry_for_render_and_drop) ... ok
+test_sql_pair_rolls_back_on_second_write_failure (test_floor_corrections12.FloorCorrections12.test_sql_pair_rolls_back_on_second_write_failure) ... ok
+test_table_guards_are_in_document_branch_not_details (test_floor_corrections12.FloorCorrections12.test_table_guards_are_in_document_branch_not_details) ... ok
+test_ui_routes_rotation_and_transfer (test_floor_corrections12.FloorCorrections12.test_ui_routes_rotation_and_transfer) ... ok
+test_zero_chair_table_is_not_drawn_with_phantom_chair (test_floor_corrections12.FloorCorrections12.test_zero_chair_table_is_not_drawn_with_phantom_chair) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 14.196s
+
+OK

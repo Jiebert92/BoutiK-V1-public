@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS inventory_sessions(id TEXT PRIMARY KEY, store TEXT NOT NULL, actor TEXT NOT NULL, title TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('DRAFT','VALIDATED','CANCELLED')), payload TEXT NOT NULL, revision INTEGER NOT NULL CHECK(revision>=0), created TEXT NOT NULL, updated TEXT NOT NULL, closed_op TEXT REFERENCES operations(id) DEFERRABLE INITIALLY DEFERRED);
+CREATE INDEX IF NOT EXISTS idx_inventory_scope ON inventory_sessions(store,actor,updated);
+CREATE TRIGGER IF NOT EXISTS immutable_closed_inventory_update BEFORE UPDATE ON inventory_sessions WHEN OLD.status<>'DRAFT' BEGIN SELECT RAISE(ABORT,'IMMUTABLE_VALIDATED_DATA'); END;
+CREATE TRIGGER IF NOT EXISTS immutable_inventory_delete BEFORE DELETE ON inventory_sessions BEGIN SELECT RAISE(ABORT,'IMMUTABLE_VALIDATED_DATA'); END;

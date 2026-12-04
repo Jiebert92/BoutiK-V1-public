@@ -1,0 +1,274 @@
+--- a/android-client/app/build.gradle.kts
++++ b/android-client/app/build.gradle.kts
+@@ -6,8 +6,8 @@
+         applicationId = "cm.multicommerce.client.riskprototype"
+         minSdk = 26
+         targetSdk = 36
+-        versionCode = 8
+-        versionName = "0.0.8-CP-FUNC04"
++        versionCode = 9
++        versionName = "0.0.9-CP-FUNC05"
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+     }
+     buildFeatures { compose = true }
+--- a/android-client/app/src/androidTest/java/cm/multicommerce/client/NativeRepositoryTest.kt
++++ b/android-client/app/src/androidTest/java/cm/multicommerce/client/NativeRepositoryTest.kt
+@@ -93,4 +93,32 @@
+    fails("STOCK_CHANGED_RECOUNT_REQUIRED"){repo.countStock("stale","s",10000,7000,"Comptage ancien")}
+    assertEquals(9000L,repo.snapshot().stock.single().available)
+  }
++ @Test fun stockHistoryReturnsCommittedMovement() {
++   val history=repo.stockHistory("s")
++   assertEquals(10000L,history.getLong("available"))
++   assertEquals(1,history.getJSONArray("entries").length())
++   assertEquals(10000L,history.getJSONArray("entries").getJSONObject(0).getLong("balance"))
++ }
++ @Test fun historyPaginationIsBounded() {
++   repo.countStock("count","s",10000,9000,"Comptage")
++   val first=repo.stockHistory("s",limit=1)
++   assertTrue(first.getLong("next")>0)
++   val second=repo.stockHistory("s",before=first.getLong("next"),limit=1)
++   assertEquals(10000L,second.getJSONArray("entries").getJSONObject(0).getLong("qty"))
++   assertEquals(0L,second.getLong("next"))
++ }
++ @Test fun activityIncludesPayments() {
++   open();sell()
++   val report=repo.activityReport()
++   assertEquals(1L,report.getLong("salesCount"));assertEquals(1000L,report.getLong("salesTotal"))
++   assertEquals(1000L,report.getJSONArray("payments").getJSONObject(0).getLong("amount"))
++ }
++ @Test fun activityRejectsReversedDates() {
++   fails("INVALID_DATE_RANGE"){repo.activityReport("2026-11-21","2026-11-20")}
++ }
++ @Test fun historyRequiresAuditPermission() {
++   LocalCommerce(ctx,actor.copy(permissions=actor.permissions-"audit.read"),name).use { other ->
++     fails("PERMISSION_DENIED"){other.stockHistory("s")}
++   }
++ }
+ }
+--- a/android-client/app/src/main/assets/read_queries.json
++++ b/android-client/app/src/main/assets/read_queries.json
+@@ -0,0 +1,6 @@
++{
++  "history": "SELECT m.rowid cursor,m.id,m.op,m.bucket,m.qty,m.reason,o.at,o.actor,o.device,COALESCE((SELECT SUM(x.qty) FROM movements x WHERE x.supply=m.supply AND x.store=m.store AND x.bucket=m.bucket AND x.rowid<=m.rowid),0) balance FROM movements m JOIN operations o ON o.id=m.op AND o.store=m.store WHERE m.store=? AND m.supply=? AND m.rowid<? ORDER BY m.rowid DESC LIMIT ?",
++  "sales": "SELECT COUNT(*) count,COALESCE(SUM(s.total),0) total FROM sales s JOIN operations o ON o.id=s.op AND o.store=s.store WHERE s.store=? AND (?='' OR substr(o.at,1,10)>=?) AND (?='' OR substr(o.at,1,10)<=?)",
++  "payments": "SELECT p.method,COUNT(*) count,COALESCE(SUM(p.amount),0) amount FROM payments p JOIN sales s ON s.id=p.sale JOIN operations o ON o.id=p.op AND o.store=s.store WHERE s.store=? AND (?='' OR substr(o.at,1,10)>=?) AND (?='' OR substr(o.at,1,10)<=?) GROUP BY p.method",
++  "due": "SELECT COUNT(*) count,COALESCE(SUM(due),0) amount FROM (SELECT s.total-COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.sale=s.id),0) due FROM sales s WHERE s.store=?) WHERE due>0"
++}--- a/android-client/app/src/main/java/cm/multicommerce/client/LocalCommerce.kt
++++ b/android-client/app/src/main/java/cm/multicommerce/client/LocalCommerce.kt
+@@ -62,6 +62,7 @@
+     }
+ }
+ class LocalCommerce(context: Context,val actor: LocalActor,name: String="commerce-risk-02.db"): AutoCloseable {
++    private val contextForReads=context.applicationContext
+     private val helper=CommerceDb(context.applicationContext,name)
+     private val db get()=helper.writableDatabase
+     private fun auth(p: String) { nonblank(actor.id);nonblank(actor.device);nonblank(actor.store);checkRule(p in actor.permissions,"PERMISSION_DENIED") }
+@@ -149,6 +150,41 @@
+                 log(op,at,id,"STOCK_COUNT_VALIDATED",reason,json("available" to current),it)
+             }
+         }
++    }
++    private val readQueries by lazy { JSONObject(contextForReads.assets.open("read_queries.json").bufferedReader().use { it.readText() }) }
++    @Synchronized fun stockHistory(id: String,before: Long=Long.MAX_VALUE,limit: Int=30): JSONObject {
++        auth("stock.read");auth("audit.read");nonblank(id)
++        checkRule(before>0 && limit in 1..100,"INVALID_PAGE")
++        db.beginTransactionNonExclusive()
++        try {
++            val item=supply(id)
++            val found=rows(readQueries.getString("history"),actor.store,id,before.toString(),(limit+1).toString())
++            val visible=found.take(limit)
++            val result=json("supply" to id,"name" to item["name"],"unit" to item["unit"],
++                "available" to stock(id),"pending" to stock(id,"TO_DECIDE"),
++                "entries" to JSONArray(visible.map { JSONObject(it) }),
++                "next" to if(found.size>limit)visible.last().getValue("cursor")!!.toLong() else 0L)
++            db.setTransactionSuccessful();return result
++        } finally { db.endTransaction() }
++    }
++    @Synchronized fun activityReport(start: String="",end: String=""): JSONObject {
++        auth("sale.read");auth("accounts.read");auth("cash.read")
++        checkRule(start.length<=10 && end.length<=10,"INVALID_DATE_RANGE")
++        val first=start.takeIf { it.isNotBlank() }?.let { LocalDate.parse(it) }
++        val last=end.takeIf { it.isNotBlank() }?.let { LocalDate.parse(it) }
++        checkRule(first==null || last==null || !first.isAfter(last),"INVALID_DATE_RANGE")
++        db.beginTransactionNonExclusive()
++        try {
++            val args=arrayOf(actor.store,start,start,end,end)
++            val sales=rows(readQueries.getString("sales"),*args).first()
++            val payments=rows(readQueries.getString("payments"),*args)
++            val due=rows(readQueries.getString("due"),actor.store).first()
++            val result=json("start" to start,"end" to end,"generatedAt" to Instant.now().toString(),
++                "salesCount" to sales.getValue("count")!!.toLong(),"salesTotal" to sales.getValue("total")!!.toLong(),
++                "payments" to JSONArray(payments.map { JSONObject(it) }),
++                "dueNow" to due.getValue("amount")!!.toLong(),"dueSalesNow" to due.getValue("count")!!.toLong())
++            db.setTransactionSuccessful();return result
++        } finally { db.endTransaction() }
+     }
+     private fun activeCash()=one("SELECT s.* FROM cash_sessions s WHERE s.store=? AND s.actor=? AND s.device=? AND NOT EXISTS(SELECT 1 FROM cash_closures c WHERE c.session=s.id)",actor.store,actor.id,actor.device)
+     private fun expected(s: Map<String,String?>): JSONObject {
+--- a/android-client/app/src/main/java/cm/multicommerce/client/MainActivity.kt
++++ b/android-client/app/src/main/java/cm/multicommerce/client/MainActivity.kt
+@@ -91,6 +91,12 @@
+                     var chooseCustomer by remember { mutableStateOf(false) }
+                     var customerQuery by rememberSaveable { mutableStateOf("") }
+                     var productQuery by rememberSaveable { mutableStateOf("") }
++                    var stockQuery by rememberSaveable { mutableStateOf("") }
++                    var stockFilterIndex by rememberSaveable { mutableIntStateOf(0) }
++                    var history by remember { mutableStateOf<JSONObject?>(null) }
++                    var activity by remember { mutableStateOf<JSONObject?>(null) }
++                    var reportStart by rememberSaveable { mutableStateOf("") }
++                    var reportEnd by rememberSaveable { mutableStateOf("") }
+                     var accountView by remember { mutableStateOf<JSONObject?>(null) }
+                     var invoiceLive by remember { mutableStateOf<JSONObject?>(null) }
+                     var refreshNeeded by remember { mutableStateOf(false) }
+@@ -209,7 +215,15 @@
+                                             }
+                                         }){Text("Déclarer un approvisionnement")}
+                                     }
+-                                    state.stock.forEach { item ->
++                                    OpalineField(stockQuery,{stockQuery=it},"Rechercher un produit ou une référence")
++                                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
++                                        StockFilter.entries.forEachIndexed { index,filter ->
++                                            FilterChip(selected=stockFilterIndex==index,onClick={stockFilterIndex=index},label={Text(filter.title)})
++                                        }
++                                    }
++                                    val visibleStock=filterStock(state.stock,stockQuery,StockFilter.entries[stockFilterIndex.coerceIn(0,StockFilter.entries.lastIndex)])
++                                    if(visibleStock.isEmpty())InfoCard("Aucun lot correspondant","Changez le filtre ou la recherche. Aucun stock n’est modifié.",R.drawable.ic_stock)
++                                    visibleStock.forEach { item ->
+                                         InfoCard(item.name,"Disponible : ${qtyText(item.available)} ${item.unit} · À décider : ${qtyText(item.pending)}\nRéférence : ${item.id}\nExpiration : ${item.expiry ?: "non renseignée"}",R.drawable.ic_stock)
+                                         OutlinedButton(enabled=!busy,onClick={
+                                             val op=newId()
+@@ -218,6 +232,7 @@
+                                                 act({repository.receive(op,item.id,received,accepted,refused,pending,v[4])},{message="Réception validée. Seule la quantité acceptée est vendable."})
+                                             }
+                                         }){Text("Enregistrer une réception")}
++                                        TextButton(enabled=!busy,onClick={var result: JSONObject?=null;act({result=repository.stockHistory(item.id)},{history=result})}){Text("Voir les mouvements du lot")}
+                                         OutlinedButton(enabled=!busy,onClick={
+                                             val op=newId();val expected=item.available
+                                             dialog=FormSpec("Compter · ${item.name}",
+@@ -305,12 +320,28 @@
+                                     }
+                                 }
+                                 7 -> {
+-                                    Text("Votre activité",fontWeight=FontWeight.Bold,fontSize=28.sp)
+-                                    InfoCard("Factures récentes",state.invoices.size.toString(),R.drawable.ic_reports)
+-                                    InfoCard("Total facturé · sélection récente",moneyText(state.invoices.sumOf { it.optLong("total") }),R.drawable.ic_sale)
+-                                    InfoCard("Encaissements à la vente",moneyText(state.invoices.sumOf { it.optLong("paid") }),R.drawable.ic_wallet)
+-                                    Text("Sélection limitée aux 100 dernières factures. Hors règlements ultérieurs ; ce n’est pas un rapport comptable exhaustif.",style=MaterialTheme.typography.bodySmall)
+-                                    OutlinedButton(onClick={page=4}){Text("Consulter les factures")}
++                                    Text("Rapports d’activité",style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
++                                    Text("Calculs sur toutes les écritures du magasin, sans limite aux 100 dernières factures. Dates en UTC.",style=MaterialTheme.typography.bodySmall)
++                                    Text(if(reportStart.isBlank() && reportEnd.isBlank())"Période : tout l’historique" else "Période : ${reportStart.ifBlank { "début" }} → ${reportEnd.ifBlank { "sans borne" }}")
++                                    OutlinedButton(enabled=!busy,onClick={
++                                        dialog=FormSpec("Période du rapport",listOf("Début AAAA-MM-JJ (facultatif)","Fin AAAA-MM-JJ (facultatif)"),listOf(reportStart,reportEnd)) { v ->
++                                            val from=v[0].trim();val to=v[1].trim()
++                                            var result: JSONObject?=null
++                                            act({result=repository.activityReport(from,to)},{reportStart=from;reportEnd=to;activity=result})
++                                        }
++                                    }){Text("Choisir la période")}
++                                    Button(enabled=!busy,onClick={var result: JSONObject?=null;act({result=repository.activityReport(reportStart,reportEnd)},{activity=result})}){Text("Calculer / actualiser")}
++                                    activity?.let { report ->
++                                        InfoCard("Ventes de la période","${report.getLong("salesCount")} ventes · ${moneyText(report.getLong("salesTotal"))}",R.drawable.ic_sale)
++                                        val payments=report.getJSONArray("payments").objects()
++                                        InfoCard("Encaissements de la période",if(payments.isEmpty())"Aucun encaissement." else payments.joinToString("\n") { "${it.getString("method")} : ${moneyText(it.getLong("amount"))}" },R.drawable.ic_wallet)
++                                        InfoCard("Créances actuelles — toutes périodes","${moneyText(report.getLong("dueNow"))} · ${report.getLong("dueSalesNow")} ventes non soldées",R.drawable.ic_clients)
++                                        Text("Les encaissements incluent les règlements ultérieurs à leur date de paiement. Les créances sont le solde actuel, pas un solde historique de fin de période.",style=MaterialTheme.typography.bodySmall)
++                                        TextButton(onClick={
++                                            val text="RAPPORT COMMERCIAL NON FISCAL\nPériode UTC : ${report.optString("start").ifBlank { "début" }} → ${report.optString("end").ifBlank { "sans borne" }}\nVentes : ${report.getLong("salesCount")} · ${moneyText(report.getLong("salesTotal"))}\n"+payments.joinToString("\n") { "${it.getString("method")} : ${moneyText(it.getLong("amount"))}" }+"\nCréances actuelles : ${moneyText(report.getLong("dueNow"))}\nCalculé : ${report.getString("generatedAt")}"
++                                            startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply { type="text/plain";putExtra(Intent.EXTRA_TEXT,text) },"Partager le rapport"))
++                                        }){Text("Partager ce rapport")}
++                                    }
+                                 }
+                                 8 -> {
+                                     Text("Achats & réceptions",fontWeight=FontWeight.Bold,fontSize=28.sp)
+@@ -326,8 +357,13 @@
+                                     state.stock.filter { it.pending>0 }.forEach { lot ->
+                                         InfoCard(lot.name,"${qtyText(lot.pending)} ${lot.unit} à décider",R.drawable.ic_alerts)
+                                     }
+-                                    if(state.stock.any { it.pending>0 })TextButton(onClick={page=2}){Text("Voir les réceptions")}
+-                                    if(state.cash!=null && state.stock.none { it.pending>0 })Text("Aucune alerte issue des contrôles disponibles.")
++                                    if(state.stock.any { it.pending>0 })TextButton(onClick={stockQuery="";stockFilterIndex=StockFilter.PENDING.ordinal;page=2}){Text("Traiter les réceptions en attente")}
++                                    val expired=filterStock(state.stock,"",StockFilter.EXPIRED)
++                                    if(expired.isNotEmpty()) {
++                                        InfoCard("Lots expirés","${expired.size} approvisionnements à vérifier. Ils sont exclus du filtre Disponible.",R.drawable.ic_alerts)
++                                        TextButton(onClick={stockQuery="";stockFilterIndex=StockFilter.EXPIRED.ordinal;page=2}){Text("Voir les lots expirés")}
++                                    }
++                                    if(state.cash!=null && state.stock.none { it.pending>0 } && expired.isEmpty())Text("Aucune alerte issue des contrôles disponibles.")
+                                 }
+                                 10 -> {
+                                     Text("Votre espace",fontWeight=FontWeight.Bold,fontSize=28.sp)
+@@ -357,6 +393,23 @@
+                             TextButton(onClick={chooseCustomer=false;page=6}){Text("Créer un client dans Clients")}
+                         }
+                     },confirmButton={TextButton(onClick={chooseCustomer=false}){Text("Fermer")}})
++                    history?.let { h -> OpalineDialog(onDismissRequest={history=null},icon=R.drawable.ic_stock,title={Text("Mouvements · ${h.getString("name")}")},text={
++                        Column(Modifier.heightIn(max=440.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
++                            Text("Disponible : ${qtyText(h.getLong("available"))} · En attente : ${qtyText(h.getLong("pending"))} ${h.getString("unit")}")
++                            Text("Page de mouvements, du plus récent au plus ancien. Les soldes sont ceux du compartiment après chaque mouvement.",style=MaterialTheme.typography.bodySmall)
++                            val entries=h.getJSONArray("entries").objects()
++                            if(entries.isEmpty())Text("Aucun mouvement enregistré.")
++                            entries.forEach { e ->
++                                OpalineCard(Modifier.fillMaxWidth()) {
++                                    Text("${e.getString("at")} · ${e.getString("bucket")}",fontWeight=FontWeight.SemiBold)
++                                    Text("Mouvement : ${qtyText(e.getLong("qty"))} · Solde : ${qtyText(e.getLong("balance"))}")
++                                    Text("${e.getString("reason")}\nOpérateur : ${e.getString("actor")}\nAppareil : ${e.getString("device")}\nOpération : ${e.getString("op")}",style=MaterialTheme.typography.bodySmall)
++                                }
++                            }
++                            if(h.getLong("next")>0)TextButton(enabled=!busy,onClick={var result: JSONObject?=null;act({result=repository.stockHistory(h.getString("supply"),h.getLong("next"))},{history=result})}){Text("Mouvements plus anciens")}
++                            TextButton(enabled=!busy,onClick={var result: JSONObject?=null;act({result=repository.stockHistory(h.getString("supply"))},{history=result})}){Text("Revenir aux plus récents")}
++                        }
++                    },confirmButton={TextButton(onClick={history=null}){Text("Fermer")}}) }
+                     accountView?.let { a -> OpalineDialog(onDismissRequest={accountView=null},icon=R.drawable.ic_wallet,title={Text("Relevé de compte")},text={
+                         Column(Modifier.heightIn(max=430.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                             Text("Solde initial : ${moneyText(a.getLong("opening"))}")
+@@ -413,6 +466,8 @@
+ }
+ 
+ fun friendly(e: Throwable): String=when {
++    e.message?.contains("INVALID_DATE_RANGE")==true || e is java.time.format.DateTimeParseException -> "Vérifiez les dates AAAA-MM-JJ et leur ordre."
++
+     e.message?.contains("STOCK_CHANGED_RECOUNT_REQUIRED")==true -> "Le stock a changé pendant le comptage. Vérifiez la quantité et recommencez."
+ 
+     e.message?.contains("PENDING_QUANTITY_EXCEEDED")==true -> "La décision dépasse la quantité encore en attente. Actualisez le stock."
+--- a/android-client/app/src/main/java/cm/multicommerce/client/StockFilters.kt
++++ b/android-client/app/src/main/java/cm/multicommerce/client/StockFilters.kt
+@@ -0,0 +1,17 @@
++package cm.multicommerce.client
++import java.time.LocalDate
++
++enum class StockFilter(val title: String) { ALL("Tous"), AVAILABLE("Disponible"), PENDING("À décider"), EXPIRED("Expiré"), EMPTY("Épuisé") }
++fun filterStock(items: List<StockItem>,query: String,filter: StockFilter,today: LocalDate=LocalDate.now()): List<StockItem> {
++    val needle=query.trim().take(500)
++    return items.filter { item ->
++        val expired=item.expiry?.let { runCatching { LocalDate.parse(it).isBefore(today) }.getOrDefault(true) } ?: false
++        (item.name.contains(needle,true) || item.id.contains(needle,true)) && when(filter) {
++            StockFilter.ALL -> true
++            StockFilter.AVAILABLE -> item.available>0 && !expired
++            StockFilter.PENDING -> item.pending>0
++            StockFilter.EXPIRED -> expired
++            StockFilter.EMPTY -> item.available==0L && item.pending==0L
++        }
++    }
++}
+--- a/android-client/app/src/test/java/cm/multicommerce/client/StockFiltersTest.kt
++++ b/android-client/app/src/test/java/cm/multicommerce/client/StockFiltersTest.kt
+@@ -0,0 +1,19 @@
++package cm.multicommerce.client
++import java.time.LocalDate
++import org.junit.Assert.*
++import org.junit.Test
++class StockFiltersTest {
++ private val today=LocalDate.of(2026,11,20)
++ private val items=listOf(
++   StockItem("A","Câble","m",100,1000,0,null),
++   StockItem("B-REF","Article expiré","u",100,1000,0,"2026-11-19"),
++   StockItem("C","À contrôler","u",100,0,1000,null),
++   StockItem("D","Épuisé","u",100,0,0,null),
++   StockItem("E","Expire aujourd’hui","u",100,1000,0,"2026-11-20"))
++ @Test fun availableExcludesExpired(){assertEquals(listOf("A","E"),filterStock(items,"",StockFilter.AVAILABLE,today).map{it.id})}
++ @Test fun pendingRemainsSeparate(){assertEquals("C",filterStock(items,"",StockFilter.PENDING,today).single().id)}
++ @Test fun searchByReference(){assertEquals("B-REF",filterStock(items,"B-REF",StockFilter.ALL,today).single().id)}
++ @Test fun emptyExcludesPending(){assertEquals("D",filterStock(items,"",StockFilter.EMPTY,today).single().id)}
++ @Test fun expirationIsStrictlyBeforeToday(){assertEquals("B-REF",filterStock(items,"",StockFilter.EXPIRED,today).single().id)}
++ @Test fun blankAndEmptyList(){assertTrue(filterStock(emptyList()," ",StockFilter.ALL,today).isEmpty())}
++}

@@ -1,0 +1,22 @@
+-- v19: preserve session ids, bills and foreign keys while allowing an empty floor session.
+PRAGMA defer_foreign_keys=ON;
+DROP TRIGGER IF EXISTS sector_order_scope;
+CREATE TABLE sector_sessions_v19(id TEXT PRIMARY KEY,store TEXT NOT NULL,table_id TEXT,people INTEGER NOT NULL CHECK(people>=0),server TEXT NOT NULL,status TEXT NOT NULL CHECK(status IN ('OPEN','CLOSED')),revision INTEGER NOT NULL CHECK(revision>=0),opened TEXT NOT NULL,closed TEXT,data TEXT NOT NULL);
+INSERT INTO sector_sessions_v19 SELECT * FROM sector_sessions;
+DROP TABLE sector_sessions;
+ALTER TABLE sector_sessions_v19 RENAME TO sector_sessions;
+CREATE UNIQUE INDEX IF NOT EXISTS sector_occupied_table ON sector_sessions(store,table_id) WHERE status='OPEN' AND table_id IS NOT NULL;
+CREATE TRIGGER IF NOT EXISTS sector_session_revision BEFORE UPDATE ON sector_sessions BEGIN SELECT RAISE(ABORT,'SECTOR_SESSION_CHANGED') WHERE OLD.store<>NEW.store OR OLD.id<>NEW.id OR OLD.status='CLOSED' OR NEW.revision<>OLD.revision+1; END;
+CREATE TRIGGER IF NOT EXISTS sector_order_scope BEFORE INSERT ON sector_orders BEGIN SELECT RAISE(ABORT,'SECTOR_SCOPE') WHERE NOT EXISTS(SELECT 1 FROM sector_sessions t JOIN supplies s ON s.id=NEW.supply JOIN lots l ON l.id=s.lot WHERE t.id=NEW.session AND t.store=NEW.store AND l.store=NEW.store AND t.status='OPEN'); END;
+CREATE TABLE sector_session_sales_v19(session TEXT NOT NULL REFERENCES sector_sessions(id),sale TEXT NOT NULL REFERENCES sales(id),payer TEXT NOT NULL,allocation TEXT NOT NULL,PRIMARY KEY(session,sale));
+INSERT INTO sector_session_sales_v19 SELECT * FROM sector_session_sales;
+DROP TABLE sector_session_sales;
+ALTER TABLE sector_session_sales_v19 RENAME TO sector_session_sales;
+CREATE TRIGGER IF NOT EXISTS sector_session_sales_update BEFORE UPDATE ON sector_session_sales BEGIN SELECT RAISE(ABORT,'IMMUTABLE_VALIDATED_DATA'); END;
+CREATE TRIGGER IF NOT EXISTS sector_session_sales_delete BEFORE DELETE ON sector_session_sales BEGIN SELECT RAISE(ABORT,'IMMUTABLE_VALIDATED_DATA'); END;
+CREATE TABLE floor_group_tables(group_id TEXT NOT NULL REFERENCES sector_groups(id),session TEXT NOT NULL REFERENCES sector_sessions(id),table_id TEXT NOT NULL,PRIMARY KEY(group_id,session),UNIQUE(session));
+CREATE TABLE floor_session_layout(session TEXT PRIMARY KEY REFERENCES sector_sessions(id),store TEXT NOT NULL,capacity INTEGER NOT NULL CHECK(capacity BETWEEN 0 AND 24),revision INTEGER NOT NULL CHECK(revision>=0),data TEXT NOT NULL);
+CREATE TRIGGER floor_session_layout_revision BEFORE UPDATE ON floor_session_layout BEGIN SELECT RAISE(ABORT,'SECTOR_REVISION') WHERE OLD.session<>NEW.session OR OLD.store<>NEW.store OR NEW.revision<>OLD.revision+1; END;
+CREATE TRIGGER floor_group_table_scope BEFORE INSERT ON floor_group_tables BEGIN SELECT RAISE(ABORT,'SECTOR_SCOPE') WHERE NOT EXISTS(SELECT 1 FROM sector_groups g JOIN sector_sessions s ON s.id=NEW.session WHERE g.id=NEW.group_id AND g.store=s.store AND g.status='OPEN' AND s.status='OPEN' AND s.table_id=NEW.table_id); END;
+CREATE TRIGGER floor_session_layout_scope_insert BEFORE INSERT ON floor_session_layout BEGIN SELECT RAISE(ABORT,'SECTOR_SCOPE') WHERE NOT EXISTS(SELECT 1 FROM sector_sessions s WHERE s.id=NEW.session AND s.store=NEW.store AND s.status='OPEN'); END;
+CREATE TRIGGER floor_session_layout_scope_update BEFORE UPDATE ON floor_session_layout BEGIN SELECT RAISE(ABORT,'SECTOR_SCOPE') WHERE NOT EXISTS(SELECT 1 FROM sector_sessions s WHERE s.id=NEW.session AND s.store=NEW.store AND s.status='OPEN'); END;

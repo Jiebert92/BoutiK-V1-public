@@ -1,0 +1,1 @@
+CREATE TABLE owner_recovery(user TEXT PRIMARY KEY REFERENCES users(id),digest TEXT NOT NULL,created_at INTEGER NOT NULL,expires_at INTEGER NOT NULL,used_at INTEGER,failures INTEGER NOT NULL DEFAULT 0,locked_until INTEGER NOT NULL DEFAULT 0,CHECK(expires_at>created_at),CHECK(failures>=0));

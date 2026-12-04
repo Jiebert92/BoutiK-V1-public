@@ -1,0 +1,67 @@
+package cm.multicommerce.client
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.*
+import org.junit.Assert.*
+import org.junit.runner.RunWith
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.LocalDate
+/** Native scenarios supplied, not executed in the Linux validation. */
+@RunWith(AndroidJUnit4::class)
+class SectorRepositoryTest {
+ private lateinit var context: Context;private lateinit var repo: LocalCommerce;private lateinit var name: String
+ @Before fun setup(){context=ApplicationProvider.getApplicationContext();name="sector-${newId()}.db";repo=LocalCommerce(context,LocalActor("owner","OWNER","TEST","a",AccessPolicy.permissions),name);repo.addProduct("p","p","Article","piece",1000);repo.addSupply("s","s","lot","p","Fournisseur","F","20","piece",20000,null);repo.receive("r","s",20000,20000,0,0,"Réception");repo.openCash("open",5000)}
+ @After fun cleanup(){repo.close();TestDatabaseFiles.delete(context,name)}
+ private fun command(action: String,p: JSONObject,op: String=newId()): JSONObject {
+  // Historical scenarios explicitly configure fixtures; production never infers a product rule.
+  if(action=="ORDER") {
+   repo.initializePreparationStations(newId())
+   val view=repo.sectorView();val source=view.catalogRows("supplies").single {it.getString("id")==p.getString("supply")}
+   val product=source.getString("product");val prep=p.optString("route")=="KITCHEN";val station=if(prep)"KITCHEN" else "DIRECT"
+   val old=view.catalogRows("preparationRules").firstOrNull {it.getString("product")==product}
+   if(old==null || old.getString("station")!=station)repo.saveProductPreparation(newId(),product,prep,station,old?.getLong("revision") ?: -1L,view.catalogRows("preparationStations").single {it.getString("id")==station}.getLong("revision"),"Fixture historique explicite")
+  }
+  return repo.sectorCommand(op,action,p.put("reason","Test natif").toString())
+ }
+ private fun available(id: String)=repo.snapshot().stock.single {it.id==id}.available
+ private fun unit(imei: String="123456789012345",id: String="unit")=command("SPLIT",json("parent" to "s","child" to id,"kind" to "UNIT","quantity" to 1000,"data" to json("mode" to "IMEI","imei" to imei,"serial" to "","condition" to "NEW","physical" to "GOOD","warranty" to "STORE","days" to 30)))
+ private fun openSession(){command("OPEN",json("id" to "session","people" to 2,"server" to "Serveur"))}
+ private fun order(route: String="BAR"){command("ORDER",json("id" to "order","session" to "session","supply" to "s","quantity" to 1000,"price" to 1000,"route" to route))}
+ private fun served(){openSession();order();command("ORDER_STATE",json("id" to "order","revision" to 0,"status" to "SERVED"))}
+ private fun pay()=command("PAY",json("session" to "session","orders" to JSONArray(listOf("order")),"payer" to "Groupe","payments" to JSONArray(listOf(json("method" to "CASH","amount" to 1000)))))
+ private fun denied(code: String,work: ()->Unit){val error=runCatching {work()}.exceptionOrNull();assertNotNull("Expected $code",error);assertTrue(error!!.message.orEmpty().contains(code))}
+ @Test fun splitKeepsTotalStock(){unit();assertEquals(19000L,available("s"));assertEquals(1000L,available("unit"))}
+ @Test fun duplicateIdentityRollsBackStock(){unit();assertTrue(runCatching {unit(id="second")}.isFailure);assertEquals(19000L,available("s"));assertFalse(repo.snapshot().stock.any {it.id=="second"})}
+ @Test fun fractionalUnitSaleRejected(){unit();denied("SECTOR_UNIT_QUANTITY"){repo.sale("sale",listOf(CartLine("unit","Article","piece",500,1000)),listOf("CASH" to 500))}}
+ @Test fun invoiceKeepsIdentityAndWarranty(){unit();val sale=repo.sale("sale",listOf(CartLine("unit","Article","piece",1000,1000)),listOf("CASH" to 1000));val line=repo.originalInvoice(sale.getString("sale")).getJSONArray("lines").getJSONObject(0);assertEquals("123456789012345",line.getJSONObject("physicalUnit").getString("imei"));assertEquals(LocalDate.now().plusDays(30).toString(),line.getJSONObject("physicalUnit").getString("warrantyEnd"))}
+ @Test fun unitCannotSellTwice(){unit();repo.sale("sale",listOf(CartLine("unit","Article","piece",1000,1000)),listOf("CASH" to 1000));denied("INSUFFICIENT_AVAILABLE_STOCK"){repo.sale("again",listOf(CartLine("unit","Article","piece",1000,1000)),listOf("CASH" to 1000))}}
+ @Test fun batchKeepsManufacturerAndSupplyLotSeparate(){command("SPLIT",json("parent" to "s","child" to "batch","kind" to "BATCH","quantity" to 2000,"data" to json("batch" to "FAB-1","mode" to "PHYSICAL","date" to "","nextCheck" to LocalDate.now().plusDays(1).toString())));assertEquals(18000L,available("s"));assertEquals("FAB-1",repo.sectorView().catalogRows("food").single().getString("batch"))}
+ @Test fun physicalCheckIsolatesWithoutDestroying(){command("CHECK",json("supply" to "s","outcome" to "ISOLATE","quantity" to 1000));assertEquals(19000L,available("s"));assertEquals(1000L,repo.snapshot().stock.single {it.id=="s"}.pending)}
+ @Test fun barBypassesKitchen(){served();assertEquals("SERVED",repo.sectorView().catalogRows("orders").single().getString("status"))}
+ @Test fun kitchenCannotSkipPreparation(){openSession();order("KITCHEN");denied("SECTOR_ORDER_TRANSITION"){command("ORDER_STATE",json("id" to "order","revision" to 0,"status" to "SERVED"))}}
+ @Test fun serviceConsumesBeforePayment(){served();assertEquals(19000L,available("s"));assertEquals(0,repo.snapshot().invoices.size)}
+ @Test fun paymentDoesNotConsumeAgain(){served();pay();assertEquals(19000L,available("s"));assertEquals(1,repo.snapshot().invoices.size);assertEquals("PAID",repo.sectorView().catalogRows("orders").single().getString("status"))}
+ @Test fun servedOrderCannotBePaidTwice(){served();pay();denied("SECTOR_ORDER_NOT_SERVED"){pay()};assertEquals(1,repo.snapshot().invoices.size)}
+ @Test fun unsettledSessionCannotClose(){openSession();order();denied("SECTOR_UNSETTLED_ORDERS"){command("CLOSE",json("session" to "session"))}}
+ @Test fun settledSessionClosesAndKeepsArchive(){served();pay();command("CLOSE",json("session" to "session"));assertEquals("CLOSED",repo.sectorView().catalogRows("sessions").single().getString("status"))}
+ @Test fun recipeConsumesIngredientsExactly(){repo.addProduct("dish","dish","Plat","portion",2000);command("DOCUMENT",json("id" to "recipe","kind" to "RECIPE","label" to "Recette","revision" to -1,"data" to json("output" to "dish","yield" to 2000,"lines" to JSONArray(listOf(json("product" to "p","quantity" to 1000))))));command("PRODUCE",json("product" to "dish","quantity" to 2000,"recipe" to "recipe","supply" to "prepared"));assertEquals(19000L,available("s"));assertEquals(2000L,available("prepared"))}
+ @Test fun internalPreparationCannotBeReceivedTwice(){repo.addProduct("dish","dish","Plat","portion",2000);command("PRODUCE",json("product" to "dish","quantity" to 2000,"supply" to "prepared"));denied("SECTOR_INTERNAL_SUPPLY_ALREADY_STOCKED"){repo.receive("again","prepared",1000,1000,0,0,"Erreur")};assertEquals(2000L,available("prepared"))}
+ // ---- Graphical floor plan: tables with free positions, seats, groups ----
+ private fun floorTable(id: String,label: String,fx: Double=0.6,fy: Double=0.9)=command("DOCUMENT",json("id" to id,"kind" to "TABLE","label" to label,"revision" to -1,"data" to json("zone" to "Salle","capacity" to 4,"fx" to fx,"fy" to fy)))
+ private fun floorSeat(session: String,seat: String)=repo.sectorView().catalogRows("seats").single {it.getString("session")==session && it.getString("seat")==seat}
+ private fun seatIn(table: String,session: String,seatNo: Int)=command("SEAT_IN",json("id" to session,"table" to table,"seatNo" to seatNo,"server" to "Serveur"))
+ private fun seatOrder(id: String,session: String,seat: String,route: String="BAR")=command("ORDER",json("id" to id,"session" to session,"supply" to "s","quantity" to 1000,"price" to 1000,"route" to route,"seat" to seat))
+ @Test fun tableFractionPositionDerivesLegacyGrid(){floorTable("tableA","A");val data=JSONObject(repo.sectorView().catalogRows("documents").single {it.getString("id")=="tableA"}.getString("data"));assertEquals(2,data.getInt("x"));assertEquals(2,data.getInt("y"))}
+ @Test fun tableFractionOutOfRangeRefused(){denied("SECTOR_TABLE_POSITION"){floorTable("tableA","A",fx=1.5)}}
+ @Test fun seatInCreatesSessionAndStartsClock(){floorTable("tableA","A");val result=seatIn("tableA","floor-session",2);assertEquals("floor-session",result.getString("session"));val row=floorSeat("floor-session","A2");assertEquals("SEATED",row.getString("status"));assertTrue(row.getString("installed_at").isNotBlank());assertEquals(1,repo.sectorView().catalogRows("sessions").single().getInt("people"))}
+ @Test fun seatInTwiceIsRefused(){floorTable("tableA","A");seatIn("tableA","floor-session",2);denied("SECTOR_SEAT_OCCUPIED"){seatIn("tableA","other-session",2)}}
+ @Test fun seatLifecycleOrderServePayReleasesAndCloses(){floorTable("tableA","A");seatIn("tableA","floor-session",1);seatOrder("floor-order","floor-session","A1");var row=floorSeat("floor-session","A1");assertEquals("ORDERED",row.getString("status"));assertTrue(row.getString("taken_at").isNotBlank());command("SEAT_SERVED",json("session" to "floor-session","seat" to "A1"));row=floorSeat("floor-session","A1");assertEquals("SERVED",row.getString("status"));assertTrue(row.getString("served_at").isNotBlank());assertEquals(19000L,available("s"));command("PAY",json("session" to "floor-session","orders" to JSONArray(listOf("floor-order")),"payer" to "A1","payments" to JSONArray(listOf(json("method" to "CASH","amount" to 1000)))));row=floorSeat("floor-session","A1");assertEquals("DONE",row.getString("status"));assertTrue(row.getString("paid_at").isNotBlank());assertTrue(row.getString("sale").isNotBlank());assertEquals(1,repo.snapshot().invoices.size);val session=repo.sectorView().catalogRows("sessions").single();assertEquals("CLOSED",session.getString("status"));assertEquals(0,session.getInt("people"))}
+ @Test fun seatServedRequiresKitchenReady(){floorTable("tableA","A");seatIn("tableA","floor-session",3);seatOrder("k-order","floor-session","A3","KITCHEN");denied("PREPARATION_NOT_READY"){command("SEAT_SERVED",json("session" to "floor-session","seat" to "A3"))};command("ORDER_STATE",json("id" to "k-order","revision" to 0,"status" to "PREPARING"));command("ORDER_STATE",json("id" to "k-order","revision" to 1,"status" to "READY"));command("SEAT_SERVED",json("session" to "floor-session","seat" to "A3"));assertEquals("SERVED",repo.sectorView().catalogRows("orders").single().getString("status"))}
+ @Test fun seatOutRefusedWithOpenOrders(){floorTable("tableA","A");seatIn("tableA","floor-session",1);seatOrder("o1","floor-session","A1");denied("SECTOR_SEAT_HAS_ORDERS"){command("SEAT_OUT",json("session" to "floor-session","seat" to "A1"))}}
+ @Test fun seatOutReleasesAndKeepsSessionOpen(){floorTable("tableA","A");seatIn("tableA","floor-session",1);seatIn("tableA","floor-session",2);command("SEAT_OUT",json("session" to "floor-session","seat" to "A1"));assertEquals("DONE",floorSeat("floor-session","A1").getString("status"));val session=repo.sectorView().catalogRows("sessions").single();assertEquals("OPEN",session.getString("status"));assertEquals(1,session.getInt("people"))}
+ @Test fun groupBillsAcrossTwoTablesInOneGesture(){floorTable("tableA","A");floorTable("tableB","B",fx=0.1,fy=0.2);seatIn("tableA","sa",1);seatIn("tableB","sb",1);seatOrder("ga","sa","A1");seatOrder("gb","sb","B1");command("SEAT_SERVED",json("session" to "sa","seat" to "A1"));command("SEAT_SERVED",json("session" to "sb","seat" to "B1"));command("GROUP_CREATE",json("id" to "g1","label" to "Groupe 1","color" to 0,"members" to JSONArray(listOf(json("session" to "sa","seat" to "A1"),json("session" to "sb","seat" to "B1")))));assertEquals(1,repo.sectorView().catalogRows("groups").size);val result=command("GROUP_PAY",json("group" to "g1","payer" to "Groupe 1","payments" to JSONArray(listOf(json("method" to "CASH","amount" to 2000)))));assertEquals(2000L,result.getLong("total"));assertTrue(result.has("sale"));assertEquals(1,repo.snapshot().invoices.size);assertEquals("DONE",floorSeat("sa","A1").getString("status"));assertEquals("DONE",floorSeat("sb","B1").getString("status"));assertTrue(repo.sectorView().catalogRows("groups").isEmpty());assertTrue(repo.sectorView().catalogRows("sessions").all {it.getString("status")=="CLOSED"})}
+ @Test fun groupRequiresTwoSeatsAndExclusivity(){floorTable("tableA","A");floorTable("tableB","B",fx=0.1,fy=0.2);seatIn("tableA","sa",1);seatIn("tableA","sa",2);seatIn("tableB","sb",1);denied("SECTOR_GROUP_MEMBERS"){command("GROUP_CREATE",json("id" to "g0","label" to "Groupe 0","color" to 0,"members" to JSONArray(listOf(json("session" to "sa","seat" to "A1")))))};command("GROUP_CREATE",json("id" to "g1","label" to "Groupe 1","color" to 1,"members" to JSONArray(listOf(json("session" to "sa","seat" to "A1"),json("session" to "sb","seat" to "B1")))));denied("SECTOR_GROUP_ALREADY"){command("GROUP_CREATE",json("id" to "g2","label" to "Groupe 2","color" to 2,"members" to JSONArray(listOf(json("session" to "sa","seat" to "A1"),json("session" to "sa","seat" to "A2")))))};command("GROUP_DISSOLVE",json("group" to "g1"));assertTrue(repo.sectorView().catalogRows("groups").isEmpty())}
+ @Test fun legacyFloorMoveRequiresExplicitPlanCommand(){floorTable("tableA","A");seatIn("tableA","sa",1);denied("FLOOR_MOVE_USE_PLAN"){command("MOVE",json("session" to "sa","target" to "unknown","orders" to JSONArray()))}}
+}

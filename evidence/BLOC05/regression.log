@@ -1,0 +1,271 @@
+test_all_identity_and_credential_rows_preserved (test_access_migration.AccessMigrationTests.test_all_identity_and_credential_rows_preserved) ... ok
+test_append_structured_before_after (test_access_migration.AccessMigrationTests.test_append_structured_before_after) ... ok
+test_fresh_schema_matches_migrated_columns (test_access_migration.AccessMigrationTests.test_fresh_schema_matches_migrated_columns) ... ok
+test_migrated_events_cannot_be_deleted (test_access_migration.AccessMigrationTests.test_migrated_events_cannot_be_deleted) ... ok
+test_migrated_events_cannot_be_updated (test_access_migration.AccessMigrationTests.test_migrated_events_cannot_be_updated) ... ok
+test_old_event_not_fabricated (test_access_migration.AccessMigrationTests.test_old_event_not_fabricated) ... ok
+test_access_revocation_removes_only_target_store (test_access_sql.AccessSqlTests.test_access_revocation_removes_only_target_store) ... ok
+test_all_repository_sql_prepares (test_access_sql.AccessSqlTests.test_all_repository_sql_prepares) ... ok
+test_duplicate_login_rejected (test_access_sql.AccessSqlTests.test_duplicate_login_rejected) ... ok
+test_duplicate_store_code_rejected (test_access_sql.AccessSqlTests.test_duplicate_store_code_rejected) ... ok
+test_event_delete_forbidden (test_access_sql.AccessSqlTests.test_event_delete_forbidden) ... ok
+test_event_update_forbidden (test_access_sql.AccessSqlTests.test_event_update_forbidden) ... ok
+test_invalid_sector_rejected (test_access_sql.AccessSqlTests.test_invalid_sector_rejected) ... ok
+test_membership_is_store_scoped (test_access_sql.AccessSqlTests.test_membership_is_store_scoped) ... ok
+test_missing_role_rejected (test_access_sql.AccessSqlTests.test_missing_role_rejected) ... ok
+test_missing_user_rejected (test_access_sql.AccessSqlTests.test_missing_user_rejected) ... ok
+test_password_reset_requires_change_and_increments_revision (test_access_sql.AccessSqlTests.test_password_reset_requires_change_and_increments_revision) ... ok
+test_role_revision_invalidates_all_members (test_access_sql.AccessSqlTests.test_role_revision_invalidates_all_members) ... ok
+test_role_update_preserves_membership (test_access_sql.AccessSqlTests.test_role_update_preserves_membership) ... ok
+test_store_rename_keeps_identity (test_access_sql.AccessSqlTests.test_store_rename_keeps_identity) ... ok
+test_transaction_rolls_back_password_if_audit_fails (test_access_sql.AccessSqlTests.test_transaction_rolls_back_password_if_audit_fails) ... ok
+test_weak_hash_parameters_rejected (test_access_sql.AccessSqlTests.test_weak_hash_parameters_rejected) ... ok
+test_live_session_guard_is_required_in_production (test_access_wiring.AccessWiringTests.test_live_session_guard_is_required_in_production) ... ok
+test_main_binds_live_token_to_commerce (test_access_wiring.AccessWiringTests.test_main_binds_live_token_to_commerce) ... ok
+test_product_guard_not_lost_by_hash_normalization (test_access_wiring.AccessWiringTests.test_product_guard_not_lost_by_hash_normalization) ... ok
+test_reset_requires_owner_and_current_password (test_access_wiring.AccessWiringTests.test_reset_requires_owner_and_current_password) ... ok
+test_role_editor_uses_selected_role_id (test_access_wiring.AccessWiringTests.test_role_editor_uses_selected_role_id) ... ok
+test_same_credential_check_on_sensitive_paths (test_access_wiring.AccessWiringTests.test_same_credential_check_on_sensitive_paths) ... ok
+test_snapshot_uses_permission_scoped_lists (test_access_wiring.AccessWiringTests.test_snapshot_uses_permission_scoped_lists) ... ok
+test_viewmodel_cancellation_and_secret_cleanup (test_access_wiring.AccessWiringTests.test_viewmodel_cancellation_and_secret_cleanup) ... ok
+test_business_protected (test_audit01_sources.Audit01Sources.test_business_protected) ... ok
+test_expired_products_not_proposed (test_audit01_sources.Audit01Sources.test_expired_products_not_proposed) ... ok
+test_medium_dashboard_not_compressed_expanded (test_audit01_sources.Audit01Sources.test_medium_dashboard_not_compressed_expanded) ... ok
+test_no_stale_inventory_claim (test_audit01_sources.Audit01Sources.test_no_stale_inventory_claim) ... ok
+test_photo_mask_is_isolated (test_audit01_sources.Audit01Sources.test_photo_mask_is_isolated) ... ok
+test_rim_uses_css_mix (test_audit01_sources.Audit01Sources.test_rim_uses_css_mix) ... ok
+test_settings_keep_preferences (test_audit01_sources.Audit01Sources.test_settings_keep_preferences) ... ok
+test_settings_sections_from_reference (test_audit01_sources.Audit01Sources.test_settings_sections_from_reference) ... ok
+test_zero_quantity_parser_has_bounds (test_audit01_sources.Audit01Sources.test_zero_quantity_parser_has_bounds) ... ok
+test_old_screens_replaced (test_browse_sources.BrowseSourceTests.test_old_screens_replaced) ... ok
+test_page_bounds (test_browse_sources.BrowseSourceTests.test_page_bounds) ... ok
+test_page_permissions (test_browse_sources.BrowseSourceTests.test_page_permissions) ... ok
+test_queries_read_only (test_browse_sources.BrowseSourceTests.test_queries_read_only) ... ok
+test_new_v4_schema_is_sqlcipher_compatible (test_catalog_encrypted_migration.CatalogEncryptedMigrationTests.test_new_v4_schema_is_sqlcipher_compatible) ... ok
+test_v1_encrypted_upgrade_to_v4 (test_catalog_encrypted_migration.CatalogEncryptedMigrationTests.test_v1_encrypted_upgrade_to_v4) ... ok
+test_v2_encrypted_upgrade_to_v4 (test_catalog_encrypted_migration.CatalogEncryptedMigrationTests.test_v2_encrypted_upgrade_to_v4) ... ok
+test_v3_encrypted_upgrade_to_v4 (test_catalog_encrypted_migration.CatalogEncryptedMigrationTests.test_v3_encrypted_upgrade_to_v4) ... ok
+test_all_new_mutations_use_transactional_permission_wrapper (test_catalog_integration.CatalogIntegrationTests.test_all_new_mutations_use_transactional_permission_wrapper) ... ok
+test_direct_receipt_checks_extra_permission_and_shared_path (test_catalog_integration.CatalogIntegrationTests.test_direct_receipt_checks_extra_permission_and_shared_path) ... ok
+test_estimate_never_accepted_as_exact_stock (test_catalog_integration.CatalogIntegrationTests.test_estimate_never_accepted_as_exact_stock) ... ok
+test_every_literal_repository_sql_prepares (test_catalog_integration.CatalogIntegrationTests.test_every_literal_repository_sql_prepares) ... ok
+test_initial_read_does_not_retry_forever (test_catalog_integration.CatalogIntegrationTests.test_initial_read_does_not_retry_forever) ... ok
+test_legacy_command_change_allowlist_is_exact (test_catalog_integration.CatalogIntegrationTests.test_legacy_command_change_allowlist_is_exact) ... ok
+test_main_navigation_is_connected (test_catalog_integration.CatalogIntegrationTests.test_main_navigation_is_connected) ... ok
+test_receiving_only_navigation_is_authorized (test_catalog_integration.CatalogIntegrationTests.test_receiving_only_navigation_is_authorized) ... ok
+test_schema_version_four_and_explicit_upgrade (test_catalog_integration.CatalogIntegrationTests.test_schema_version_four_and_explicit_upgrade) ... ok
+test_shared_sku_price_is_store_scoped (test_catalog_integration.CatalogIntegrationTests.test_shared_sku_price_is_store_scoped) ... ok
+test_source_has_no_unprotected_new_repository (test_catalog_integration.CatalogIntegrationTests.test_source_has_no_unprotected_new_repository) ... ok
+test_state_is_session_owned_and_cleared (test_catalog_integration.CatalogIntegrationTests.test_state_is_session_owned_and_cleared) ... ok
+test_variant_first_purchase_is_one_transaction (test_catalog_integration.CatalogIntegrationTests.test_variant_first_purchase_is_one_transaction) ... ok
+test_wizard_freezes_native_inputs_before_worker (test_catalog_integration.CatalogIntegrationTests.test_wizard_freezes_native_inputs_before_worker) ... ok
+test_actual_production_policy_on_jvm (test_catalog_policy.CatalogPolicyTests.test_actual_production_policy_on_jvm) ... ok
+test_active_schema_matches_prepared_schema (test_catalog_schema_staged.CatalogSchemaStagedTests.test_active_schema_matches_prepared_schema) ... ok
+test_archive_preserves_item_and_supply_history (test_catalog_schema_staged.CatalogSchemaStagedTests.test_archive_preserves_item_and_supply_history) ... ok
+test_backfill_does_not_guess_supplier_or_conversion (test_catalog_schema_staged.CatalogSchemaStagedTests.test_backfill_does_not_guess_supplier_or_conversion) ... ok
+test_backfill_does_not_invent_variants (test_catalog_schema_staged.CatalogSchemaStagedTests.test_backfill_does_not_invent_variants) ... ok
+test_backfill_is_retry_safe (test_catalog_schema_staged.CatalogSchemaStagedTests.test_backfill_is_retry_safe) ... ok
+test_backfill_preserves_original_supply (test_catalog_schema_staged.CatalogSchemaStagedTests.test_backfill_preserves_original_supply) ... ok
+test_base_unit_cannot_be_rewritten (test_catalog_schema_staged.CatalogSchemaStagedTests.test_base_unit_cannot_be_rewritten) ... ok
+test_catalogue_uses_archive_not_delete (test_catalog_schema_staged.CatalogSchemaStagedTests.test_catalogue_uses_archive_not_delete) ... ok
+test_category_cycle_denied (test_catalog_schema_staged.CatalogSchemaStagedTests.test_category_cycle_denied) ... ok
+test_cross_store_category_parent_denied (test_catalog_schema_staged.CatalogSchemaStagedTests.test_cross_store_category_parent_denied) ... ok
+test_exhausted_variant_can_remain_without_stock (test_catalog_schema_staged.CatalogSchemaStagedTests.test_exhausted_variant_can_remain_without_stock) ... ok
+test_lot_can_mix_direct_and_tracked_lines (test_catalog_schema_staged.CatalogSchemaStagedTests.test_lot_can_mix_direct_and_tracked_lines) ... ok
+test_lot_cannot_change_store_through_details (test_catalog_schema_staged.CatalogSchemaStagedTests.test_lot_cannot_change_store_through_details) ... ok
+test_native_snapshot_cannot_be_rewritten (test_catalog_schema_staged.CatalogSchemaStagedTests.test_native_snapshot_cannot_be_rewritten) ... ok
+test_no_destructive_statement_in_staged_backfill (test_catalog_schema_staged.CatalogSchemaStagedTests.test_no_destructive_statement_in_staged_backfill) ... ok
+test_optional_brand_model_category (test_catalog_schema_staged.CatalogSchemaStagedTests.test_optional_brand_model_category) ... ok
+test_original_supply_quantity_cannot_be_rewritten (test_catalog_schema_staged.CatalogSchemaStagedTests.test_original_supply_quantity_cannot_be_rewritten) ... ok
+test_packaging_dimension_mismatch_denied (test_catalog_schema_staged.CatalogSchemaStagedTests.test_packaging_dimension_mismatch_denied) ... ok
+test_packaging_revision_does_not_change_native_snapshot (test_catalog_schema_staged.CatalogSchemaStagedTests.test_packaging_revision_does_not_change_native_snapshot) ... ok
+test_packaging_update_checks_dimension (test_catalog_schema_staged.CatalogSchemaStagedTests.test_packaging_update_checks_dimension) ... ok
+test_purchase_details_are_immutable (test_catalog_schema_staged.CatalogSchemaStagedTests.test_purchase_details_are_immutable) ... ok
+test_same_legacy_product_in_two_stores_preserves_id (test_catalog_schema_staged.CatalogSchemaStagedTests.test_same_legacy_product_in_two_stores_preserves_id) ... ok
+test_supplier_must_belong_to_same_store (test_catalog_schema_staged.CatalogSchemaStagedTests.test_supplier_must_belong_to_same_store) ... ok
+test_supplier_scope_cannot_be_rewritten (test_catalog_schema_staged.CatalogSchemaStagedTests.test_supplier_scope_cannot_be_rewritten) ... ok
+test_supplier_uses_archive_not_delete (test_catalog_schema_staged.CatalogSchemaStagedTests.test_supplier_uses_archive_not_delete) ... ok
+test_two_suppliers_same_lot_allowed (test_catalog_schema_staged.CatalogSchemaStagedTests.test_two_suppliers_same_lot_allowed) ... ok
+test_valid_packaging (test_catalog_schema_staged.CatalogSchemaStagedTests.test_valid_packaging) ... ok
+test_variant_identity_cannot_be_rewritten (test_catalog_schema_staged.CatalogSchemaStagedTests.test_variant_identity_cannot_be_rewritten) ... ok
+test_variant_uniqueness (test_catalog_schema_staged.CatalogSchemaStagedTests.test_variant_uniqueness) ... ok
+test_activity_no_longer_owns_worker_or_snapshot (test_commerce_execution.CommerceExecutionTests.test_activity_no_longer_owns_worker_or_snapshot) ... ok
+test_actual_production_engine_compiles_and_runs (test_commerce_execution.CommerceExecutionTests.test_actual_production_engine_compiles_and_runs) ... ok
+test_initial_cursor_matches_repository (test_commerce_execution.CommerceExecutionTests.test_initial_cursor_matches_repository) ... ok
+test_inventory_read_is_outside_committed_command (test_commerce_execution.CommerceExecutionTests.test_inventory_read_is_outside_committed_command) ... ok
+test_read_callbacks_are_published_on_main (test_commerce_execution.CommerceExecutionTests.test_read_callbacks_are_published_on_main) ... ok
+test_read_requests_freeze_arguments_before_worker (test_commerce_execution.CommerceExecutionTests.test_read_requests_freeze_arguments_before_worker) ... ok
+test_vm_closes_repository_after_queued_work (test_commerce_execution.CommerceExecutionTests.test_vm_closes_repository_after_queued_work) ... ok
+test_vm_suppresses_results_after_session_lock (test_commerce_execution.CommerceExecutionTests.test_vm_suppresses_results_after_session_lock) ... ok
+test_actual_cannot_feed_budget_reference (test_cost_active_schema.ActiveCostSchemaTests.test_actual_cannot_feed_budget_reference) ... ok
+test_budget_cannot_feed_actual_reference (test_cost_active_schema.ActiveCostSchemaTests.test_budget_cannot_feed_actual_reference) ... ok
+test_budget_reference_can_publish (test_cost_active_schema.ActiveCostSchemaTests.test_budget_reference_can_publish) ... ok
+test_closed_period_blocks_retroactive_reference (test_cost_active_schema.ActiveCostSchemaTests.test_closed_period_blocks_retroactive_reference) ... ok
+test_company_share_history_is_immutable (test_cost_active_schema.ActiveCostSchemaTests.test_company_share_history_is_immutable) ... ok
+test_company_shares_do_not_change_source_amount (test_cost_active_schema.ActiveCostSchemaTests.test_company_shares_do_not_change_source_amount) ... ok
+test_landed_version_is_immutable (test_cost_active_schema.ActiveCostSchemaTests.test_landed_version_is_immutable) ... ok
+test_landed_wrong_store_denied (test_cost_active_schema.ActiveCostSchemaTests.test_landed_wrong_store_denied) ... ok
+test_void_preserves_original_source (test_cost_active_schema.ActiveCostSchemaTests.test_void_preserves_original_source) ... ok
+test_void_record_is_immutable (test_cost_active_schema.ActiveCostSchemaTests.test_void_record_is_immutable) ... ok
+test_v1_to_v5 (test_cost_encrypted_migration.CostEncryptedMigrationTests.test_v1_to_v5) ... ok
+test_v2_to_v5 (test_cost_encrypted_migration.CostEncryptedMigrationTests.test_v2_to_v5) ... ok
+test_v3_to_v5 (test_cost_encrypted_migration.CostEncryptedMigrationTests.test_v3_to_v5) ... ok
+test_v4_to_v5 (test_cost_encrypted_migration.CostEncryptedMigrationTests.test_v4_to_v5) ... ok
+test_actual_production_engine_on_jvm (test_cost_engine.CostEngineTests.test_actual_production_engine_on_jvm) ... ok
+test_all_kotlin_files_parse (test_cost_integration.CostIntegrationTests.test_all_kotlin_files_parse) ... FAIL
+test_budget_and_actual_are_separate (test_cost_integration.CostIntegrationTests.test_budget_and_actual_are_separate) ... ok
+test_commercial_reports_remain_reachable (test_cost_integration.CostIntegrationTests.test_commercial_reports_remain_reachable) ... ok
+test_company_authorizer_is_narrow_and_normal_store_lock_is_unchanged (test_cost_integration.CostIntegrationTests.test_company_authorizer_is_narrow_and_normal_store_lock_is_unchanged) ... ok
+test_company_targets_reauthorized_before_writes (test_cost_integration.CostIntegrationTests.test_company_targets_reauthorized_before_writes) ... ok
+test_company_total_not_counted_again_as_local_cf (test_cost_integration.CostIntegrationTests.test_company_total_not_counted_again_as_local_cf) ... ok
+test_cost_reads_are_guarded (test_cost_integration.CostIntegrationTests.test_cost_reads_are_guarded) ... ok
+test_cost_state_purged_with_session (test_cost_integration.CostIntegrationTests.test_cost_state_purged_with_session) ... ok
+test_literal_sql_prepares_and_bind_counts_match (test_cost_integration.CostIntegrationTests.test_literal_sql_prepares_and_bind_counts_match) ... ok
+test_new_mutations_use_existing_transaction_wrapper (test_cost_integration.CostIntegrationTests.test_new_mutations_use_existing_transaction_wrapper) ... ok
+test_no_payment_or_stock_write_in_cost_methods (test_cost_integration.CostIntegrationTests.test_no_payment_or_stock_write_in_cost_methods) ... ok
+test_owner_rights_evolve_without_granting_seller (test_cost_integration.CostIntegrationTests.test_owner_rights_evolve_without_granting_seller) ... ok
+test_preview_freshness_checked_at_publication (test_cost_integration.CostIntegrationTests.test_preview_freshness_checked_at_publication) ... ok
+test_price_write_requires_explicit_publication (test_cost_integration.CostIntegrationTests.test_price_write_requires_explicit_publication) ... ok
+test_schema_version_five_and_upgrade (test_cost_integration.CostIntegrationTests.test_schema_version_five_and_upgrade) ... ok
+test_ui_reuses_retained_viewmodel_and_read_requests (test_cost_integration.CostIntegrationTests.test_ui_reuses_retained_viewmodel_and_read_requests) ... ok
+test_cannot_add_charge_to_published_reference (test_cost_schema_preparation.CostSchemaPreparationTests.test_cannot_add_charge_to_published_reference) ... ok
+test_closed_period_refuses_new_charge (test_cost_schema_preparation.CostSchemaPreparationTests.test_closed_period_refuses_new_charge) ... ok
+test_closed_period_snapshot_immutable (test_cost_schema_preparation.CostSchemaPreparationTests.test_closed_period_snapshot_immutable) ... ok
+test_closure_overlap_denied (test_cost_schema_preparation.CostSchemaPreparationTests.test_closure_overlap_denied) ... ok
+test_cost_schema_is_activated_in_application (test_cost_schema_preparation.CostSchemaPreparationTests.test_cost_schema_is_activated_in_application) ... ok
+test_direct_exact_total_can_seal (test_cost_schema_preparation.CostSchemaPreparationTests.test_direct_exact_total_can_seal) ... ok
+test_direct_scope_is_checked (test_cost_schema_preparation.CostSchemaPreparationTests.test_direct_scope_is_checked) ... ok
+test_direct_shares_must_reconcile_before_seal (test_cost_schema_preparation.CostSchemaPreparationTests.test_direct_shares_must_reconcile_before_seal) ... ok
+test_direct_source_cannot_feed_operating_reference (test_cost_schema_preparation.CostSchemaPreparationTests.test_direct_source_cannot_feed_operating_reference) ... ok
+test_no_double_count_same_source_as_direct_and_operating (test_cost_schema_preparation.CostSchemaPreparationTests.test_no_double_count_same_source_as_direct_and_operating) ... ok
+test_no_second_allocation_for_same_source (test_cost_schema_preparation.CostSchemaPreparationTests.test_no_second_allocation_for_same_source) ... ok
+test_operating_source_cannot_feed_direct_cost (test_cost_schema_preparation.CostSchemaPreparationTests.test_operating_source_cannot_feed_direct_cost) ... ok
+test_prepared_schema_does_not_add_payment (test_cost_schema_preparation.CostSchemaPreparationTests.test_prepared_schema_does_not_add_payment) ... ok
+test_published_reference_is_immutable (test_cost_schema_preparation.CostSchemaPreparationTests.test_published_reference_is_immutable) ... ok
+test_reference_cross_store_source_denied (test_cost_schema_preparation.CostSchemaPreparationTests.test_reference_cross_store_source_denied) ... ok
+test_reference_total_must_match_sources (test_cost_schema_preparation.CostSchemaPreparationTests.test_reference_total_must_match_sources) ... ok
+test_sealed_allocation_cannot_change (test_cost_schema_preparation.CostSchemaPreparationTests.test_sealed_allocation_cannot_change) ... ok
+test_source_history_immutable (test_cost_schema_preparation.CostSchemaPreparationTests.test_source_history_immutable) ... ok
+test_source_outside_reference_horizon_denied (test_cost_schema_preparation.CostSchemaPreparationTests.test_source_outside_reference_horizon_denied) ... ok
+test_unpublished_reference_cannot_close_period (test_cost_schema_preparation.CostSchemaPreparationTests.test_unpublished_reference_cannot_close_period) ... ok
+test_both_databases_use_encrypted_helper (test_encrypted_storage.EncryptedStorageWiringTests.test_both_databases_use_encrypted_helper) ... ok
+test_missing_key_or_file_never_regenerated (test_encrypted_storage.EncryptedStorageWiringTests.test_missing_key_or_file_never_regenerated) ... ok
+test_no_backup_for_key_envelopes (test_encrypted_storage.EncryptedStorageWiringTests.test_no_backup_for_key_envelopes) ... ok
+test_no_destructive_default_handler (test_encrypted_storage.EncryptedStorageWiringTests.test_no_destructive_default_handler) ... ok
+test_verify_precedes_commit_and_legacy_cleanup (test_encrypted_storage.EncryptedStorageWiringTests.test_verify_precedes_commit_and_legacy_cleanup) ... ok
+test_access_schema_and_owner_data_preserved (test_encrypted_storage.RealSqlCipherTests.test_access_schema_and_owner_data_preserved) ... ok
+test_all_commercial_schema_objects_preserved (test_encrypted_storage.RealSqlCipherTests.test_all_commercial_schema_objects_preserved) ... ok
+test_committed_wal_data_is_included (test_encrypted_storage.RealSqlCipherTests.test_committed_wal_data_is_included) ... ok
+test_corruption_is_detected (test_encrypted_storage.RealSqlCipherTests.test_corruption_is_detected) ... ok
+test_export_copies_trigger_index_blob_and_sequence (test_encrypted_storage.RealSqlCipherTests.test_export_copies_trigger_index_blob_and_sequence) ... ok
+test_export_preserves_original_until_explicit_commit (test_encrypted_storage.RealSqlCipherTests.test_export_preserves_original_until_explicit_commit) ... ok
+test_independent_databases_use_different_ciphertext (test_encrypted_storage.RealSqlCipherTests.test_independent_databases_use_different_ciphertext) ... ok
+test_plain_sqlite_cannot_read_encrypted_file (test_encrypted_storage.RealSqlCipherTests.test_plain_sqlite_cannot_read_encrypted_file) ... ok
+test_version_is_explicitly_preserved (test_encrypted_storage.RealSqlCipherTests.test_version_is_explicitly_preserved) ... ok
+test_wrong_key_fails_without_altering_file (test_encrypted_storage.RealSqlCipherTests.test_wrong_key_fails_without_altering_file) ... 2026-11-21 18:38:40.444: ERROR CORE sqlcipher_page_cipher: hmac check failed for pgno=1
+2026-11-21 18:38:40.445: ERROR CORE sqlite3Codec: error decrypting page 1 data: 1
+2026-11-21 18:38:40.446: ERROR CORE sqlcipher_codec_ctx_set_error 1
+ok
+test_build_outputs_do_not_change_source_fingerprint (test_native_gate.GateTests.test_build_outputs_do_not_change_source_fingerprint) ... ok
+test_counts_real_cases_not_declared_total (test_native_gate.GateTests.test_counts_real_cases_not_declared_total) ... ok
+test_empty_xml_is_zero (test_native_gate.GateTests.test_empty_xml_is_zero) ... ok
+test_malformed_xml_raises (test_native_gate.GateTests.test_malformed_xml_raises) ... ok
+test_missing_xml_is_zero_not_success (test_native_gate.GateTests.test_missing_xml_is_zero_not_success) ... ok
+test_source_change_changes_fingerprint (test_native_gate.GateTests.test_source_change_changes_fingerprint) ... ok
+test_dialog_supports_keyboard (test_opaline_dialogs.DialogSourceTests.test_dialog_supports_keyboard) ... ok
+test_dialog_uses_theme_border (test_opaline_dialogs.DialogSourceTests.test_dialog_uses_theme_border) ... ok
+test_dialog_width_is_bounded (test_opaline_dialogs.DialogSourceTests.test_dialog_width_is_bounded) ... ok
+test_errors_are_announced (test_opaline_dialogs.DialogSourceTests.test_errors_are_announced) ... ok
+test_locked_design_and_schema_unchanged (test_opaline_dialogs.DialogSourceTests.test_locked_design_and_schema_unchanged) ... ok
+test_no_default_alert_dialog_in_client (test_opaline_dialogs.DialogSourceTests.test_no_default_alert_dialog_in_client) ... ok
+test_search_does_not_replace_cart (test_opaline_dialogs.DialogSourceTests.test_search_does_not_replace_cart) ... ok
+test_actions_before_metrics_on_phone (test_opaline_sources.OpalineSourceTests.test_actions_before_metrics_on_phone) ... ok
+test_android_xml_parses (test_opaline_sources.OpalineSourceTests.test_android_xml_parses) ... ok
+test_drawable_references_exist (test_opaline_sources.OpalineSourceTests.test_drawable_references_exist) ... ok
+test_hero_photo_integrated (test_opaline_sources.OpalineSourceTests.test_hero_photo_integrated) ... ok
+test_main_uses_native_home (test_opaline_sources.OpalineSourceTests.test_main_uses_native_home) ... ok
+test_main_uses_native_shell (test_opaline_sources.OpalineSourceTests.test_main_uses_native_shell) ... ok
+test_no_default_secondary_lavender (test_opaline_sources.OpalineSourceTests.test_no_default_secondary_lavender) ... ok
+test_no_webview (test_opaline_sources.OpalineSourceTests.test_no_webview) ... ok
+test_old_full_width_photo_removed (test_opaline_sources.OpalineSourceTests.test_old_full_width_photo_removed) ... ok
+test_old_horizontal_tab_list_removed (test_opaline_sources.OpalineSourceTests.test_old_horizontal_tab_list_removed) ... ok
+test_phone_dock (test_opaline_sources.OpalineSourceTests.test_phone_dock) ... ok
+test_round_actions (test_opaline_sources.OpalineSourceTests.test_round_actions) ... ok
+test_sector_photo_order (test_opaline_sources.OpalineSourceTests.test_sector_photo_order) ... ok
+test_tablet_rail (test_opaline_sources.OpalineSourceTests.test_tablet_rail) ... ok
+test_twelve_palettes_match_css_exactly (test_opaline_sources.OpalineSourceTests.test_twelve_palettes_match_css_exactly) ... ok
+test_ui_test_is_provided (test_opaline_sources.OpalineSourceTests.test_ui_test_is_provided) ... ok
+test_password_reset_disables_old_pin (test_personal_pin.PersonalPinTests.test_password_reset_disables_old_pin) ... ok
+test_pin_and_password_share_attempt_counter (test_personal_pin.PersonalPinTests.test_pin_and_password_share_attempt_counter) ... ok
+test_pin_is_personal_and_requires_current_password (test_personal_pin.PersonalPinTests.test_pin_is_personal_and_requires_current_password) ... ok
+test_pin_migration_preserves_password_and_adds_empty_pin (test_personal_pin.PersonalPinTests.test_pin_migration_preserves_password_and_adds_empty_pin) ... ok
+test_production_policy_on_jvm (test_personal_pin.PersonalPinTests.test_production_policy_on_jvm) ... ok
+test_alerts_keep_stock_context (test_read_sources.ReadSourceTests.test_alerts_keep_stock_context) ... ok
+test_existing_commands_unchanged (test_read_sources.ReadSourceTests.test_existing_commands_unchanged) ... ok
+test_history_permission_and_bounds (test_read_sources.ReadSourceTests.test_history_permission_and_bounds) ... ok
+test_shared_queries_read_only (test_read_sources.ReadSourceTests.test_shared_queries_read_only) ... ok
+test_actual_production_approval_window (test_reauthentication.ReauthenticationTests.test_actual_production_approval_window) ... ok
+test_approval_is_only_after_password_verification_and_audit (test_reauthentication.ReauthenticationTests.test_approval_is_only_after_password_verification_and_audit) ... ok
+test_lock_clears_approval (test_reauthentication.ReauthenticationTests.test_lock_clears_approval) ... ok
+test_sensitive_owner_guard_requires_fresh_approval (test_reauthentication.ReauthenticationTests.test_sensitive_owner_guard_requires_fresh_approval) ... ok
+test_ui_reauthenticates_sensitive_forms (test_reauthentication.ReauthenticationTests.test_ui_reauthenticates_sensitive_forms) ... ok
+test_actual_production_recovery_core (test_recovery_core.RecoveryCoreTests.test_actual_production_recovery_core) ... Traceback (most recent call last):
+  File "/usr/lib/python3.12/subprocess.py", line 1209, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 2115, in _communicate
+    ready = selector.select(timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/selectors.py", line 415, in select
+    fd_event_list = self._selector.poll(timeout)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/usr/lib/python3.12/unittest/__main__.py", line 18, in <module>
+    main(module=None)
+  File "/usr/lib/python3.12/unittest/main.py", line 105, in __init__
+    self.runTests()
+  File "/usr/lib/python3.12/unittest/main.py", line 281, in runTests
+    self.result = testRunner.run(self.test)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/unittest/runner.py", line 240, in run
+    test(result)
+  File "/usr/lib/python3.12/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/unittest/suite.py", line 122, in run
+    test(result)
+  File "/usr/lib/python3.12/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/unittest/suite.py", line 122, in run
+    test(result)
+  File "/usr/lib/python3.12/unittest/suite.py", line 84, in __call__
+    return self.run(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/unittest/suite.py", line 122, in run
+    test(result)
+  File "/usr/lib/python3.12/unittest/case.py", line 690, in __call__
+    return self.run(*args, **kwds)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/unittest/case.py", line 634, in run
+    self._callTestMethod(testMethod)
+  File "/usr/lib/python3.12/unittest/case.py", line 589, in _callTestMethod
+    if method() is not None:
+       ^^^^^^^^
+  File "/mnt/data/work/bloc5_internal/current/tools/test_recovery_core.py", line 8, in test_actual_production_recovery_core
+    build=subprocess.run(['javac','--release','17','-d',tmp,str(K/'RecoveryCode.java'),str(ROOT/'tests-jvm/RecoveryCodeChecks.java')],capture_output=True,text=True,timeout=30)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 1220, in communicate
+    self._wait(timeout=sigint_timeout)
+  File "/usr/lib/python3.12/subprocess.py", line 2047, in _wait
+    time.sleep(delay)
+KeyboardInterrupt

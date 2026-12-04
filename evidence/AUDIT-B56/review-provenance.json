@@ -1,0 +1,144 @@
+{
+  "base_zip_sha256": "bf76e239945ebaeb0b3509805d795a2b5fbed108d83674719a6349376d348192",
+  "scope": "Inherited B34 command bodies, unchanged by B56; old baseline files preserved. Not Android runtime certification.",
+  "entries": [
+    {
+      "command": "saveCustomerProfile",
+      "old_sha256": "4eba3e5de0cfd11869cdc743fd3f5b04edca211d7351b9b40b7601f1eb9f0143",
+      "b34_and_b56_sha256": "e06432e1d181ea89a374a45be23414d33dbe6cb9a2591ce76f18ca5ca285eb2d",
+      "reason": "B12/B34 governance, invoice, scoped read and store controls already present in delivered B34; exact normalized equality checked."
+    },
+    {
+      "command": "supplierAccountMove",
+      "old_sha256": "1556ba7cb941c69f01398b76dfaac0fe872ca9f07177fcabe0db0c9d188aa57f",
+      "b34_and_b56_sha256": "336533b28ce6548d21abcae41fc406f203dd0a29133527e824d2878bb4d524c5",
+      "reason": "B12/B34 governance, invoice, scoped read and store controls already present in delivered B34; exact normalized equality checked."
+    },
+    {
+      "command": "commercialView",
+      "old_sha256": "3d919cfd92de78e9e5492791f82bd36c3e0ef4ef637f12e593440e6889e8dc91",
+      "b34_and_b56_sha256": "aa9150f270c85f9d7961aec9d1fc83258c280480bdfb9176ded88cce056f140c",
+      "reason": "B12/B34 governance, invoice, scoped read and store controls already present in delivered B34; exact normalized equality checked."
+    },
+    {
+      "command": "decideStockRisk",
+      "old_sha256": "a999ac1df3355cccfd13d02428382b8a29a3ac186b067e34e6ed3fab1c6d650f",
+      "b34_and_b56_sha256": "7e78415f4c91590167501f85e15ae78c5ed6f93db0492dff01755f2f672d23cc",
+      "reason": "B12/B34 governance, invoice, scoped read and store controls already present in delivered B34; exact normalized equality checked."
+    },
+    {
+      "command": "initializeStock",
+      "old_sha256": "2cdf93d78aeacfc4f08c2b45647cead440e7c43a5e8656f7feec2b01287fb8fc",
+      "b34_and_b56_sha256": "57a15c3c8a578449d32cd14a4f80663bb19ce6a49f5f6935a7dc1fffa2fcd723",
+      "reason": "B12/B34 governance, invoice, scoped read and store controls already present in delivered B34; exact normalized equality checked."
+    },
+    {
+      "command": "requestStockTransfer",
+      "old_sha256": "c2f2611268e82e2c19d6f4a10e1d6f90145fab5aaa5c0b8a038905a03bfcaefe",
+      "b34_and_b56_sha256": "94c2d9daf6b29613ca81229729717fc6ebe1fe329d2e8163f16d3bf044aa892b",
+      "reason": "B12/B34 governance, invoice, scoped read and store controls already present in delivered B34; exact normalized equality checked."
+    },
+    {
+      "command": "dispatchStockTransfer",
+      "old_sha256": "ad41c560b953dbb32d3286eab625d9c0ce8db2734b9f1f21a076d835d4a65207",
+      "b34_and_b56_sha256": "e107c9c3151ed3fe3548d5aaba93bf564610a843e5c2a8e8635101d153f52e4a",
+      "reason": "B12/B34 governance, invoice, scoped read and store controls already present in delivered B34; exact normalized equality checked."
+    },
+    {
+      "command": "receiveStockTransfer",
+      "old_sha256": "a27dea684d898b2d373ee46ff76a53eed116e554fdc01a4746a299eef245a521",
+      "b34_and_b56_sha256": "fe92c39868a6024afd82b2fa7a8c10fa56575c324dc7a4ac645d0f411216e034",
+      "reason": "B12/B34 governance, invoice, scoped read and store controls already present in delivered B34; exact normalized equality checked."
+    },
+    {
+      "command": "stockOperationsView",
+      "old_sha256": "5f42e8752fe1f256756ad3fa0fc7d074f20a86f01db23cff27b6a65cf6baf649",
+      "b34_and_b56_sha256": "98de76dcaa67745f89f325ec7768cf99cde9476904bbe23597bf4b880567598c",
+      "reason": "B12/B34 governance, invoice, scoped read and store controls already present in delivered B34; exact normalized equality checked."
+    },
+    {
+      "command": "voidCostSource",
+      "old_sha256": "c19356cce3ebf001b68cdf617ac92f9fa9235697351238947a718a70a569fa05",
+      "b34_and_b56_sha256": "82560c0a58221e9ce85404bc09f36da9138254d2f5554d08788c11cbfbb3ffe1",
+      "reason": "B12/B34 governance, invoice, scoped read and store controls already present in delivered B34; exact normalized equality checked."
+    },
+    {
+      "command": "costView",
+      "old_sha256": "cb03341098ee3115eb0d37f2a2f8683c99042133b845b66654ae55dabbae13f7",
+      "b34_and_b56_sha256": "ac3b531d881d8386b4858af5772d978608eab1846629933664e05bb1dc12662e",
+      "reason": "B12/B34 governance, invoice, scoped read and store controls already present in delivered B34; exact normalized equality checked."
+    },
+    {
+      "command": "catalogView",
+      "old_sha256": "29ba83bccd5fbaacc545bf4ba9fd631660dab39ddb73145e6ba37a6dc96296db",
+      "b34_and_b56_sha256": "19f86f3049040772af53d569699b0e8ebcf0ace9e5d267a2c8debab822c77b38",
+      "reason": "B12/B34 governance, invoice, scoped read and store controls already present in delivered B34; exact normalized equality checked."
+    },
+    {
+      "command": "saveCategory",
+      "old_sha256": "af98ab947b4d9ddc3f12792f43b7c3712743cb3a6e6c1201122e19c0f10e8271",
+      "b34_and_b56_sha256": "6a69618ff1ab95de65e6ac9a908ba35bc69e04515d818c38df1dc5c7ecb195b4",
+      "reason": "B12/B34 governance, invoice, scoped read and store controls already present in delivered B34; exact normalized equality checked."
+    },
+    {
+      "command": "savePackaging",
+      "old_sha256": "01e147b6d70062ec97dd01e89521dcd5666c381aa30c4e22f1a8bda9b99ac4d3",
+      "b34_and_b56_sha256": "a26bfa1f56b17c195ac24dccaffd2e7ae81d5d4ea4b3d17269e10794aadf7d16",
+      "reason": "B12/B34 governance, invoice, scoped read and store controls already present in delivered B34; exact normalized equality checked."
+    },
+    {
+      "command": "saveSupplier",
+      "old_sha256": "f1916a2290c8c226037eaa527c4d2acfb251164acb7114d5a9f6de36683517ca",
+      "b34_and_b56_sha256": "24b846e7439ad9b3e00d85c6dbd9a055b1029979ee7a99574d516d81daec31f3",
+      "reason": "B12/B34 governance, invoice, scoped read and store controls already present in delivered B34; exact normalized equality checked."
+    },
+    {
+      "command": "addSupply",
+      "old_sha256": "ddfc1890f0d706036598c8d2821d829cfea8e228cc5e7151341b9b28a4cbba71",
+      "b34_and_b56_sha256": "5754b9a840e395cc6532f9217900a260e95dbc398a7f446934bce758f0833c08",
+      "reason": "B12/B34 governance, invoice, scoped read and store controls already present in delivered B34; exact normalized equality checked."
+    },
+    {
+      "command": "activityReport",
+      "old_sha256": "ed4e5694ba94135fd392c3dae1c3875c2e896df7f7ad1b7cb9290247b332a0f1",
+      "b34_and_b56_sha256": "5284c8637ae6cc7c707f4ec7a76bdca5f3e6f9793c8cc8c70f32be972691f517",
+      "reason": "B12/B34 governance, invoice, scoped read and store controls already present in delivered B34; exact normalized equality checked."
+    },
+    {
+      "command": "closeCash",
+      "old_sha256": "2ada3bed918c69d22f90465bd06a163bdb9e0a9092e1a32ff81d5d83cf985713",
+      "b34_and_b56_sha256": "6298bfeff7bf38fe412275750e5bc6875b38a8186f6201fd76b2dfe13d87c4de",
+      "reason": "B12/B34 governance, invoice, scoped read and store controls already present in delivered B34; exact normalized equality checked."
+    },
+    {
+      "command": "sale",
+      "old_sha256": "226b574aa4c2b8148e84b5a1e62ba8e9ac443918742d705fc6603521808ae552",
+      "b34_and_b56_sha256": "9e28e94ee125b9c1df61c9704a4181cdbfafec467dad50be8c1451890d398663",
+      "reason": "B12/B34 governance, invoice, scoped read and store controls already present in delivered B34; exact normalized equality checked."
+    },
+    {
+      "command": "snapshot",
+      "old_sha256": "a14956dcf1df5e3caef6faaeb40cedf3df3d9920792b711e43657906ff882211",
+      "b34_and_b56_sha256": "9f547b8e92e59e164a56466d2b35e64a69a875c68a46dbb93d51e4b21621496b",
+      "reason": "B12/B34 governance, invoice, scoped read and store controls already present in delivered B34; exact normalized equality checked."
+    },
+    {
+      "command": "settle",
+      "old_sha256": "a3eebae67477b58d1f0e9ac6dbd82bd44a71f510331227f6370fb26dac645a87",
+      "b34_and_b56_sha256": "a8747dfbcd5ee346f5dadffd217701e20c36f75c9d777c8749dcc1d4509854e3",
+      "reason": "B12/B34 governance, invoice, scoped read and store controls already present in delivered B34; exact normalized equality checked."
+    },
+    {
+      "command": "browseAudit",
+      "old_sha256": "92ae5a87d1a0ee92ea65f10fa38dd0071133fe65be7d8258ed5cf924dd6a5331",
+      "b34_and_b56_sha256": "14ca64dd75b51429b1afc288814464323e4161b0697187f16e6d5c9317106f20",
+      "reason": "B12/B34 governance, invoice, scoped read and store controls already present in delivered B34; exact normalized equality checked."
+    },
+    {
+      "command": "invoiceStatus",
+      "old_sha256": "d9a594f539eabb3475b93cca7ea0cdbadf4651a482da1e5b5c907d6b53c8be8f",
+      "b34_and_b56_sha256": "9d364ea7afaad757a9e97bdf3164ee068bb1200b92f9f9a4b52c940380b158ec",
+      "reason": "B12/B34 governance, invoice, scoped read and store controls already present in delivered B34; exact normalized equality checked."
+    }
+  ]
+}

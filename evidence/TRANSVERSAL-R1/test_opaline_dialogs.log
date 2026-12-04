@@ -1,0 +1,12 @@
+test_dialog_supports_keyboard (test_opaline_dialogs.DialogSourceTests.test_dialog_supports_keyboard) ... ok
+test_dialog_uses_theme_border (test_opaline_dialogs.DialogSourceTests.test_dialog_uses_theme_border) ... ok
+test_dialog_width_is_bounded (test_opaline_dialogs.DialogSourceTests.test_dialog_width_is_bounded) ... ok
+test_errors_are_announced (test_opaline_dialogs.DialogSourceTests.test_errors_are_announced) ... ok
+test_locked_design_and_schema_unchanged (test_opaline_dialogs.DialogSourceTests.test_locked_design_and_schema_unchanged) ... ok
+test_no_default_alert_dialog_in_client (test_opaline_dialogs.DialogSourceTests.test_no_default_alert_dialog_in_client) ... ok
+test_search_does_not_replace_cart (test_opaline_dialogs.DialogSourceTests.test_search_does_not_replace_cart) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.599s
+
+OK

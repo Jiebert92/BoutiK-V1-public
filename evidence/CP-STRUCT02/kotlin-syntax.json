@@ -1,0 +1,20 @@
+{
+  "android-client/app/src/androidTest/java/cm/multicommerce/client/InventoryMigrationTest.kt": true,
+  "android-client/app/src/androidTest/java/cm/multicommerce/client/NativeAccountsTest.kt": true,
+  "android-client/app/src/androidTest/java/cm/multicommerce/client/NativeRepositoryTest.kt": true,
+  "android-client/app/src/androidTest/java/cm/multicommerce/client/OpalineDialogTest.kt": true,
+  "android-client/app/src/androidTest/java/cm/multicommerce/client/OpalineSettingsTest.kt": true,
+  "android-client/app/src/androidTest/java/cm/multicommerce/client/OpalineVisualTest.kt": true,
+  "android-client/app/src/main/java/cm/multicommerce/client/CommerceDomain.kt": true,
+  "android-client/app/src/main/java/cm/multicommerce/client/LocalCommerce.kt": true,
+  "android-client/app/src/main/java/cm/multicommerce/client/MainActivity.kt": true,
+  "android-client/app/src/main/java/cm/multicommerce/client/OpalineComponents.kt": true,
+  "android-client/app/src/main/java/cm/multicommerce/client/OpalineDialogs.kt": true,
+  "android-client/app/src/main/java/cm/multicommerce/client/OpalineLayouts.kt": true,
+  "android-client/app/src/main/java/cm/multicommerce/client/OpalineSettings.kt": true,
+  "android-client/app/src/main/java/cm/multicommerce/client/OpalineTokens.kt": true,
+  "android-client/app/src/main/java/cm/multicommerce/client/StockFilters.kt": true,
+  "android-client/app/src/test/java/cm/multicommerce/client/AmountTest.kt": true,
+  "android-client/app/src/test/java/cm/multicommerce/client/NativeInputTest.kt": true,
+  "android-client/app/src/test/java/cm/multicommerce/client/StockFiltersTest.kt": true
+}

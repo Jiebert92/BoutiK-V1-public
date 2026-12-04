@@ -1,0 +1,7 @@
+{
+  "status": "INTERRUPTED_BEFORE_BUILD",
+  "reason": "Tool timeout while calculating source fingerprint; no Gradle build started.",
+  "gradle_on_path": null,
+  "android_compiled": false,
+  "apk_generated": false
+}

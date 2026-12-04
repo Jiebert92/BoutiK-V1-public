@@ -1,0 +1,21 @@
+test_all_kotlin_files_parse (test_cost_integration.CostIntegrationTests.test_all_kotlin_files_parse) ... ok
+test_budget_and_actual_are_separate (test_cost_integration.CostIntegrationTests.test_budget_and_actual_are_separate) ... ok
+test_commercial_reports_remain_reachable (test_cost_integration.CostIntegrationTests.test_commercial_reports_remain_reachable) ... ok
+test_company_authorizer_is_narrow_and_normal_store_lock_is_unchanged (test_cost_integration.CostIntegrationTests.test_company_authorizer_is_narrow_and_normal_store_lock_is_unchanged) ... ok
+test_company_targets_reauthorized_before_writes (test_cost_integration.CostIntegrationTests.test_company_targets_reauthorized_before_writes) ... ok
+test_company_total_not_counted_again_as_local_cf (test_cost_integration.CostIntegrationTests.test_company_total_not_counted_again_as_local_cf) ... ok
+test_cost_reads_are_guarded (test_cost_integration.CostIntegrationTests.test_cost_reads_are_guarded) ... ok
+test_cost_state_purged_with_session (test_cost_integration.CostIntegrationTests.test_cost_state_purged_with_session) ... ok
+test_literal_sql_prepares_and_bind_counts_match (test_cost_integration.CostIntegrationTests.test_literal_sql_prepares_and_bind_counts_match) ... ok
+test_new_mutations_use_existing_transaction_wrapper (test_cost_integration.CostIntegrationTests.test_new_mutations_use_existing_transaction_wrapper) ... ok
+test_no_payment_or_stock_write_in_cost_methods (test_cost_integration.CostIntegrationTests.test_no_payment_or_stock_write_in_cost_methods) ... ok
+test_owner_rights_evolve_without_granting_seller (test_cost_integration.CostIntegrationTests.test_owner_rights_evolve_without_granting_seller) ... ok
+test_preview_freshness_checked_at_publication (test_cost_integration.CostIntegrationTests.test_preview_freshness_checked_at_publication) ... ok
+test_price_write_requires_explicit_publication (test_cost_integration.CostIntegrationTests.test_price_write_requires_explicit_publication) ... ok
+test_schema_version_five_and_upgrade (test_cost_integration.CostIntegrationTests.test_schema_version_five_and_upgrade) ... ok
+test_ui_reuses_retained_viewmodel_and_read_requests (test_cost_integration.CostIntegrationTests.test_ui_reuses_retained_viewmodel_and_read_requests) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 14.415s
+
+OK

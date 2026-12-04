@@ -1,0 +1,743 @@
+--- C34/android-client/app/build.gradle.kts
++++ C5/android-client/app/build.gradle.kts
+@@ -6,8 +6,8 @@
+         applicationId = "cm.multicommerce.client.riskprototype"
+         minSdk = 26
+         targetSdk = 36
+-        versionCode = 56
+-        versionName = "0.3.4-SALLES-C34"
++        versionCode = 57
++        versionName = "0.3.5-SALLES-C5"
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+     }
+     buildFeatures { compose = true }
+--- C34/android-client/app/src/androidTest/java/cm/multicommerce/client/FloorServiceMoveRepositoryTest.kt
++++ C5/android-client/app/src/androidTest/java/cm/multicommerce/client/FloorServiceMoveRepositoryTest.kt
+@@ -0,0 +1,105 @@
++package cm.multicommerce.client
++
++import android.content.Context
++import androidx.test.core.app.ApplicationProvider
++import androidx.test.ext.junit.runners.AndroidJUnit4
++import org.junit.*
++import org.junit.Assert.*
++import org.junit.runner.RunWith
++import org.json.JSONArray
++import org.json.JSONObject
++
++/** Supplied for Android/SQLCipher execution. Not executed by the Linux/JVM checks. */
++@RunWith(AndroidJUnit4::class)
++class FloorServiceMoveRepositoryTest {
++    private lateinit var context: Context
++    private lateinit var repo: LocalCommerce
++    private lateinit var name: String
++    @Before fun setup() {
++        context=ApplicationProvider.getApplicationContext();name="floor-move-${newId()}.db"
++        repo=LocalCommerce(context,LocalActor("owner","OWNER","TEST","a",AccessPolicy.permissions),name)
++        repo.addProduct("p","p","Article","piece",1000)
++        repo.addSupply("s","s","lot","p","Fournisseur","F","20","piece",20000,null)
++        repo.receive("r","s",20000,20000,0,0,"Réception")
++        table("ta","A");table("tb","B");table("tc","C")
++        seatIn("ta","sa",1)
++    }
++    @After fun cleanup(){repo.close();TestDatabaseFiles.delete(context,name)}
++    private fun command(action: String,p: JSONObject,op: String=newId())=repo.sectorCommand(op,action,p.put("reason","Recette déplacement").toString())
++    private fun table(id: String,label: String)=command("DOCUMENT",json("id" to id,"kind" to "TABLE","label" to label,"revision" to -1,"data" to json("zone" to "Salle","capacity" to 4,"fx" to 0.3,"fy" to 0.3)))
++    private fun seatIn(table: String,id: String,no: Int)=command("SEAT_IN",json("id" to id,"table" to table,"seatNo" to no,"server" to "Serveur"))
++    private fun order(id: String)=command("ORDER",json("id" to id,"session" to "sa","supply" to "s","quantity" to 1000,"price" to 1000,"route" to "BAR","seat" to "A1"))
++    private fun seat(session: String,label: String)=repo.sectorView().catalogRows("seats").single {it.getString("session")==session && it.getString("seat")==label}
++    private fun present(row: JSONObject)=row.getString("status")!="DONE" && JSONObject(row.getString("data")).optBoolean("personPresent",true)
++    private fun totalPeople()=repo.sectorView().catalogRows("sessions").filter {it.getString("status")=="OPEN"}.sumOf {it.getInt("people")}
++    private fun snapshot(lines: List<JSONObject>)=JSONArray(lines.map {json("id" to it.getString("id"),"revision" to it.getLong("revision"))})
++    private fun payload(mode: String,targetTable: String="tb",targetNo: Int=1,selected: List<String>?=null): JSONObject {
++        val view=repo.sectorView();val docs=view.catalogRows("documents");val sessions=view.catalogRows("sessions")
++        val sd=docs.single {it.getString("id")=="ta"};val td=docs.single {it.getString("id")==targetTable}
++        val source=sessions.single {it.getString("id")=="sa"}
++        val target=sessions.firstOrNull {it.catalogText("table_id")==targetTable && it.getString("status")=="OPEN"}
++        val from="A1";val to=td.getString("label")+targetNo
++        val sourceSeat=view.catalogRows("seats").firstOrNull {it.getString("session")=="sa" && it.getString("seat")==from}
++        val targetSeat=view.catalogRows("seats").firstOrNull {it.getString("session")==target?.optString("id") && it.getString("seat")==to}
++        val active=view.catalogRows("orders").filter {it.getString("status") !in setOf("PAID","CANCELLED")}
++        val sourceLines=active.filter {it.getString("session")=="sa" && it.getString("seat")==from}
++        val targetLines=active.filter {it.getString("session")==target?.optString("id") && it.getString("seat")==to}
++        fun group(sid: String?,place: String)=view.catalogRows("groups").firstOrNull {g ->g.getJSONArray("members").objects().any {it.getString("session")==sid && (it.getString("seat")==place || it.getString("seat").isBlank())}}?.getString("id")
++        return json("mode" to mode,"session" to "sa","sourceRevision" to source.getLong("revision"),"sourceTable" to "ta","sourceTableRevision" to sd.getLong("revision"),"seatFrom" to from,"sourceSeatRevision" to (sourceSeat?.optLong("revision") ?: -1L),"sourceOrders" to snapshot(sourceLines),"orders" to JSONArray(selected ?: if(mode=="PERSON_ALL")sourceLines.map {it.getString("id")} else emptyList<String>()),"targetTable" to targetTable,"targetTableRevision" to td.getLong("revision"),"targetSession" to target?.optString("id"),"targetRevision" to (target?.optLong("revision") ?: -1L),"seat" to to,"targetSeatRevision" to (targetSeat?.optLong("revision") ?: -1L),"targetOrders" to snapshot(targetLines),"mergeConfirmed" to false,"sourceGroup" to group("sa",from),"targetGroup" to group(target?.optString("id"),to))
++    }
++    private fun denied(code: String,work: ()->Unit){try{work();fail("Expected $code")}catch(e: Exception){assertTrue(e.message.orEmpty(),e.message.orEmpty().contains(code))}}
++    @Test fun personAloneLeavesOrdersAndConservesPeople() {
++        order("o1");val result=command("FLOOR_MOVE",payload("PERSON_ONLY"))
++        assertEquals("sa",repo.sectorView().catalogRows("orders").single().getString("session"))
++        assertFalse(present(seat("sa","A1")));assertTrue(present(seat(result.getString("targetSession"),"B1")));assertEquals(1,totalPeople())
++    }
++    @Test fun personAndAllLinesMoveWithoutStockChange() {
++        order("o1");order("o2");val installed=seat("sa","A1").getString("installed_at");val before=repo.snapshot().stock.single {it.id=="s"}.available
++        val result=command("FLOOR_MOVE",payload("PERSON_ALL"));val target=result.getString("targetSession")
++        assertTrue(repo.sectorView().catalogRows("orders").all {it.getString("session")==target})
++        assertEquals(before,repo.snapshot().stock.single {it.id=="s"}.available);assertEquals(installed,seat(target,"B1").getString("installed_at"));assertEquals(1,totalPeople())
++        assertEquals("DONE",seat("sa","A1").getString("status"))
++    }
++    @Test fun selectedLinesDoNotMoveOrInventPerson() {
++        order("o1");order("o2");val result=command("FLOOR_MOVE",payload("LINES_ONLY",selected=listOf("o2")))
++        assertTrue(present(seat("sa","A1")));assertFalse(present(seat(result.getString("targetSession"),"B1")));assertEquals(1,totalPeople())
++        val rows=repo.sectorView().catalogRows("orders");assertEquals("sa",rows.single {it.getString("id")=="o1"}.getString("session"));assertEquals("B1",rows.single {it.getString("id")=="o2"}.getString("seat"))
++    }
++    @Test fun sameTableOtherSeatConservesPeople() {
++        command("FLOOR_MOVE",payload("PERSON_ONLY","ta",2));assertFalse(present(seat("sa","A1")));assertTrue(present(seat("sa","A2")));assertEquals(1,totalPeople())
++    }
++    @Test fun changedOrderSnapshotRefusesWithoutDestinationSession() {
++        order("o1");val frozen=payload("PERSON_ALL");command("ORDER_STATE",json("id" to "o1","revision" to 0,"status" to "SERVED"))
++        denied("FLOOR_MOVE_CHANGED"){command("FLOOR_MOVE",frozen)}
++        assertTrue(repo.sectorView().catalogRows("sessions").none {it.catalogText("table_id")=="tb"});assertEquals("sa",repo.sectorView().catalogRows("orders").single().getString("session"))
++    }
++    @Test fun occupiedDestinationRefusesPersonMove() {
++        seatIn("tb","sb",1);denied("SECTOR_SEAT_OCCUPIED"){command("FLOOR_MOVE",payload("PERSON_ONLY"))};assertEquals(2,totalPeople())
++    }
++    @Test fun linesToOccupiedPlaceRequireExplicitConfirmation() {
++        order("o1");seatIn("tb","sb",1);val frozen=payload("LINES_ONLY",selected=listOf("o1"))
++        denied("FLOOR_MOVE_MERGE_CONFIRM"){command("FLOOR_MOVE",frozen)}
++        command("FLOOR_MOVE",frozen.put("mergeConfirmed",true));assertEquals(2,totalPeople());assertTrue(present(seat("sb","B1")))
++    }
++    @Test fun duplicateSelectedIdsRefused() {
++        order("o1");denied("SECTOR_LINES"){command("FLOOR_MOVE",payload("LINES_ONLY",selected=listOf("o1","o1")))}
++    }
++    @Test fun repeatedOperationIsIdempotent() {
++        order("o1");val frozen=payload("PERSON_ALL");val op=newId();val first=command("FLOOR_MOVE",frozen,op);val again=command("FLOOR_MOVE",frozen,op)
++        assertEquals(canonicalJson(first),canonicalJson(again));assertEquals(1,totalPeople());assertEquals(1,repo.sectorView().catalogRows("orders").size)
++    }
++    @Test fun sameWholeTableGroupAllowsMove() {
++        val view=repo.sectorView();val docs=view.catalogRows("documents");val sessions=view.catalogRows("sessions")
++        repo.createFloorTableGroup(newId(),"g","Amis",0,listOf(floorSelection(docs.single {it.getString("id")=="ta"},sessions),floorSelection(docs.single {it.getString("id")=="tb"},sessions)),"Groupe test")
++        order("o1");command("FLOOR_MOVE",payload("PERSON_ALL"));assertEquals(1,totalPeople());assertEquals(1,repo.sectorView().catalogRows("groups").size)
++    }
++    @Test fun differentGroupBoundaryRollsBackNewTargetSession() {
++        val view=repo.sectorView();val docs=view.catalogRows("documents");val sessions=view.catalogRows("sessions")
++        repo.createFloorTableGroup(newId(),"g","Amis",0,listOf(floorSelection(docs.single {it.getString("id")=="ta"},sessions),floorSelection(docs.single {it.getString("id")=="tb"},sessions)),"Groupe test")
++        denied("FLOOR_MOVE_GROUP_BOUNDARY"){command("FLOOR_MOVE",payload("PERSON_ONLY","tc"))}
++        assertTrue(repo.sectorView().catalogRows("sessions").none {it.catalogText("table_id")=="tc"})
++    }
++    @Test fun legacyFloorMoveCannotBypassExplicitMode() {
++        denied("FLOOR_MOVE_USE_PLAN"){command("MOVE",json("session" to "sa","target" to "unknown","orders" to JSONArray()))}
++    }
++}
+--- C34/android-client/app/src/androidTest/java/cm/multicommerce/client/SectorRepositoryTest.kt
++++ C5/android-client/app/src/androidTest/java/cm/multicommerce/client/SectorRepositoryTest.kt
+@@ -51,7 +51,7 @@
+  @Test fun seatServedWalksKitchenRoute(){floorTable("tableA","A");seatIn("tableA","floor-session",3);seatOrder("k-order","floor-session","A3","KITCHEN");command("SEAT_SERVED",json("session" to "floor-session","seat" to "A3"));assertEquals("SERVED",repo.sectorView().catalogRows("orders").single().getString("status"));assertEquals("SERVED",floorSeat("floor-session","A3").getString("status"))}
+  @Test fun seatOutRefusedWithOpenOrders(){floorTable("tableA","A");seatIn("tableA","floor-session",1);seatOrder("o1","floor-session","A1");denied("SECTOR_SEAT_HAS_ORDERS"){command("SEAT_OUT",json("session" to "floor-session","seat" to "A1"))}}
+  @Test fun seatOutReleasesAndKeepsSessionOpen(){floorTable("tableA","A");seatIn("tableA","floor-session",1);seatIn("tableA","floor-session",2);command("SEAT_OUT",json("session" to "floor-session","seat" to "A1"));assertEquals("DONE",floorSeat("floor-session","A1").getString("status"));val session=repo.sectorView().catalogRows("sessions").single();assertEquals("OPEN",session.getString("status"));assertEquals(1,session.getInt("people"))}
+- @Test fun groupBillsAcrossTwoTablesInOneGesture(){floorTable("tableA","A");floorTable("tableB","B",fx=0.1,fy=0.2);seatIn("tableA","sa",1);seatIn("tableB","sb",1);seatOrder("ga","sa","A1");seatOrder("gb","sb","B1");command("SEAT_SERVED",json("session" to "sa","seat" to "A1"));command("SEAT_SERVED",json("session" to "sb","seat" to "B1"));command("GROUP_CREATE",json("id" to "g1","label" to "Groupe 1","color" to 0,"members" to JSONArray(listOf(json("session" to "sa","seat" to "A1"),json("session" to "sb","seat" to "B1")))));assertEquals(1,repo.sectorView().catalogRows("groups").size);val result=command("GROUP_PAY",json("group" to "g1","payer" to "Groupe 1","payments" to JSONArray(listOf(json("method" to "CASH","amount" to 2000)))));assertEquals(2000L,result.getLong("total"));assertEquals(2,result.getJSONArray("sales").length());assertEquals(2,repo.snapshot().invoices.size);assertEquals("DONE",floorSeat("sa","A1").getString("status"));assertEquals("DONE",floorSeat("sb","B1").getString("status"));assertTrue(repo.sectorView().catalogRows("groups").isEmpty());assertTrue(repo.sectorView().catalogRows("sessions").all {it.getString("status")=="CLOSED"})}
++ @Test fun groupBillsAcrossTwoTablesInOneGesture(){floorTable("tableA","A");floorTable("tableB","B",fx=0.1,fy=0.2);seatIn("tableA","sa",1);seatIn("tableB","sb",1);seatOrder("ga","sa","A1");seatOrder("gb","sb","B1");command("SEAT_SERVED",json("session" to "sa","seat" to "A1"));command("SEAT_SERVED",json("session" to "sb","seat" to "B1"));command("GROUP_CREATE",json("id" to "g1","label" to "Groupe 1","color" to 0,"members" to JSONArray(listOf(json("session" to "sa","seat" to "A1"),json("session" to "sb","seat" to "B1")))));assertEquals(1,repo.sectorView().catalogRows("groups").size);val result=command("GROUP_PAY",json("group" to "g1","payer" to "Groupe 1","payments" to JSONArray(listOf(json("method" to "CASH","amount" to 2000)))));assertEquals(2000L,result.getLong("total"));assertTrue(result.has("sale"));assertEquals(1,repo.snapshot().invoices.size);assertEquals("DONE",floorSeat("sa","A1").getString("status"));assertEquals("DONE",floorSeat("sb","B1").getString("status"));assertTrue(repo.sectorView().catalogRows("groups").isEmpty());assertTrue(repo.sectorView().catalogRows("sessions").all {it.getString("status")=="CLOSED"})}
+  @Test fun groupRequiresTwoSeatsAndExclusivity(){floorTable("tableA","A");floorTable("tableB","B",fx=0.1,fy=0.2);seatIn("tableA","sa",1);seatIn("tableA","sa",2);seatIn("tableB","sb",1);denied("SECTOR_GROUP_MEMBERS"){command("GROUP_CREATE",json("id" to "g0","label" to "Groupe 0","color" to 0,"members" to JSONArray(listOf(json("session" to "sa","seat" to "A1")))))};command("GROUP_CREATE",json("id" to "g1","label" to "Groupe 1","color" to 1,"members" to JSONArray(listOf(json("session" to "sa","seat" to "A1"),json("session" to "sb","seat" to "B1")))));denied("SECTOR_GROUP_ALREADY"){command("GROUP_CREATE",json("id" to "g2","label" to "Groupe 2","color" to 2,"members" to JSONArray(listOf(json("session" to "sa","seat" to "A1"),json("session" to "sa","seat" to "A2")))))};command("GROUP_DISSOLVE",json("group" to "g1"));assertTrue(repo.sectorView().catalogRows("groups").isEmpty())}
+- @Test fun moveCarriesSeatRecordAndOrders(){floorTable("tableA","A");floorTable("tableB","B",fx=0.1,fy=0.2);seatIn("tableA","sa",1);seatOrder("mv","sa","A1");val installed=floorSeat("sa","A1").getString("installed_at");seatIn("tableB","sb",1);command("MOVE",json("session" to "sa","target" to "sb","people" to 1,"seatFrom" to "A1","seat" to "B3","orders" to JSONArray(listOf("mv"))));val order=repo.sectorView().catalogRows("orders").single();assertEquals("sb",order.getString("session"));assertEquals("B3",order.getString("seat"));val source=floorSeat("sa","A1");assertEquals("DONE",source.getString("status"));assertEquals("sb",JSONObject(source.getString("data")).getString("movedTo"));val dest=floorSeat("sb","B3");assertEquals("ORDERED",dest.getString("status"));assertEquals(installed,dest.getString("installed_at"))}
++ @Test fun legacyFloorMoveRequiresExplicitPlanCommand(){floorTable("tableA","A");seatIn("tableA","sa",1);denied("FLOOR_MOVE_USE_PLAN"){command("MOVE",json("session" to "sa","target" to "unknown","orders" to JSONArray()))}}
+ }
+--- C34/android-client/app/src/main/java/cm/multicommerce/client/FloorMovePolicy.java
++++ C5/android-client/app/src/main/java/cm/multicommerce/client/FloorMovePolicy.java
+@@ -0,0 +1,30 @@
++package cm.multicommerce.client;
++import java.util.*;
++/** Pure move semantics; the repository owns authorization, transaction and persistence. */
++public final class FloorMovePolicy {
++ private FloorMovePolicy(){}
++ public enum Mode { PERSON_ONLY, PERSON_ALL, LINES_ONLY }
++ private static void rule(boolean ok,String code){if(!ok)throw new IllegalArgumentException(code);}
++ public static Mode mode(String text){try{return Mode.valueOf(text);}catch(RuntimeException e){throw new IllegalArgumentException("FLOOR_MOVE_MODE");}}
++ public static boolean person(String mode){return mode(mode)!=Mode.LINES_ONLY;}
++ public static List<String> select(String mode,List<String> active,List<String> chosen,boolean sourcePerson){
++  Mode m=mode(mode);rule(active.size()<=100&&new HashSet<>(active).size()==active.size(),"SECTOR_LINES");
++  rule(chosen.size()<=100&&new HashSet<>(chosen).size()==chosen.size(),"SECTOR_LINES");
++  rule(new HashSet<>(active).containsAll(chosen),"SECTOR_ORDER_CHANGED");
++  if(m!=Mode.LINES_ONLY)rule(sourcePerson,"FLOOR_MOVE_NO_PERSON");
++  if(m==Mode.PERSON_ONLY){rule(chosen.isEmpty(),"FLOOR_MOVE_SELECTION");return Collections.emptyList();}
++  if(m==Mode.PERSON_ALL){rule(chosen.size()==active.size()&&new HashSet<>(chosen).equals(new HashSet<>(active)),"FLOOR_MOVE_SELECTION");return new ArrayList<>(active);}
++  rule(!chosen.isEmpty(),"FLOOR_MOVE_SELECTION");return new ArrayList<>(chosen);
++ }
++ public static void destination(boolean movePerson,boolean occupied,boolean hasOrders,boolean mergeConfirmed){
++  if(movePerson)rule(!occupied&&!hasOrders,"SECTOR_SEAT_OCCUPIED");
++  else if(occupied||hasOrders)rule(mergeConfirmed,"FLOOR_MOVE_MERGE_CONFIRM");
++ }
++ public static void group(String source,String target){rule(Objects.equals(source,target),"FLOOR_MOVE_GROUP_BOUNDARY");}
++ public static void snapshot(Map<String,Long> expected,Map<String,Long> actual){rule(expected.equals(actual),"FLOOR_MOVE_CHANGED");}
++ public static String state(boolean person,List<String> activeStatuses){
++  if(activeStatuses.isEmpty())return person?"SEATED":"DONE";
++  for(String status:activeStatuses)rule(Arrays.asList("ORDERED","PREPARING","READY","SERVED").contains(status),"SECTOR_ORDER_CHANGED");
++  return activeStatuses.stream().allMatch("SERVED"::equals)?"SERVED":"ORDERED";
++ }
++}
+--- C34/android-client/app/src/main/java/cm/multicommerce/client/FloorPlanScreens.kt
++++ C5/android-client/app/src/main/java/cm/multicommerce/client/FloorPlanScreens.kt
+@@ -366,10 +366,10 @@
+     val moveTarget = ui.floorMove
+     if (moveTarget != null) {
+         val table = tables.firstOrNull { it.optString("id") == moveTarget.first }
+-        if (table != null) FloorMoveDialog(
+-            ui = ui, sourceTable = table, seatNo = moveTarget.second, tables = tables,
+-            sessionByTable = sessionByTable, seatByKey = seatByKey, orders = orders,
+-            actorId = actorId, busy = busy, runSector = runSector
++        if (table != null) FloorServiceMoveDialog(
++            sourceTable=table,seatNo=moveTarget.second,tables=tables,sessionByTable=sessionByTable,
++            seatByKey=seatByKey,orders=orders,groups=groups,busy=busy,supplyName=supplyName,
++            onDismiss={ui.floorMove=null},onMove={payload ->runSector("FLOOR_MOVE",payload)}
+         ) else ui.floorMove = null
+     }
+     manualChair?.let {source ->
+@@ -956,6 +956,7 @@
+     val servedLines = seatLines.filter { it.optString("status") == "SERVED" }
+     val pendingLines = seatLines.filter { it.optString("status") in listOf("ORDERED", "PREPARING", "READY") }
+     val total = FloorPlanLogic.seatTotal(sessionOrders.floorOrders(), seat)
++    val personPresent=record!=null && record.optString("status")!="DONE" && record.floorData().optBoolean("personPresent",true)
+     val group = if (sessionId == null) null else (groupByKey[sessionId + "|" + seat] ?: groupByKey[sessionId+"|"])
+     val groupServedLines = if (group == null) emptyList() else {
+         val members = group.optJSONArray("members") ?: JSONArray()
+@@ -1000,6 +1001,7 @@
+                         Text(moneyText(total), fontWeight = FontWeight.Bold)
+                     }
+                 }
++                if(record!=null && !personPresent && seatLines.isNotEmpty())Text("Aucune personne installée ici. Des consommations restent à régler ou à transférer ; la place n’est pas encore libérée.",color=MaterialTheme.colorScheme.tertiary,style=MaterialTheme.typography.bodySmall)
+                 if (canServe) {
+                     Spacer(Modifier.height(12.dp))
+                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+@@ -1016,7 +1018,7 @@
+                                 // déplacement vers une autre table doit
+                                 // être proposé dès qu'un client est assis,
+                                 // pas seulement après sa première commande.
+-                                if (record != null) TextButton(enabled = !busy, onClick = { ui.floorSeat = null; ui.floorMove = table.optString("id") to seatNo }) { Text("Déplacer vers une autre table") }
++                                if (record != null) TextButton(enabled = !busy, onClick = { ui.floorSeat = null; ui.floorMove = table.optString("id") to seatNo }) { Text("Déplacer la personne / les consommations") }
+                             }
+                             else -> {
+                                 if (pendingLines.isNotEmpty()) Button(enabled = !busy, onClick = {
+@@ -1029,7 +1031,7 @@
+                                 else if (servedLines.isNotEmpty() && session != null) Button(enabled = !busy, onClick = {
+                                     ui.floorSeat = null; openPay(session, servedLines, seat)
+                                 }, modifier = Modifier.fillMaxWidth()) { Text(if (pendingLines.isEmpty()) "Il a fini et il a payé" else "Régler les lignes servies") }
+-                                TextButton(enabled = !busy, onClick = { ui.floorSeat = null; ui.floorMove = table.optString("id") to seatNo }) { Text("Déplacer vers une autre table") }
++                                TextButton(enabled = !busy, onClick = { ui.floorSeat = null; ui.floorMove = table.optString("id") to seatNo }) { Text("Déplacer la personne / les consommations") }
+                                 if (group != null) TextButton(enabled = !busy, onClick = {
+                                     runSector("GROUP_DISSOLVE", JSONObject().put("group", group.optString("id"))); ui.floorSeat = null
+                                 }) { Text("Dissoudre le groupe") }
+@@ -1073,70 +1075,6 @@
+     )
+ }
+ 
+-@Composable
+-private fun FloorMoveDialog(
+-    ui: SectorWorkspace,
+-    sourceTable: JSONObject,
+-    seatNo: Int,
+-    tables: List<JSONObject>,
+-    sessionByTable: Map<String, JSONObject>,
+-    seatByKey: Map<String, JSONObject>,
+-    orders: List<JSONObject>,
+-    actorId: String,
+-    busy: Boolean,
+-    runSector: (String, JSONObject) -> Unit
+-) {
+-    val sourceSession = sessionByTable[sourceTable.optString("id")]
+-    if (sourceSession == null) { ui.floorMove = null; return }
+-    val sourceSeat = FloorPlanLogic.seatLabel(sourceTable.optString("label"), seatNo)
+-    val activeIds = orders.filter { it.optString("session") == sourceSession.optString("id") && it.optString("seat") == sourceSeat && it.optString("status") != "PAID" && it.optString("status") != "CANCELLED" }.map { it.optString("id") }
+-    var destTableId by remember { mutableStateOf<String?>(null) }
+-    var destSeatNo by remember { mutableStateOf<Int?>(null) }
+-    val destTable = tables.firstOrNull { it.optString("id") == destTableId }
+-    val destSession = destTable?.let { sessionByTable[it.optString("id")] }
+-    val destCapacity = destTable?.floorData()?.optInt("capacity", 0)?.coerceIn(1, 24) ?: 0
+-    val destLabel = destTable?.optString("label") ?: ""
+-    fun destSeatFree(no: Int): Boolean {
+-        val destSessionId = destSession?.optString("id") ?: return true
+-        val seat = FloorPlanLogic.seatLabel(destLabel, no)
+-        val record = seatByKey[destSessionId + "|" + seat]
+-        if (record != null && record.optString("status") != "DONE") return false
+-        return orders.none { it.optString("session") == destSessionId && it.optString("seat") == seat && it.optString("status") != "PAID" && it.optString("status") != "CANCELLED" }
+-    }
+-    OpalineDialog(
+-        onDismissRequest = { ui.floorMove = null },
+-        title = { Text("Déplacer la place $sourceSeat") },
+-        text = {
+-            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+-                Text("Table d'arrivée", fontWeight = FontWeight.SemiBold)
+-                Spacer(Modifier.height(6.dp))
+-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+-                    tables.filter { it.optString("id") != sourceTable.optString("id") }.forEach { candidate ->
+-                        OpalineFilterChip(selected = destTableId == candidate.optString("id"), enabled = !busy, onClick = { destTableId = candidate.optString("id"); destSeatNo = null }, label = { Text(candidate.optString("label")) })
+-                    }
+-                }
+-                if (destTable != null) {
+-                    Spacer(Modifier.height(10.dp))
+-                    Text("Place d'arrivée", fontWeight = FontWeight.SemiBold)
+-                    Spacer(Modifier.height(6.dp))
+-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+-                        (1..destCapacity).filter { destSeatFree(it) }.forEach { no ->
+-                            OpalineFilterChip(selected = destSeatNo == no, enabled = !busy, onClick = { destSeatNo = no }, label = { Text(FloorPlanLogic.seatLabel(destLabel, no)) })
+-                        }
+-                    }
+-                }
+-            }
+-        },
+-        confirmButton = {
+-            Button(enabled = !busy && destTable != null && destSeatNo != null, onClick = {
+-                val targetSessionId = destSession?.optString("id") ?: newId()
+-                runSector("MOVE", JSONObject().put("targetTable",destTable!!.optString("id")).put("targetSeatNo",destSeatNo!!).put("session", sourceSession.optString("id")).put("target", targetSessionId).put("people", 1).put("seatFrom", sourceSeat).put("seat", FloorPlanLogic.seatLabel(destLabel, destSeatNo!!)).put("orders", JSONArray(activeIds)))
+-                ui.floorMove = null
+-            }) { Text("Déplacer") }
+-        },
+-        dismissButton = { TextButton(onClick = { ui.floorMove = null }) { Text("Annuler") } }
+-    )
+-}
+ 
+ @Composable
+ private fun FloorGeneratorDialog(initialZone: String, busy: Boolean, onDismiss: () -> Unit, onGenerate: (String, Int, Boolean, Int) -> Unit) {
+--- C34/android-client/app/src/main/java/cm/multicommerce/client/FloorServiceMoveDialog.kt
++++ C5/android-client/app/src/main/java/cm/multicommerce/client/FloorServiceMoveDialog.kt
+@@ -0,0 +1,144 @@
++package cm.multicommerce.client
++
++import androidx.compose.foundation.layout.*
++import androidx.compose.foundation.rememberScrollState
++import androidx.compose.foundation.verticalScroll
++import androidx.compose.material3.*
++import androidx.compose.runtime.*
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.text.font.FontWeight
++import androidx.compose.ui.unit.dp
++import org.json.JSONArray
++import org.json.JSONObject
++
++private fun moveData(row: JSONObject?)=runCatching {JSONObject(row?.optString("data").orEmpty().ifBlank {"{}"})}.getOrDefault(JSONObject())
++private fun movePerson(row: JSONObject?)=row!=null && row.optString("status")!="DONE" && moveData(row).optBoolean("personPresent",true)
++private fun moveRows(rows: List<JSONObject>,session: String?,seat: String)=rows.filter {it.optString("session")==session && it.optString("seat")==seat && it.optString("status") !in setOf("PAID","CANCELLED")}
++private fun moveSnapshot(rows: List<JSONObject>)=JSONArray(rows.map {JSONObject().put("id",it.getString("id")).put("revision",it.getLong("revision"))})
++
++/** Review freezes a payload. Repository rechecks all revisions before any change commits. */
++@OptIn(ExperimentalLayoutApi::class)
++@Composable fun FloorServiceMoveDialog(sourceTable: JSONObject,seatNo: Int,tables: List<JSONObject>,
++    sessionByTable: Map<String,JSONObject>,seatByKey: Map<String,JSONObject>,orders: List<JSONObject>,groups: List<JSONObject>,
++    busy: Boolean,supplyName: (String)->String,onDismiss: ()->Unit,onMove: (JSONObject)->Unit) {
++    val sourceId=sourceTable.optString("id")
++    val sourceSession=sessionByTable[sourceId]
++    if(sourceSession==null){LaunchedEffect(Unit){onDismiss()};return}
++    val sourceSeat=FloorPlanLogic.seatLabel(sourceTable.optString("label"),seatNo)
++    // Freeze the source when the dialog opens. Do not silently include a later order.
++    val frozenSource=remember(sourceId,seatNo){JSONObject(sourceSession.toString())}
++    val frozenTable=remember(sourceId,seatNo){JSONObject(sourceTable.toString())}
++    val sourceRecord=remember(sourceId,seatNo){seatByKey[frozenSource.optString("id")+"|"+sourceSeat]?.let {JSONObject(it.toString())}}
++    val sourceLines=remember(sourceId,seatNo){moveRows(orders,frozenSource.optString("id"),sourceSeat).map {JSONObject(it.toString())}}
++    val personPresent=movePerson(sourceRecord)
++    var mode by remember(sourceId,seatNo){mutableStateOf(if(personPresent)"PERSON_ONLY" else "LINES_ONLY")}
++    val chosen=remember(sourceId,seatNo){mutableStateListOf<String>()}
++    var targetId by remember {mutableStateOf("")}
++    var targetNo by remember {mutableStateOf<Int?>(null)}
++    var merge by remember {mutableStateOf(false)}
++    var reason by remember {mutableStateOf("")}
++    var review by remember {mutableStateOf<JSONObject?>(null)}
++    val target=tables.firstOrNull {it.optString("id")==targetId}
++    val targetSession=target?.let {sessionByTable[it.optString("id")]}
++    val targetSeat=if(target!=null && targetNo!=null)FloorPlanLogic.seatLabel(target.optString("label"),targetNo!!) else ""
++    val targetRecord=seatByKey[targetSession?.optString("id").orEmpty()+"|"+targetSeat]
++    val targetLines=moveRows(orders,targetSession?.optString("id"),targetSeat)
++    val personMoves=mode!="LINES_ONLY"
++    val selected=when(mode){"PERSON_ONLY"->emptyList();"PERSON_ALL"->sourceLines;else->sourceLines.filter {it.optString("id") in chosen}}
++    val remaining=sourceLines.filter {line ->selected.none {it.optString("id")==line.optString("id")}}
++    val targetBusy=movePerson(targetRecord)||targetLines.isNotEmpty()
++    fun groupId(session: String?,seat: String): String? {
++        if(session==null)return null
++        return groups.firstOrNull {group ->
++            val members=group.optJSONArray("members") ?: JSONArray()
++            (0 until members.length()).any {i ->val member=members.getJSONObject(i);member.optString("session")==session && (member.optString("seat")==seat || (member.optString("seat").isBlank() && (group.optJSONArray("tableMembers")?.length() ?: 0)>0))}
++        }?.optString("id")
++    }
++    val boundary=target!=null && targetNo!=null && groupId(frozenSource.optString("id"),sourceSeat)!=groupId(targetSession?.optString("id"),targetSeat)
++    val samePlace=targetId==sourceId && targetNo==seatNo
++    val valid=target!=null && targetNo!=null && !samePlace && !boundary && reason.isNotBlank() && sourceLines.size<=100 &&
++        (!personMoves || personPresent) && (mode!="LINES_ONLY" || selected.isNotEmpty()) &&
++        (if(personMoves)!targetBusy else !targetBusy||merge)
++    fun label(value: String)=when(value){"PERSON_ONLY"->"Personne seule";"PERSON_ALL"->"Personne et toutes ses consommations";else->"Lignes sélectionnées uniquement"}
++    fun amount(rows: List<JSONObject>)=rows.sumOf {lineAmount(it.optLong("quantity"),it.optLong("price"))}
++    OpalineDialog(onDismissRequest={if(!busy)onDismiss()},title={Text(if(review==null)"Déplacer depuis $sourceSeat" else "Vérifier le déplacement")},text={
++        Column(Modifier.fillMaxWidth().heightIn(max=580.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
++            if(review==null) {
++                Text("Que souhaitez-vous déplacer ?",fontWeight=FontWeight.SemiBold)
++                listOf("PERSON_ONLY","PERSON_ALL","LINES_ONLY").forEach {value ->
++                    Row(Modifier.fillMaxWidth()) {
++                        RadioButton(selected=mode==value,enabled=!busy && (value=="LINES_ONLY"||personPresent),onClick={mode=value;chosen.clear();merge=false;targetNo=null})
++                        TextButton(enabled=!busy && (value=="LINES_ONLY"||personPresent),onClick={mode=value;chosen.clear();merge=false;targetNo=null}){Text(label(value))}
++                    }
++                }
++                Text(when(mode){"PERSON_ONLY"->"La personne change de place. Toutes ses consommations restent à l’origine et devront y être réglées ou transférées ensuite.";"PERSON_ALL"->"La personne et toutes les lignes non réglées changent de place. Les lignes payées ou annulées restent dans l’historique.";else->"Seules les lignes cochées changent de place. Aucune personne ne se déplace. Une ligne est transférée en entier, sans fractionnement de quantité."},style=MaterialTheme.typography.bodySmall)
++                if(!personPresent)Text("Aucune personne installée à cette place. Seul le transfert de lignes est disponible.")
++                if(mode=="LINES_ONLY") {
++                    Text("Consommations à transférer",fontWeight=FontWeight.SemiBold)
++                    sourceLines.forEach {line ->
++                        Row(Modifier.fillMaxWidth()) {
++                            Checkbox(checked=line.optString("id") in chosen,enabled=!busy,onCheckedChange={checked ->val id=line.optString("id");if(checked){if(id !in chosen)chosen.add(id)}else chosen.remove(id)})
++                            Column(Modifier.weight(1f)) {
++                                Text(supplyName(line.optString("supply"))+" × "+qtyText(line.optLong("quantity")))
++                                Text(line.optString("status")+" · "+moneyText(lineAmount(line.optLong("quantity"),line.optLong("price"))),style=MaterialTheme.typography.bodySmall)
++                            }
++                        }
++                    }
++                    if(sourceLines.isEmpty())Text("Aucune ligne non réglée à transférer.")
++                }
++                if(sourceLines.size>100)Text("Plus de 100 lignes : ce déplacement dépasse la limite de cette version.",color=MaterialTheme.colorScheme.error)
++                HorizontalDivider()
++                CatalogChoice(CatalogField("Table d’arrivée",choices=tables.map {it.optString("id") to it.optString("label")}),targetId,{targetId=it;targetNo=null;merge=false},!busy)
++                if(target!=null) {
++                    val capacity=moveData(target).optInt("capacity",0).coerceIn(0,24)
++                    Text("Place d’arrivée",fontWeight=FontWeight.SemiBold)
++                    FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
++                        (1..capacity).filter {targetId!=sourceId||it!=seatNo}.forEach {no ->
++                            val seat=FloorPlanLogic.seatLabel(target.optString("label"),no)
++                            val record=seatByKey[targetSession?.optString("id").orEmpty()+"|"+seat]
++                            val occupied=movePerson(record)||moveRows(orders,targetSession?.optString("id"),seat).isNotEmpty()
++                            OpalineFilterChip(selected=targetNo==no,enabled=!busy && (!personMoves||!occupied),onClick={targetNo=no;merge=false},label={Text(seat+if(occupied)" · en cours" else "")})
++                        }
++                    }
++                    if(capacity==0)Text("Cette table n’a aucune place pour cette séance.")
++                }
++                if(mode=="LINES_ONLY" && targetBusy)Row {
++                    Checkbox(checked=merge,enabled=!busy,onCheckedChange={merge=it})
++                    Text("Je confirme l’ajout de ces lignes à une place déjà en cours. Son occupant ne change pas.",modifier=Modifier.weight(1f))
++                }
++                if(boundary)Text("Les places n’appartiennent pas à la même addition de groupe. Dissolvez le groupe concerné avant de transférer entre payeurs différents.",color=MaterialTheme.colorScheme.error)
++                OpalineField(reason,{reason=it.take(500)},"Motif du déplacement")
++                Text("À transférer : ${selected.size} ligne(s) · ${moneyText(amount(selected))}. À laisser : ${remaining.size} ligne(s) · ${moneyText(amount(remaining))}.",style=MaterialTheme.typography.bodySmall)
++            } else {
++                val frozen=review!!
++                Text(label(frozen.getString("mode")),fontWeight=FontWeight.Bold)
++                Text("${frozen.getString("seatFrom")} → ${frozen.getString("seat")}")
++                Text(if(frozen.getString("mode")=="LINES_ONLY")"Aucune personne déplacée." else "Une personne déplacée ; aucun changement du nombre total de personnes.")
++                Text("Lignes transférées : ${frozen.getJSONArray("orders").length()} · ${frozen.getString("summaryMoved")}")
++                val names=frozen.getJSONArray("summaryLines")
++                for(i in 0 until names.length())Text("• "+names.getString(i),style=MaterialTheme.typography.bodySmall)
++                Text("Restent à l’origine : ${frozen.getString("summaryRemaining")}")
++                Text("Motif : ${frozen.getString("reason")}")
++                Text("Les prix, quantités, états de préparation et mouvements de stock ne changent pas. Une modification depuis la sélection entraînera un refus et une nouvelle vérification.",style=MaterialTheme.typography.bodySmall)
++            }
++        }
++    },confirmButton={Button(enabled=!busy && (review!=null||valid),onClick={
++        if(review!=null){val payload=JSONObject(review.toString());onMove(payload);onDismiss()}
++        else if(valid) {
++            val dest=target!!;val sourceSid=frozenSource.getString("id")
++            review=JSONObject().put("mode",mode).put("session",sourceSid).put("sourceRevision",frozenSource.getLong("revision"))
++                .put("sourceTable",frozenTable.getString("id")).put("sourceTableRevision",frozenTable.getLong("revision"))
++                .put("seatFrom",sourceSeat).put("sourceSeatRevision",sourceRecord?.optLong("revision") ?: -1L)
++                .put("sourceOrders",moveSnapshot(sourceLines)).put("orders",JSONArray(selected.map {it.getString("id")}))
++                .put("targetTable",dest.getString("id")).put("targetTableRevision",dest.getLong("revision"))
++                .put("targetSession",targetSession?.optString("id") ?: JSONObject.NULL).put("targetRevision",targetSession?.optLong("revision") ?: -1L)
++                .put("seat",targetSeat).put("targetSeatRevision",targetRecord?.optLong("revision") ?: -1L)
++                .put("targetOrders",moveSnapshot(targetLines)).put("mergeConfirmed",merge).put("reason",reason.trim())
++                .put("sourceGroup",groupId(sourceSid,sourceSeat) ?: JSONObject.NULL).put("targetGroup",groupId(targetSession?.optString("id"),targetSeat) ?: JSONObject.NULL)
++                .put("summaryLines",JSONArray(selected.map {supplyName(it.optString("supply"))+" × "+qtyText(it.optLong("quantity"))}))
++                .put("summaryMoved",moneyText(amount(selected))).put("summaryRemaining","${remaining.size} ligne(s) · ${moneyText(amount(remaining))}")
++        }
++    }){Text(if(review==null)"Vérifier" else "Confirmer le déplacement")}},dismissButton={
++        Row {if(review!=null)TextButton(enabled=!busy,onClick={review=null}){Text("Modifier")};TextButton(enabled=!busy,onClick=onDismiss){Text("Annuler")}}
++    })
++}
+--- C34/android-client/app/src/main/java/cm/multicommerce/client/LocalCommerce.kt
++++ C5/android-client/app/src/main/java/cm/multicommerce/client/LocalCommerce.kt
+@@ -195,7 +195,7 @@
+         val row=one("SELECT * FROM sector_sessions WHERE store=? AND id=?",actor.store,sessionId) ?: return
+         if(row["status"]!="OPEN")return
+         val data=JSONObject(row.getValue("data")!!);if(!data.optBoolean("floor"))return
+-        val active=scalar("SELECT COUNT(*) FROM sector_seats WHERE session=? AND status<>'DONE'",sessionId).toInt()
++        val active=rows("SELECT * FROM sector_seats WHERE session=? AND status<>'DONE'",sessionId).count {floorSeatHasPerson(it)}
+         val group=data.optInt("groupPeople",0)
+         val unsettled=scalar("SELECT COUNT(*) FROM sector_orders WHERE session=? AND status NOT IN ('PAID','CANCELLED')",sessionId)
+         if(active==0 && group==0 && unsettled==0L && tableGroup(sessionId)==null){write("UPDATE sector_sessions SET status='CLOSED',closed=?,revision=revision+1 WHERE id=?",at,sessionId);return}
+@@ -206,7 +206,7 @@
+         val row=seatRow(session,seat)
+         when {
+             row==null->write("INSERT INTO sector_seats VALUES(?,?,?,?,?,?,?,?,?,?)",session,seat,"ORDERED",at,at,null,null,null,0,json("source" to "ORDER").toString())
+-            row["status"]=="DONE"->write("UPDATE sector_seats SET status='ORDERED',installed_at=?,taken_at=?,served_at=NULL,paid_at=NULL,sale=NULL,revision=revision+1 WHERE session=? AND seat=?",at,at,session,seat)
++            row["status"]=="DONE"->write("UPDATE sector_seats SET status='ORDERED',installed_at=?,taken_at=?,served_at=NULL,paid_at=NULL,sale=NULL,data=?,revision=revision+1 WHERE session=? AND seat=?",at,at,JSONObject(row.getValue("data")!!).put("personPresent",true).toString(),session,seat)
+             row["status"]=="SEATED"->write("UPDATE sector_seats SET status='ORDERED',taken_at=?,revision=revision+1 WHERE session=? AND seat=?",at,session,seat)
+             row["status"]=="SERVED"->write("UPDATE sector_seats SET status='ORDERED',revision=revision+1 WHERE session=? AND seat=?",session,seat)
+         }
+@@ -319,7 +319,7 @@
+     }
+     @Synchronized fun sectorCommand(op: String,action: String,payload: String): JSONObject {
+         checkRule(payload.length<=64000,"SECTOR_INPUT_TOO_LARGE");val p=JSONObject(payload);val reason=nonblank(p.getString("reason"))
+-        val permission=when(action){"DETAILS","DOCUMENT","YIELD_OBSERVE","YIELD_APPLY"->"catalog.write";"SPLIT","CHECK","PRODUCE","CONTAINER","OFFER","BULK_CHECK","TRACK_MANY"->"stock.hold";"OPEN","ORDER","ORDER_STATE","MOVE","CLOSE","PAY","PACK_SALE","SEAT_IN","SEAT_OUT","SEAT_SERVED","GROUP_CREATE","GROUP_DISSOLVE","GROUP_PAY"->"sale.validate";else->error("SECTOR_ACTION_UNKNOWN")}
++        val permission=when(action){"DETAILS","DOCUMENT","YIELD_OBSERVE","YIELD_APPLY"->"catalog.write";"SPLIT","CHECK","PRODUCE","CONTAINER","OFFER","BULK_CHECK","TRACK_MANY"->"stock.hold";"OPEN","ORDER","ORDER_STATE","MOVE","CLOSE","PAY","PACK_SALE","SEAT_IN","SEAT_OUT","SEAT_SERVED","GROUP_CREATE","GROUP_DISSOLVE","GROUP_PAY","FLOOR_MOVE"->"sale.validate";else->error("SECTOR_ACTION_UNKNOWN")}
+         return command(permission,op,json("sectorAction" to action,"payload" to p)) {at->
+             val result=when(action) {
+                 "DETAILS" -> {
+@@ -501,7 +501,7 @@
+                     val sid=session.getValue("id")!!;val existing=seatRow(sid,seat)
+                     checkRule(existing==null || existing["status"]=="DONE","SECTOR_SEAT_OCCUPIED")
+                     if(existing==null)write("INSERT INTO sector_seats VALUES(?,?,?,?,?,?,?,?,?,?)",sid,seat,"SEATED",at,null,null,null,null,0,json("by" to actor.id).toString())
+-                    else write("UPDATE sector_seats SET status='SEATED',installed_at=?,taken_at=NULL,served_at=NULL,paid_at=NULL,sale=NULL,revision=revision+1 WHERE session=? AND seat=?",at,sid,seat)
++                    else write("UPDATE sector_seats SET status='SEATED',installed_at=?,taken_at=NULL,served_at=NULL,paid_at=NULL,sale=NULL,data=?,revision=revision+1 WHERE session=? AND seat=?",at,JSONObject(existing.getValue("data")!!).put("personPresent",true).toString(),sid,seat)
+                     syncFloorSession(sid,at)
+                     json("session" to sid,"seat" to seat,"table" to tableId)
+                 }
+@@ -576,13 +576,15 @@
+                     }
+                     val outstanding=members.any {m ->scalar("SELECT COUNT(*) FROM sector_orders WHERE store=? AND session=? AND seat=? AND status NOT IN ('PAID','CANCELLED')",actor.store,m.getValue("session")!!,m.getValue("seat")!!)>0L}
+                     val current=one("SELECT * FROM sector_groups WHERE store=? AND id=?",actor.store,gid)!!
+-                    val stillSeated=members.any {m ->seatRow(m.getValue("session")!!,m.getValue("seat")!!)?.get("status")?.let {it!="DONE"} ?: false}
++                    val stillSeated=members.any {m ->floorSeatHasPerson(seatRow(m.getValue("session")!!,m.getValue("seat")!!))}
+                     if(!outstanding && !stillSeated && current["status"]=="OPEN")closeGroup(current,at,json("closedBy" to "GROUP_PAY","sale" to saleId,"invoice" to sold.getString("invoice")))
+                     members.map {it.getValue("session")!!}.distinct().forEach {syncFloorSession(it,at)}
+                     json("group" to gid,"sale" to saleId,"invoice" to sold.getString("invoice"),"total" to total,"remainingOrders" to outstanding,"remainingPeople" to stillSeated)
+                 }
++                "FLOOR_MOVE" -> moveFloorService(op,p,at,reason)
+                 "MOVE" -> {
+                     val source=sectorSession(p.getString("session"))
++                    checkRule(source["table_id"].isNullOrBlank(),"FLOOR_MOVE_USE_PLAN")
+                     checkRule(tableGroup(source.getValue("id")!!)==null && tableGroup(p.getString("target"))==null,"FLOOR_TABLE_GROUP_ACTIVE")
+                     if(p.has("targetTable")) {
+                         val tableId=p.getString("targetTable");val doc=sectorDoc(tableId,"TABLE")
+@@ -595,7 +597,8 @@
+                             write("INSERT INTO sector_sessions VALUES(?,?,?,?,?,?,?,?,?,?)",p.getString("target"),actor.store,tableId,0,actor.id,"OPEN",0,at,null,json("openedBy" to actor.id,"floor" to true).toString())
+                         } else checkRule(current["id"]==p.getString("target"),"SECTOR_SESSION_CHANGED")
+                     }
+-                    val target=sectorSession(p.getString("target"));checkRule(source["id"]!=target["id"],"SECTOR_SAME_SESSION")
++                    val target=sectorSession(p.getString("target"))
++                    checkRule(target["table_id"].isNullOrBlank(),"FLOOR_MOVE_USE_PLAN");checkRule(source["id"]!=target["id"],"SECTOR_SAME_SESSION")
+                     val ids=p.getJSONArray("orders");checkRule(ids.length()<=100,"SECTOR_LINES")
+                     for(i in 0 until ids.length()){val id=ids.getString(i);val row=one("SELECT * FROM sector_orders WHERE store=? AND id=? AND session=? AND status NOT IN ('PAID','CANCELLED')",actor.store,id,p.getString("session")) ?: error("SECTOR_ORDER_CHANGED");write("UPDATE sector_orders SET session=?,seat=?,revision=revision+1 WHERE id=?",p.getString("target"),p.optString("seat"),id)}
+                     val people=p.optInt("people");val sourcePeople=source.getValue("people")!!.toInt();checkRule(people in 0..sourcePeople && target.getValue("people")!!.toInt()+people<=1000,"SECTOR_PEOPLE")
+@@ -793,6 +796,91 @@
+         checkRule(hash==row["sha256"],"SECTOR_PHOTO_CORRUPT");return image
+     }
+     /** Permanent layout only. Live customer movements use the service commands, never these APIs. */
++    private fun floorSeatHasPerson(row: Map<String,String?>?): Boolean = row!=null && row["status"]!="DONE" && JSONObject(row.getValue("data")!!).optBoolean("personPresent",true)
++    private fun floorMoveOrders(session: String,seat: String)=rows("SELECT * FROM sector_orders WHERE store=? AND session=? AND seat=? AND status NOT IN ('PAID','CANCELLED') ORDER BY rowid",actor.store,session,seat)
++    private fun floorMoveExpected(array: JSONArray): Map<String,Long> {
++        checkRule(array.length()<=100,"SECTOR_LINES")
++        val items=array.objects();checkRule(items.map {it.getString("id")}.distinct().size==items.size,"SECTOR_LINES")
++        return items.associate {it.getString("id") to it.getLong("revision")}
++    }
++    private fun floorMoveSeatWrite(session: String,seat: String,person: Boolean,at: String,op: String,
++        installed: String?,source: String,sourceSeat: String,inherit: Map<String,String?>?=null) {
++        val old=seatRow(session,seat);val active=floorMoveOrders(session,seat)
++        val state=FloorMovePolicy.state(person,active.map {it.getValue("status")!!})
++        val data=if(old==null)json() else JSONObject(old.getValue("data")!!)
++        data.put("personPresent",person).put("lastMove",json("operation" to op,"at" to at,"sourceSession" to source,"sourceSeat" to sourceSeat))
++        val firstOrder=active.mapNotNull {it["at"]}.minOrNull()
++        val installedAt=installed ?: old?.get("installed_at") ?: at
++        val taken=if(active.isEmpty())null else old?.takeIf {it["status"]!="DONE"}?.get("taken_at") ?: inherit?.get("taken_at") ?: firstOrder ?: at
++        val served=if(state=="SERVED")old?.takeIf {it["status"]!="DONE"}?.get("served_at") ?: inherit?.get("served_at") ?: at else null
++        if(old==null)write("INSERT INTO sector_seats VALUES(?,?,?,?,?,?,?,?,?,?)",session,seat,state,installedAt,taken,served,null,null,0,data.toString())
++        else write("UPDATE sector_seats SET status=?,installed_at=?,taken_at=?,served_at=?,paid_at=NULL,sale=NULL,data=?,revision=revision+1 WHERE session=? AND seat=?",state,installedAt,taken,served,data.toString(),session,seat)
++    }
++    /** Runs inside sectorCommand's permission-checked, idempotent transaction. */
++    private fun moveFloorService(op: String,p: JSONObject,at: String,reason: String): JSONObject {
++        checkRule(reason.length<=500,"INVALID_TEXT")
++        val mode=p.getString("mode");val movePerson=FloorMovePolicy.person(mode)
++        val source=sectorSession(p.getString("session"));val sourceId=source.getValue("id")!!
++        checkRule(source.getValue("revision")!!.toLong()==p.getLong("sourceRevision"),"SECTOR_REVISION")
++        val sourceDoc=sectorDoc(p.getString("sourceTable"),"TABLE")
++        checkRule(source["table_id"]==sourceDoc["id"] && sourceDoc.getValue("revision")!!.toLong()==p.getLong("sourceTableRevision"),"SECTOR_REVISION")
++        val from=p.getString("seatFrom");checkRule(floorSeatLabel(source,from),"SECTOR_SEAT_RANGE")
++        val sourceSeat=seatRow(sourceId,from)
++        checkRule((sourceSeat?.get("revision")?.toLong() ?: -1L)==p.getLong("sourceSeatRevision"),"FLOOR_MOVE_CHANGED")
++        val sourceLines=floorMoveOrders(sourceId,from)
++        FloorMovePolicy.snapshot(floorMoveExpected(p.getJSONArray("sourceOrders")),sourceLines.associate {it.getValue("id")!! to it.getValue("revision")!!.toLong()})
++        val chosenArray=p.getJSONArray("orders");checkRule(chosenArray.length()<=100,"SECTOR_LINES")
++        val chosen=List(chosenArray.length()){chosenArray.getString(it)}
++        val selected=FloorMovePolicy.select(mode,sourceLines.map {it.getValue("id")!!},chosen,floorSeatHasPerson(sourceSeat))
++        val targetDoc=sectorDoc(p.getString("targetTable"),"TABLE")
++        checkRule(targetDoc.getValue("revision")!!.toLong()==p.getLong("targetTableRevision"),"SECTOR_REVISION")
++        val expectedSession=if(p.isNull("targetSession"))null else p.getString("targetSession")
++        val target=checkedFloorSession(targetDoc,expectedSession,p.getLong("targetRevision"),at)
++        val targetId=target.getValue("id")!!;val to=p.getString("seat")
++        checkRule(sourceId!=targetId || from!=to,"FLOOR_MOVE_SAME_PLACE")
++        checkRule(floorSeatLabel(target,to),"SECTOR_SEAT_RANGE")
++        val targetSeat=seatRow(targetId,to)
++        checkRule((targetSeat?.get("revision")?.toLong() ?: -1L)==p.getLong("targetSeatRevision"),"FLOOR_MOVE_CHANGED")
++        val targetLines=floorMoveOrders(targetId,to)
++        FloorMovePolicy.snapshot(floorMoveExpected(p.getJSONArray("targetOrders")),targetLines.associate {it.getValue("id")!! to it.getValue("revision")!!.toLong()})
++        FloorMovePolicy.destination(movePerson,floorSeatHasPerson(targetSeat),targetLines.isNotEmpty(),p.optBoolean("mergeConfirmed"))
++        val sourceGroup=openGroupOfSeat(sourceId,from)?.get("id");val targetGroup=openGroupOfSeat(targetId,to)?.get("id")
++        checkRule(sourceGroup==(if(p.isNull("sourceGroup"))null else p.getString("sourceGroup")) && targetGroup==(if(p.isNull("targetGroup"))null else p.getString("targetGroup")),"FLOOR_MOVE_CHANGED")
++        FloorMovePolicy.group(sourceGroup,targetGroup)
++        val before=json("sourceSeat" to sourceSeat?.let {mapJson(it)},"targetSeat" to targetSeat?.let {mapJson(it)},"orders" to JSONArray(sourceLines.filter {it["id"] in selected}.map {mapJson(it)}))
++        // Transfer references only: quantities, status, prices, costs and stock movements stay untouched.
++        selected.forEach {id ->
++            val row=sourceLines.first {it["id"]==id}
++            val data=JSONObject(row.getValue("data")!!)
++            val trail=data.optJSONArray("floorMoves") ?: JSONArray()
++            trail.put(json("operation" to op,"at" to at,"fromSession" to sourceId,"fromSeat" to from,"toSession" to targetId,"toSeat" to to,"mode" to mode))
++            data.put("floorMoves",trail)
++            write("UPDATE sector_orders SET session=?,seat=?,data=?,revision=revision+1 WHERE store=? AND id=? AND revision=?",targetId,to,data.toString(),actor.store,id,row.getValue("revision")!!.toLong())
++        }
++        val sourcePerson=floorSeatHasPerson(sourceSeat) && !movePerson
++        val targetPerson=floorSeatHasPerson(targetSeat) || movePerson
++        floorMoveSeatWrite(sourceId,from,sourcePerson,at,op,sourceSeat?.get("installed_at"),sourceId,from)
++        floorMoveSeatWrite(targetId,to,targetPerson,at,op,if(movePerson)sourceSeat?.get("installed_at") else targetSeat?.get("installed_at"),sourceId,from,if(movePerson && selected.isNotEmpty())sourceSeat else null)
++        // Adopt legacy table sessions without double-counting their unassigned people.
++        listOf(sourceId,targetId).distinct().forEach {sid ->
++            val session=sectorSession(sid);val data=JSONObject(session.getValue("data")!!)
++            if(!data.optBoolean("floor")) {
++                val active=rows("SELECT * FROM sector_seats WHERE session=?",sid).count {floorSeatHasPerson(it)}
++                val delta=(if(sid==sourceId)(if(sourcePerson)1 else 0)-(if(floorSeatHasPerson(sourceSeat))1 else 0) else 0)+(if(sid==targetId)(if(targetPerson)1 else 0)-(if(floorSeatHasPerson(targetSeat))1 else 0) else 0)
++                val adjusted=session.getValue("people")!!.toInt()+delta
++                data.put("floor",true).put("groupPeople",(adjusted-active).coerceAtLeast(0))
++                write("UPDATE sector_sessions SET data=?,revision=revision+1 WHERE id=? AND store=?",data.toString(),sid,actor.store)
++            }
++        }
++        // Force a revision change even when only order references moved and headcounts are unchanged.
++        listOf(sourceId,targetId).distinct().forEach {sid ->write("UPDATE sector_sessions SET revision=revision+1 WHERE id=? AND store=?",sid,actor.store)}
++        if(!sourcePerson && floorMoveOrders(sourceId,from).isEmpty())closeGroupIfEmptied(sourceId,from,at)
++        listOf(sourceId,targetId).distinct().forEach {syncFloorSession(it,at)}
++        val result=json("mode" to mode,"personMoved" to movePerson,"ordersMoved" to selected.size,"ordersRemaining" to sourceLines.size-selected.size,"sourceSession" to sourceId,"sourceSeat" to from,"targetSession" to targetId,"targetSeat" to to)
++        log(op,at,sourceId,"FLOOR_SERVICE_MOVED",reason,before,result)
++        return result
++    }
++
+     private fun checkedFloorSession(table: Map<String,String?>,expectedId: String?,expectedRevision: Long,at: String): Map<String,String?> {
+         val current=one("SELECT * FROM sector_sessions WHERE store=? AND table_id=? AND status='OPEN'",actor.store,table.getValue("id")!!)
+         checkRule(current?.get("id")==expectedId,"SECTOR_SESSION_CHANGED")
+--- C34/android-client/app/src/main/java/cm/multicommerce/client/SectorScreens.kt
++++ C5/android-client/app/src/main/java/cm/multicommerce/client/SectorScreens.kt
+@@ -85,6 +85,14 @@
+  "SECTOR_SEAT_RANGE"->"Numéro de place hors de la capacité de la table."
+  "SECTOR_SEAT_CHANGED"->"La place a été modifiée entre-temps ; actualisez le plan."
+  "SECTOR_TABLE_POSITION"->"Position de table invalide sur le plan."
++ "FLOOR_MOVE_MODE"->"Choisissez le type de déplacement."
++ "FLOOR_MOVE_NO_PERSON"->"Aucune personne n’est installée à cette place. Vous pouvez transférer ses lignes uniquement."
++ "FLOOR_MOVE_SELECTION"->"Vérifiez les lignes à transférer pour le mode choisi."
++ "FLOOR_MOVE_CHANGED"->"La place ou ses commandes ont changé. Rouvrez le déplacement et vérifiez à nouveau."
++ "FLOOR_MOVE_GROUP_BOUNDARY"->"Les places relèvent d’additions de groupe différentes. Dissolvez le groupe avant de transférer entre payeurs."
++ "FLOOR_MOVE_MERGE_CONFIRM"->"Confirmez l’ajout de lignes à une place déjà en cours."
++ "FLOOR_MOVE_SAME_PLACE"->"Choisissez une autre place d’arrivée."
++ "FLOOR_MOVE_USE_PLAN"->"Pour une séance de table, utilisez le déplacement depuis une place sur le plan de salle."
+  "FLOOR_SESSION_OCCUPIED"->"Des personnes sont encore installées. Libérez les places avant de clôturer la séance."
+  "FLOOR_TEMP_SEAT_IN_USE"->"Une place à retirer est occupée, liée à un groupe ou porte des commandes. Libérez-la ou déplacez la personne avant de réduire la capacité."
+  "FLOOR_TABLE_GROUP_INVALID"->"Choisissez de deux à douze tables distinctes."
+@@ -174,7 +182,8 @@
+       Text("Séance · ${session.getString("opened")}")
+       if(session.getString("status")=="OPEN" && "sale.validate" in rights){
+        Button(enabled=!busy,onClick={val id=newId();edit("Prendre une commande","ORDER",listOf(supplyField(),field("Quantité","1"),choices("Circuit",listOf("BAR" to "Bar / boisson","KITCHEN" to "Cuisine"),"BAR"),field("Place / groupe","",false),reason()),"Le prix courant est conservé. Les pièces et portions sont détaillées jusqu’à 100 unités pour permettre des payeurs différents. Une boisson ne passe pas par la cuisine."){v->val source=supplies.single {it.getString("id")==v[0]};json("id" to id,"session" to sid,"supply" to v[0],"quantity" to parseQty(v[1]),"price" to source.getLong("price"),"route" to v[2],"seat" to v[3],"reason" to v[4])}}){Text("Ajouter une commande")}
+-       TextButton(enabled=!busy,onClick={edit("Déplacer une personne / des lignes","MOVE",listOf(choices("Séance destination",active.filter {it.getString("id")!=sid}.map {it.getString("id") to it.catalogText("table_id").ifBlank {it.getString("id").take(8)}}),field("Personnes déplacées","0"),field("Place à destination","",false),reason()),"Cochez les lignes à déplacer. Zéro ligne permet de déplacer seulement une personne."){v->json("session" to sid,"target" to v[0],"people" to v[1].toInt(),"seat" to v[2],"orders" to JSONArray(ui.chosen.toList()),"reason" to v[3])}}){Text("Déplacer la sélection")}
++       if(session.catalogText("table_id").isNotBlank())Text("Pour déplacer une personne ou des consommations, sélectionnez sa place sur le plan de salle.",style=MaterialTheme.typography.bodySmall)
++       TextButton(enabled=!busy && session.catalogText("table_id").isBlank(),onClick={edit("Déplacer une personne / des lignes","MOVE",listOf(choices("Séance destination",active.filter {it.getString("id")!=sid}.map {it.getString("id") to it.catalogText("table_id").ifBlank {it.getString("id").take(8)}}),field("Personnes déplacées","0"),field("Place à destination","",false),reason()),"Cochez les lignes à déplacer. Zéro ligne permet de déplacer seulement une personne."){v->json("session" to sid,"target" to v[0],"people" to v[1].toInt(),"seat" to v[2],"orders" to JSONArray(ui.chosen.toList()),"reason" to v[3])}}){Text("Déplacer la sélection")}
+        TextButton(enabled=!busy,onClick={val selected=lines.filter {it.getString("id") in ui.chosen && it.getString("status")=="SERVED"};val total=selected.groupBy {it.getString("supply") to it.getLong("price")}.values.sumOf {group->lineAmount(group.sumOf {it.getLong("quantity")},group.first().getLong("price"))};val ids=selected.map {it.getString("id")};edit("Régler la sélection","PAY",listOf(field("Payeur","Groupe"),moneyField("Espèces",total.toString()),moneyField("Mobile Money","0"),moneyField("Carte","0"),reason()),"Cochez les lignes servies : toutes, une place ou une sélection. Plusieurs règlements créent des factures liées à la séance."){v->json("session" to sid,"orders" to JSONArray(ids),"payer" to v[0],"payments" to JSONArray(listOf("CASH" to parseMoney(v[1]),"MOBILE_MONEY" to parseMoney(v[2]),"CARD" to parseMoney(v[3])).filter {it.second>0}.map {json("method" to it.first,"amount" to it.second)}),"reason" to v[4])}}){Text("Régler les lignes cochées")}
+        TextButton(enabled=!busy,onClick={edit("Clôturer la séance","CLOSE",listOf(reason())){v->json("session" to sid,"reason" to v[0])}}){Text("Clôturer")}
+       }
+--- C34/tests-jvm/FloorMovePolicyChecks.java
++++ C5/tests-jvm/FloorMovePolicyChecks.java
+@@ -0,0 +1,55 @@
++import cm.multicommerce.client.FloorMovePolicy;
++import java.util.*;
++public class FloorMovePolicyChecks {
++ static int checks;
++ static void ok(boolean b){checks++;if(!b)throw new AssertionError("check "+checks);}
++ static void rejects(Runnable r,String code){checks++;try{r.run();throw new AssertionError("Expected "+code);}catch(IllegalArgumentException e){if(!code.equals(e.getMessage()))throw e;}}
++ public static void main(String[] args){
++  List<String> all=Arrays.asList("o1","o2","o3"),none=Collections.emptyList();
++  ok(FloorMovePolicy.select("PERSON_ONLY",all,none,true).isEmpty());
++  ok(FloorMovePolicy.select("PERSON_ALL",all,Arrays.asList("o3","o1","o2"),true).equals(all));
++  ok(FloorMovePolicy.select("LINES_ONLY",all,Arrays.asList("o2"),true).equals(Arrays.asList("o2")));
++  ok(FloorMovePolicy.select("LINES_ONLY",all,Arrays.asList("o2"),false).size()==1);
++  ok(FloorMovePolicy.select("PERSON_ALL",none,none,true).isEmpty());
++  rejects(()->FloorMovePolicy.select("PERSON_ONLY",all,Arrays.asList("o1"),true),"FLOOR_MOVE_SELECTION");
++  rejects(()->FloorMovePolicy.select("PERSON_ALL",all,Arrays.asList("o1"),true),"FLOOR_MOVE_SELECTION");
++  rejects(()->FloorMovePolicy.select("LINES_ONLY",all,none,true),"FLOOR_MOVE_SELECTION");
++  rejects(()->FloorMovePolicy.select("LINES_ONLY",all,Arrays.asList("foreign"),true),"SECTOR_ORDER_CHANGED");
++  rejects(()->FloorMovePolicy.select("LINES_ONLY",all,Arrays.asList("o1","o1"),true),"SECTOR_LINES");
++  rejects(()->FloorMovePolicy.select("PERSON_ONLY",all,none,false),"FLOOR_MOVE_NO_PERSON");
++  rejects(()->FloorMovePolicy.select("PERSON_ALL",all,all,false),"FLOOR_MOVE_NO_PERSON");
++  rejects(()->FloorMovePolicy.mode("UNKNOWN"),"FLOOR_MOVE_MODE");rejects(()->FloorMovePolicy.mode(null),"FLOOR_MOVE_MODE");
++  ok(FloorMovePolicy.person("PERSON_ONLY"));ok(FloorMovePolicy.person("PERSON_ALL"));ok(!FloorMovePolicy.person("LINES_ONLY"));
++  FloorMovePolicy.destination(true,false,false,false);checks++;
++  rejects(()->FloorMovePolicy.destination(true,true,false,true),"SECTOR_SEAT_OCCUPIED");
++  rejects(()->FloorMovePolicy.destination(true,false,true,true),"SECTOR_SEAT_OCCUPIED");
++  rejects(()->FloorMovePolicy.destination(false,true,false,false),"FLOOR_MOVE_MERGE_CONFIRM");
++  rejects(()->FloorMovePolicy.destination(false,false,true,false),"FLOOR_MOVE_MERGE_CONFIRM");
++  FloorMovePolicy.destination(false,true,true,true);checks++;
++  FloorMovePolicy.group(null,null);checks++;FloorMovePolicy.group("g","g");checks++;
++  rejects(()->FloorMovePolicy.group("g",null),"FLOOR_MOVE_GROUP_BOUNDARY");
++  rejects(()->FloorMovePolicy.group(null,"g"),"FLOOR_MOVE_GROUP_BOUNDARY");
++  rejects(()->FloorMovePolicy.group("g","other"),"FLOOR_MOVE_GROUP_BOUNDARY");
++  Map<String,Long> snapshot=new HashMap<>();snapshot.put("o1",0L);snapshot.put("o2",3L);
++  FloorMovePolicy.snapshot(snapshot,new HashMap<>(snapshot));checks++;
++  Map<String,Long> changed=new HashMap<>(snapshot);changed.put("o2",4L);
++  rejects(()->FloorMovePolicy.snapshot(snapshot,changed),"FLOOR_MOVE_CHANGED");
++  rejects(()->FloorMovePolicy.snapshot(snapshot,Collections.emptyMap()),"FLOOR_MOVE_CHANGED");
++  ok(FloorMovePolicy.state(true,none).equals("SEATED"));ok(FloorMovePolicy.state(false,none).equals("DONE"));
++  ok(FloorMovePolicy.state(false,Arrays.asList("SERVED")).equals("SERVED"));
++  ok(FloorMovePolicy.state(true,Arrays.asList("ORDERED","SERVED")).equals("ORDERED"));
++  rejects(()->FloorMovePolicy.state(false,Arrays.asList("PAID")),"SECTOR_ORDER_CHANGED");
++  // Every subset up to eight lines: selected-line transfer never changes the input set.
++  for(int n=1;n<=8;n++){
++   List<String> active=new ArrayList<>();for(int i=0;i<n;i++)active.add("o"+i);
++   for(int mask=1;mask<(1<<n);mask++){
++    List<String> chosen=new ArrayList<>();for(int i=0;i<n;i++)if((mask&(1<<i))!=0)chosen.add(active.get(i));
++    List<String> result=FloorMovePolicy.select("LINES_ONLY",active,chosen,true);
++    ok(result.equals(chosen));ok(active.size()==n);ok(new HashSet<>(result).size()==Integer.bitCount(mask));
++   }
++  }
++  List<String> tooMany=new ArrayList<>();for(int i=0;i<101;i++)tooMany.add("o"+i);
++  rejects(()->FloorMovePolicy.select("PERSON_ALL",tooMany,tooMany,true),"SECTOR_LINES");
++  System.out.println("PASS "+checks+" production move assertions");
++ }
++}
+--- C34/tools/test_floor_correction5.py
++++ C5/tools/test_floor_correction5.py
+@@ -0,0 +1,63 @@
++from pathlib import Path
++import unittest,subprocess,tempfile,sqlite3,json,re
++from tools.test_floor_corrections34 import old_database,migrate
++ROOT=Path(__file__).resolve().parents[1];K=ROOT/'android-client/app/src/main/java/cm/multicommerce/client'
++class FloorCorrection5(unittest.TestCase):
++ def test_actual_production_java_move_policy(self):
++  with tempfile.TemporaryDirectory() as d:
++   build=subprocess.run(['javac','--release','17','-d',d,str(K/'FloorMovePolicy.java'),str(ROOT/'tests-jvm/FloorMovePolicyChecks.java')],capture_output=True,text=True,timeout=25)
++   self.assertEqual(0,build.returncode,build.stderr)
++   run=subprocess.run(['java','-cp',d,'FloorMovePolicyChecks'],capture_output=True,text=True,timeout=20)
++   self.assertEqual(0,run.returncode,run.stdout+run.stderr);print(run.stdout.strip())
++ def helper(self):return (K/'LocalCommerce.kt').read_text().split('private fun moveFloorService(',1)[1].split('private fun checkedFloorSession(',1)[0]
++ def test_move_is_permission_checked_and_inside_command(self):
++  s=(K/'LocalCommerce.kt').read_text();self.assertIn('"GROUP_PAY","FLOOR_MOVE"->"sale.validate"',s);self.assertIn('"FLOOR_MOVE" -> moveFloorService(op,p,at,reason)',s)
++ def test_source_and_destination_snapshots_are_checked(self):
++  s=self.helper()
++  for key in ['sourceRevision','sourceTableRevision','sourceSeatRevision','targetRevision','targetTableRevision','targetSeatRevision','sourceOrders','targetOrders']:self.assertIn('"'+key+'"',s)
++  self.assertEqual(2,s.count('FloorMovePolicy.snapshot('))
++ def test_paid_and_cancelled_orders_excluded(self):
++  s=(K/'LocalCommerce.kt').read_text().split('private fun floorMoveOrders(',1)[1].split('private fun floorMoveExpected(',1)[0];self.assertIn("status NOT IN ('PAID','CANCELLED')",s)
++ def test_no_stock_cash_price_or_quantity_mutation(self):
++  s=self.helper()
++  for bad in ['stockMove(','sale(','INSERT INTO sales','UPDATE supplies','SET quantity=','SET price=','SET status=']:self.assertNotIn(bad,s)
++  self.assertIn('UPDATE sector_orders SET session=?,seat=?,data=?,revision=revision+1 WHERE store=? AND id=? AND revision=?',s)
++ def test_group_boundary_and_merge_require_explicit_checks(self):
++  s=self.helper();self.assertIn('FloorMovePolicy.group(',s);self.assertIn('FloorMovePolicy.destination(',s);self.assertIn('mergeConfirmed',s)
++ def test_people_count_does_not_count_financial_only_seats(self):
++  s=(K/'LocalCommerce.kt').read_text().split('private fun syncFloorSession(',1)[1].split('private fun upsertSeatOrdered(',1)[0];self.assertIn('count {floorSeatHasPerson(it)}',s)
++ def test_seat_reinstallation_restores_person_presence(self):
++  s=(K/'LocalCommerce.kt').read_text().split('"SEAT_IN" -> {',1)[1].split('"SEAT_OUT" -> {',1)[0];self.assertIn('.put("personPresent",true)',s)
++ def test_financial_and_person_state_are_written_independently(self):
++  s=(K/'LocalCommerce.kt').read_text().split('private fun floorMoveSeatWrite(',1)[1].split('private fun moveFloorService(',1)[0];self.assertIn('FloorMovePolicy.state(person',s);self.assertIn('.put("personPresent",person)',s)
++ def test_same_table_different_seat_supported(self):self.assertIn('sourceId!=targetId || from!=to',self.helper())
++ def test_order_trail_and_audit_include_origin_destination(self):
++  s=self.helper()
++  for token in ['FLOOR_SERVICE_MOVED','floorMoves','fromSession','fromSeat','toSession','toSeat','personMoved','ordersRemaining']:self.assertIn(token,s)
++ def test_ui_has_three_modes_and_frozen_review(self):
++  s=(K/'FloorServiceMoveDialog.kt').read_text()
++  for token in ['PERSON_ONLY','PERSON_ALL','LINES_ONLY','Vérifier','Confirmer le déplacement','sourceOrders','targetOrders','Motif du déplacement','Restent à l’origine']:self.assertIn(token,s)
++  self.assertIn('remember(sourceId,seatNo){moveRows',s)
++ def test_new_dialog_is_connected_and_old_floor_path_blocked(self):
++  s=(K/'FloorPlanScreens.kt').read_text();self.assertIn('FloorServiceMoveDialog(',s);self.assertIn('runSector("FLOOR_MOVE",payload)',s);self.assertNotIn('private fun FloorMoveDialog(',s)
++  old=(K/'LocalCommerce.kt').read_text().split('"MOVE" -> {',1)[1].split('"PRODUCE" -> {',1)[0];self.assertIn('FLOOR_MOVE_USE_PLAN',old)
++ def test_schema_version_unchanged(self):self.assertIn('EncryptedOpenHelper(ctx,name,19)',(K/'LocalCommerce.kt').read_text())
++ def test_sql_transfer_preserves_stock_and_commercial_fields(self):
++  db=old_database();migrate(db)
++  db.execute("INSERT INTO sector_sessions VALUES('a','shop','ta',1,'u','OPEN',0,'at',NULL,'{}')");db.execute("INSERT INTO sector_sessions VALUES('b','shop','tb',0,'u','OPEN',0,'at',NULL,'{}')")
++  db.execute("INSERT INTO products VALUES('p','Article','piece',1000)");db.execute("INSERT INTO lots VALUES('l','shop')");db.execute("INSERT INTO supplies VALUES('s','l','p','F','F','1','piece',1000,NULL)")
++  db.execute("INSERT INTO sector_orders VALUES('o','shop','a','s',1000,1200,'A1','BAR','ORDERED',0,'at',NULL,'{}')")
++  sql='UPDATE sector_orders SET session=?,seat=?,data=?,revision=revision+1 WHERE store=? AND id=? AND revision=?'
++  db.execute(sql,('b','B2','{"floorMoves":[]}','shop','o',0))
++  self.assertEqual(('b','B2',1000,1200,'ORDERED',1),db.execute('SELECT session,seat,quantity,price,status,revision FROM sector_orders').fetchone());db.close()
++ def test_sql_transfer_wrong_revision_or_store_does_not_change_row(self):
++  db=sqlite3.connect(':memory:');db.execute('CREATE TABLE sector_orders(id TEXT,store TEXT,session TEXT,seat TEXT,data TEXT,revision INTEGER)');db.execute("INSERT INTO sector_orders VALUES('o','shop','a','A1','{}',2)")
++  sql='UPDATE sector_orders SET session=?,seat=?,data=?,revision=revision+1 WHERE store=? AND id=? AND revision=?'
++  self.assertEqual(0,db.execute(sql,('b','B1','{}','other','o',2)).rowcount);self.assertEqual(0,db.execute(sql,('b','B1','{}','shop','o',1)).rowcount);db.close()
++ def test_sql_partial_failure_rolls_back_order_and_seat_changes(self):
++  db=sqlite3.connect(':memory:');db.executescript("CREATE TABLE sector_orders(id TEXT,store TEXT,session TEXT,seat TEXT,data TEXT,revision INTEGER);INSERT INTO sector_orders VALUES('o','shop','a','A1','{}',0);CREATE TABLE sector_seats(session TEXT,seat TEXT,person INTEGER CHECK(person IN (0,1)));INSERT INTO sector_seats VALUES('a','A1',1);")
++  with self.assertRaises(sqlite3.IntegrityError):
++   with db:
++    db.execute('UPDATE sector_orders SET session=?,seat=?,data=?,revision=revision+1 WHERE store=? AND id=? AND revision=?',('b','B1','{}','shop','o',0));db.execute("UPDATE sector_seats SET person=9")
++  self.assertEqual(('a','A1',0),db.execute('SELECT session,seat,revision FROM sector_orders').fetchone());self.assertEqual(1,db.execute('SELECT person FROM sector_seats').fetchone()[0]);db.close()
++if __name__=='__main__':unittest.main()

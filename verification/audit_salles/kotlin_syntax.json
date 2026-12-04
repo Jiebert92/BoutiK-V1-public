@@ -1,0 +1,26 @@
+[
+  {
+    "file": "app/src/androidTest/java/cm/multicommerce/client/TestDatabaseFiles.kt",
+    "line": 10,
+    "type": "ERROR",
+    "text": "object TestDatabaseFiles {\n    fun open(context: Context,name: String): SQLiteDatabase {\n        val prepared=EncryptedStorage.prepare(context,name)\n "
+  },
+  {
+    "file": "app/src/main/java/cm/multicommerce/client/AccessScreens.kt",
+    "line": 1,
+    "type": "ERROR",
+    "text": "package cm.multicommerce.client\n\nimport androidx.activity.compose.rememberLauncherForActivityResult\nimport androidx.activity.result.contract.ActivityR"
+  },
+  {
+    "file": "app/src/main/java/cm/multicommerce/client/AccessScreens.kt",
+    "line": 449,
+    "type": "ERROR",
+    "text": "(failure: Exception) {\n                onError(\"D\u00e9verrouillage biom\u00e9trique indisponible. Utilisez votre PIN.\")\n                return@OutlinedButton"
+  },
+  {
+    "file": "app/src/main/java/cm/multicommerce/client/AccessScreens.kt",
+    "line": 1100,
+    "type": "ERROR",
+    "text": "lisible ; l"
+  }
+]

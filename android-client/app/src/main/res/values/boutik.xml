@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Marque BoutiK : le crème d'origine des panneaux officiels (#FFF8EB).
+     Depuis la modification n° 14 du propriétaire, les panneaux affichés
+     dans l'application ne peignent plus ce fond : ils suivent
+     l'apparence en cours, en continuité avec le reste de l'écran.
+     Cette couleur ne sert plus qu'au fond de l'icône de lancement
+     (ic_launcher / ic_launcher_round), qui n'est pas un écran. -->
+<resources>
+    <color name="boutik_cream">#FFF8EB</color>
+</resources>

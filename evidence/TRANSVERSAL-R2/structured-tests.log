@@ -1,0 +1,13 @@
+PASS 29703 production form section assertions
+test_ast_gates_cannot_silently_skip (test_structured_forms.StructuredFormsTests.test_ast_gates_cannot_silently_skip) ... ok
+test_catalog_uses_shared_structure (test_structured_forms.StructuredFormsTests.test_catalog_uses_shared_structure) ... ok
+test_no_database_writes_in_renderer (test_structured_forms.StructuredFormsTests.test_no_database_writes_in_renderer) ... ok
+test_operation_forms_use_shared_structure (test_structured_forms.StructuredFormsTests.test_operation_forms_use_shared_structure) ... ok
+test_parser_dependencies_are_pinned (test_structured_forms.StructuredFormsTests.test_parser_dependencies_are_pinned) ... ok
+test_production_java_policy (test_structured_forms.StructuredFormsTests.test_production_java_policy) ... ok
+test_specialized_sections (test_structured_forms.StructuredFormsTests.test_specialized_sections) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 14.286s
+
+OK

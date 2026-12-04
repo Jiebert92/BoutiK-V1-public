@@ -1,0 +1,35 @@
+test_all_new_mutations_use_transactional_permission_wrapper (test_catalog_integration.CatalogIntegrationTests.test_all_new_mutations_use_transactional_permission_wrapper) ... ok
+test_direct_receipt_checks_extra_permission_and_shared_path (test_catalog_integration.CatalogIntegrationTests.test_direct_receipt_checks_extra_permission_and_shared_path) ... ok
+test_estimate_never_accepted_as_exact_stock (test_catalog_integration.CatalogIntegrationTests.test_estimate_never_accepted_as_exact_stock) ... ok
+test_every_literal_repository_sql_prepares (test_catalog_integration.CatalogIntegrationTests.test_every_literal_repository_sql_prepares) ... ok
+test_initial_read_does_not_retry_forever (test_catalog_integration.CatalogIntegrationTests.test_initial_read_does_not_retry_forever) ... ok
+test_legacy_command_change_allowlist_is_exact (test_catalog_integration.CatalogIntegrationTests.test_legacy_command_change_allowlist_is_exact) ... ok
+test_main_navigation_is_connected (test_catalog_integration.CatalogIntegrationTests.test_main_navigation_is_connected) ... ok
+test_receiving_only_navigation_is_authorized (test_catalog_integration.CatalogIntegrationTests.test_receiving_only_navigation_is_authorized) ... ok
+test_schema_version_twenty_and_explicit_upgrade (test_catalog_integration.CatalogIntegrationTests.test_schema_version_twenty_and_explicit_upgrade) ... ok
+test_shared_sku_price_is_store_scoped (test_catalog_integration.CatalogIntegrationTests.test_shared_sku_price_is_store_scoped) ... ok
+test_source_has_no_unprotected_new_repository (test_catalog_integration.CatalogIntegrationTests.test_source_has_no_unprotected_new_repository) ... ok
+test_state_is_session_owned_and_cleared (test_catalog_integration.CatalogIntegrationTests.test_state_is_session_owned_and_cleared) ... ok
+test_variant_first_purchase_is_one_transaction (test_catalog_integration.CatalogIntegrationTests.test_variant_first_purchase_is_one_transaction) ... ok
+test_wizard_freezes_native_inputs_before_worker (test_catalog_integration.CatalogIntegrationTests.test_wizard_freezes_native_inputs_before_worker) ... ok
+test_all_kotlin_files_parse (test_cost_integration.CostIntegrationTests.test_all_kotlin_files_parse) ... skipped 'BLOCKED_ENV: tree_sitter missing; native syntax/SQL gate remains required'
+test_budget_and_actual_are_separate (test_cost_integration.CostIntegrationTests.test_budget_and_actual_are_separate) ... ok
+test_commercial_reports_remain_reachable (test_cost_integration.CostIntegrationTests.test_commercial_reports_remain_reachable) ... ok
+test_company_authorizer_is_narrow_and_normal_store_lock_is_unchanged (test_cost_integration.CostIntegrationTests.test_company_authorizer_is_narrow_and_normal_store_lock_is_unchanged) ... ok
+test_company_targets_reauthorized_before_writes (test_cost_integration.CostIntegrationTests.test_company_targets_reauthorized_before_writes) ... ok
+test_company_total_not_counted_again_as_local_cf (test_cost_integration.CostIntegrationTests.test_company_total_not_counted_again_as_local_cf) ... ok
+test_cost_reads_are_guarded (test_cost_integration.CostIntegrationTests.test_cost_reads_are_guarded) ... ok
+test_cost_state_purged_with_session (test_cost_integration.CostIntegrationTests.test_cost_state_purged_with_session) ... ok
+test_literal_sql_prepares_and_bind_counts_match (test_cost_integration.CostIntegrationTests.test_literal_sql_prepares_and_bind_counts_match) ... skipped 'BLOCKED_ENV: tree_sitter missing; native syntax/SQL gate remains required'
+test_new_mutations_use_existing_transaction_wrapper (test_cost_integration.CostIntegrationTests.test_new_mutations_use_existing_transaction_wrapper) ... ok
+test_no_payment_or_stock_write_in_cost_methods (test_cost_integration.CostIntegrationTests.test_no_payment_or_stock_write_in_cost_methods) ... ok
+test_owner_rights_evolve_without_granting_seller (test_cost_integration.CostIntegrationTests.test_owner_rights_evolve_without_granting_seller) ... ok
+test_preview_freshness_checked_at_publication (test_cost_integration.CostIntegrationTests.test_preview_freshness_checked_at_publication) ... ok
+test_price_write_requires_explicit_publication (test_cost_integration.CostIntegrationTests.test_price_write_requires_explicit_publication) ... ok
+test_schema_version_sixteen_and_upgrade (test_cost_integration.CostIntegrationTests.test_schema_version_sixteen_and_upgrade) ... ok
+test_ui_reuses_retained_viewmodel_and_read_requests (test_cost_integration.CostIntegrationTests.test_ui_reuses_retained_viewmodel_and_read_requests) ... ok
+
+----------------------------------------------------------------------
+Ran 30 tests in 7.493s
+
+OK (skipped=2)

@@ -1,0 +1,13 @@
+{
+  "changedKotlinFiles": [
+    "android-client/app/src/androidTest/java/cm/multicommerce/client/FloorServiceMoveRepositoryTest.kt",
+    "android-client/app/src/androidTest/java/cm/multicommerce/client/SectorRepositoryTest.kt",
+    "android-client/app/src/main/java/cm/multicommerce/client/FloorPlanScreens.kt",
+    "android-client/app/src/main/java/cm/multicommerce/client/FloorServiceMoveDialog.kt",
+    "android-client/app/src/main/java/cm/multicommerce/client/LocalCommerce.kt",
+    "android-client/app/src/main/java/cm/multicommerce/client/SectorScreens.kt"
+  ],
+  "newParserDiagnostics": 0,
+  "baselineDiagnostics": 4,
+  "baselineFilesUnchanged": true
+}

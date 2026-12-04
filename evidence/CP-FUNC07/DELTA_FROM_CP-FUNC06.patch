@@ -1,0 +1,331 @@
+--- a/android-client/app/build.gradle.kts
++++ b/android-client/app/build.gradle.kts
+@@ -6,8 +6,8 @@
+         applicationId = "cm.multicommerce.client.riskprototype"
+         minSdk = 26
+         targetSdk = 36
+-        versionCode = 10
+-        versionName = "0.0.10-CP-FUNC06"
++        versionCode = 11
++        versionName = "0.0.11-CP-FUNC07"
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+     }
+     buildFeatures { compose = true }
+--- a/android-client/app/src/androidTest/java/cm/multicommerce/client/InventoryMigrationTest.kt
++++ b/android-client/app/src/androidTest/java/cm/multicommerce/client/InventoryMigrationTest.kt
+@@ -0,0 +1,28 @@
++package cm.multicommerce.client
++import android.content.Context
++import androidx.test.core.app.ApplicationProvider
++import org.junit.Test
++import org.junit.Assert.*
++class InventoryMigrationTest {
++ private fun migrate(version: Int) {
++   val ctx=ApplicationProvider.getApplicationContext<Context>();val name="migration-${newId()}.db"
++   try {
++     ctx.openOrCreateDatabase(name,Context.MODE_PRIVATE,null).use { db ->
++       val files=buildList { add("schema.sql");add("cash_schema.sql");if(version>=2)add("accounts_schema.sql") }
++       files.forEach { file -> ctx.assets.open(file).bufferedReader().useLines { lines ->
++         lines.map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("--") && !it.startsWith("PRAGMA") }.forEach { db.execSQL(it) }
++       } }
++       db.execSQL("INSERT INTO products VALUES('legacy','Conserve','u',100)")
++       db.version=version
++     }
++     val actor=LocalActor("test","TEST","device","store",localPermissions)
++     LocalCommerce(ctx,actor,name).use { repo ->
++       assertTrue(repo.snapshot().products.any { it["id"]=="legacy" })
++       assertTrue(repo.inventories().isEmpty())
++     }
++     ctx.openOrCreateDatabase(name,Context.MODE_PRIVATE,null).use { assertEquals(3,it.version) }
++   } finally { ctx.deleteDatabase(name) }
++ }
++ @Test fun migrateOneToThree(){migrate(1)}
++ @Test fun migrateTwoToThree(){migrate(2)}
++}
+--- a/android-client/app/src/androidTest/java/cm/multicommerce/client/NativeRepositoryTest.kt
++++ b/android-client/app/src/androidTest/java/cm/multicommerce/client/NativeRepositoryTest.kt
+@@ -144,4 +144,45 @@
+    repo.close();repo=LocalCommerce(ctx,actor,name)
+    assertEquals(3000L,repo.snapshot().stock.single().quarantine)
+  }
++ @Test fun inventoryDraftSurvivesReopen() {
++   repo.startInventory("is","i","Inventaire",listOf("s"))
++   repo.saveInventoryLine("il","i",0,"s",7000,"Compte")
++   repo.close();repo=LocalCommerce(ctx,actor,name)
++   assertEquals(7000L,repo.inventory("i").getJSONArray("lines").getJSONObject(0).getLong("counted"))
++   assertEquals(10000L,repo.snapshot().stock.single().available)
++ }
++ @Test fun inventoryValidationIsIdempotent() {
++   repo.startInventory("is","i","Inventaire",listOf("s"))
++   repo.saveInventoryLine("il","i",0,"s",7000,"Compte")
++   val first=repo.finishInventory("iv","i",1,false,"Cloture")
++   assertEquals(first.toString(),repo.finishInventory("iv","i",1,false,"Cloture").toString())
++   assertEquals(7000L,repo.snapshot().stock.single().available)
++ }
++ @Test fun inventoryDetectsRoundTripMovements() {
++   repo.startInventory("is","i","Inventaire",listOf("s"))
++   repo.saveInventoryLine("il","i",0,"s",7000,"Compte")
++   repo.quarantineStock("hold","s",1000,false,"Controle")
++   repo.quarantineStock("release","s",1000,true,"Controle termine")
++   fails("INVENTORY_STOCK_CHANGED"){repo.finishInventory("iv","i",1,false,"Cloture")}
++   assertEquals(10000L,repo.snapshot().stock.single().available)
++ }
++ @Test fun inventoryRefreshClearsCount() {
++   repo.startInventory("is","i","Inventaire",listOf("s"))
++   repo.saveInventoryLine("il","i",0,"s",7000,"Compte")
++   repo.refreshInventoryLine("ir","i",1,"s")
++   assertTrue(repo.inventory("i").getJSONArray("lines").getJSONObject(0).isNull("counted"))
++   fails("INVENTORY_INCOMPLETE"){repo.finishInventory("iv","i",2,false,"Cloture")}
++ }
++ @Test fun inventoryCancelDoesNotAdjust() {
++   repo.startInventory("is","i","Inventaire",listOf("s"))
++   repo.finishInventory("ic","i",0,true,"Annule")
++   assertEquals(10000L,repo.snapshot().stock.single().available)
++   fails("INVENTORY_CLOSED"){repo.saveInventoryLine("il","i",1,"s",7000,"Compte")}
++ }
++ @Test fun inventoryOwnerScopeIsEnforced() {
++   repo.startInventory("is","i","Inventaire",listOf("s"))
++   LocalCommerce(ctx,actor.copy(id="other-owner"),name).use { other ->
++     fails("INVENTORY_UNKNOWN_OR_FORBIDDEN"){other.inventory("i")}
++   }
++ }
+ }
+--- a/android-client/app/src/main/assets/inventory_schema.sql
++++ b/android-client/app/src/main/assets/inventory_schema.sql
+@@ -0,0 +1,4 @@
++CREATE TABLE IF NOT EXISTS inventory_sessions(id TEXT PRIMARY KEY, store TEXT NOT NULL, actor TEXT NOT NULL, title TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('DRAFT','VALIDATED','CANCELLED')), payload TEXT NOT NULL, revision INTEGER NOT NULL CHECK(revision>=0), created TEXT NOT NULL, updated TEXT NOT NULL, closed_op TEXT REFERENCES operations(id) DEFERRABLE INITIALLY DEFERRED);
++CREATE INDEX IF NOT EXISTS idx_inventory_scope ON inventory_sessions(store,actor,updated);
++CREATE TRIGGER IF NOT EXISTS immutable_closed_inventory_update BEFORE UPDATE ON inventory_sessions WHEN OLD.status<>'DRAFT' BEGIN SELECT RAISE(ABORT,'IMMUTABLE_VALIDATED_DATA'); END;
++CREATE TRIGGER IF NOT EXISTS immutable_inventory_delete BEFORE DELETE ON inventory_sessions BEGIN SELECT RAISE(ABORT,'IMMUTABLE_VALIDATED_DATA'); END;
+--- a/android-client/app/src/main/java/cm/multicommerce/client/LocalCommerce.kt
++++ b/android-client/app/src/main/java/cm/multicommerce/client/LocalCommerce.kt
+@@ -48,17 +48,21 @@
+ data class StockItem(val id: String,val name: String,val unit: String,val price: Long,val available: Long,val pending: Long,val expiry: String?,val quarantine: Long=0L)
+ data class LocalSnapshot(val products: List<Map<String,String?>>,val stock: List<StockItem>,val invoices: List<JSONObject>,val audit: List<Map<String,String?>>,val cash: JSONObject?,val expected: JSONObject?,val draft: JSONObject?,val customers: List<Map<String,String?>>,val receivables: List<Map<String,String?>>,val paymentReceipts: List<JSONObject>)
+ 
+-class CommerceDb(private val ctx: Context,name: String="commerce-risk-02.db"): SQLiteOpenHelper(ctx,name,null,2) {
++class CommerceDb(private val ctx: Context,name: String="commerce-risk-02.db"): SQLiteOpenHelper(ctx,name,null,3) {
+     override fun onConfigure(db: SQLiteDatabase) { db.setForeignKeyConstraintsEnabled(true) }
+     override fun onCreate(db: SQLiteDatabase) {
+         // Every schema statement, including each trigger, occupies exactly one line.
+-        listOf("schema.sql","cash_schema.sql","accounts_schema.sql").forEach { file -> ctx.assets.open(file).bufferedReader().useLines { lines ->
++        listOf("schema.sql","cash_schema.sql","accounts_schema.sql","inventory_schema.sql").forEach { file -> ctx.assets.open(file).bufferedReader().useLines { lines ->
+             lines.map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("--") && !it.startsWith("PRAGMA") }.forEach { db.execSQL(it) }
+         } }
+     }
+     override fun onUpgrade(db: SQLiteDatabase,oldVersion: Int,newVersion: Int) {
+-        checkRule(oldVersion==1 && newVersion==2,"MIGRATION_REQUIRED_NO_DESTRUCTIVE_FALLBACK")
+-        ctx.assets.open("accounts_schema.sql").bufferedReader().useLines { lines -> lines.map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("--") }.forEach { db.execSQL(it) } }
++        checkRule(oldVersion in 1..2 && newVersion==3,"MIGRATION_REQUIRED_NO_DESTRUCTIVE_FALLBACK")
++        val files=buildList { if(oldVersion<2)add("accounts_schema.sql");if(oldVersion<3)add("inventory_schema.sql") }
++        files.forEach { file -> ctx.assets.open(file).bufferedReader().useLines { lines ->
++            lines.map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("--") && !it.startsWith("PRAGMA") }.forEach { db.execSQL(it) }
++        } }
++
+     }
+ }
+ class LocalCommerce(context: Context,val actor: LocalActor,name: String="commerce-risk-02.db"): AutoCloseable {
+@@ -149,6 +153,75 @@
+             json("supply" to id,"before" to current,"counted" to counted,"difference" to delta).also {
+                 log(op,at,id,"STOCK_COUNT_VALIDATED",reason,json("available" to current),it)
+             }
++        }
++    }
++    private fun movementRevision(id: String)=scalar("SELECT COALESCE(MAX(rowid),0) FROM movements WHERE store=? AND supply=?",actor.store,id)
++    private fun inventoryRow(id: String)=one("SELECT * FROM inventory_sessions WHERE id=? AND store=? AND actor=?",id,actor.store,actor.id) ?: error("INVENTORY_UNKNOWN_OR_FORBIDDEN")
++    @Synchronized fun inventories(): List<JSONObject> {
++        auth("stock.count");return rows("SELECT id,title,status,revision,created,updated FROM inventory_sessions WHERE store=? AND actor=? ORDER BY rowid DESC LIMIT 100",actor.store,actor.id).map { JSONObject(it) }
++    }
++    @Synchronized fun inventory(id: String): JSONObject {
++        auth("stock.count");val row=inventoryRow(id)
++        return JSONObject(row).put("lines",JSONArray(row.getValue("payload")!!)).also { it.remove("payload") }
++    }
++    @Synchronized fun startInventory(op: String,id: String,title: String,ids: List<String>): JSONObject {
++        nonblank(id);nonblank(title);checkRule(ids.size in 1..100 && ids.distinct().size==ids.size,"INVENTORY_SCOPE_INVALID")
++        return command("stock.count",op,JSONArray(listOf("INVENTORY_START",id,title,JSONArray(ids)))) { at ->
++            val lines=ids.map { sid ->
++                val item=supply(sid)
++                json("supply" to sid,"name" to item["name"],"unit" to item["unit"],"expected" to stock(sid),"movementRevision" to movementRevision(sid),"counted" to JSONObject.NULL,"reason" to "")
++            }
++            write("INSERT INTO inventory_sessions VALUES(?,?,?,?,?,?,?,?,?,?)",id,actor.store,actor.id,title,"DRAFT",JSONArray(lines).toString(),0L,at,at,null)
++            json("inventory" to id).also { log(op,at,id,"INVENTORY_STARTED",title,json(),json("lines" to ids.size)) }
++        }
++    }
++    @Synchronized fun saveInventoryLine(op: String,id: String,revision: Long,sid: String,counted: Long,reason: String): JSONObject {
++        bounded(counted);bounded(revision);nonblank(reason)
++        return command("stock.count",op,JSONArray(listOf("INVENTORY_LINE",id,revision,sid,counted,reason))) { at ->
++            val row=inventoryRow(id);checkRule(row["status"]=="DRAFT","INVENTORY_CLOSED")
++            checkRule(row.getValue("revision")!!.toLong()==revision,"INVENTORY_DRAFT_CHANGED")
++            val lines=JSONArray(row.getValue("payload")!!);val line=lines.objects().firstOrNull { it.getString("supply")==sid } ?: error("INVENTORY_LINE_UNKNOWN")
++            val before=json("counted" to line.opt("counted"),"reason" to line.optString("reason"))
++            line.put("counted",counted).put("reason",reason)
++            write("UPDATE inventory_sessions SET payload=?,revision=revision+1,updated=? WHERE id=?",lines.toString(),at,id)
++            json("inventory" to id,"revision" to (revision+1)).also { log(op,at,id,"INVENTORY_LINE_SAVED",reason,before,json("supply" to sid,"counted" to counted)) }
++        }
++    }
++    @Synchronized fun refreshInventoryLine(op: String,id: String,revision: Long,sid: String): JSONObject {
++        bounded(revision)
++        return command("stock.count",op,JSONArray(listOf("INVENTORY_REFRESH",id,revision,sid))) { at ->
++            val row=inventoryRow(id);checkRule(row["status"]=="DRAFT","INVENTORY_CLOSED")
++            checkRule(row.getValue("revision")!!.toLong()==revision,"INVENTORY_DRAFT_CHANGED")
++            supply(sid);val lines=JSONArray(row.getValue("payload")!!)
++            val line=lines.objects().firstOrNull { it.getString("supply")==sid } ?: error("INVENTORY_LINE_UNKNOWN")
++            val before=JSONObject(line.toString())
++            line.put("expected",stock(sid)).put("movementRevision",movementRevision(sid)).put("counted",JSONObject.NULL).put("reason","")
++            write("UPDATE inventory_sessions SET payload=?,revision=revision+1,updated=? WHERE id=?",lines.toString(),at,id)
++            json("inventory" to id).also { log(op,at,id,"INVENTORY_LINE_REFRESHED","Nouveau relevé ; recomptage requis",before,line) }
++        }
++    }
++    @Synchronized fun finishInventory(op: String,id: String,revision: Long,cancel: Boolean,reason: String): JSONObject {
++        bounded(revision);nonblank(reason)
++        return command("stock.count",op,JSONArray(listOf("INVENTORY_FINISH",id,revision,cancel,reason))) { at ->
++            val row=inventoryRow(id);checkRule(row["status"]=="DRAFT","INVENTORY_CLOSED")
++            checkRule(row.getValue("revision")!!.toLong()==revision,"INVENTORY_DRAFT_CHANGED")
++            val lines=JSONArray(row.getValue("payload")!!).objects()
++            if(!cancel) {
++                checkRule(lines.isNotEmpty(),"INVENTORY_SCOPE_INVALID")
++                lines.forEach { line ->
++                    checkRule(!line.isNull("counted"),"INVENTORY_INCOMPLETE")
++                    val sid=line.getString("supply");val item=supply(sid);val counted=bounded(line.getLong("counted"));nonblank(line.getString("reason"))
++                    checkRule(movementRevision(sid)==line.getLong("movementRevision") && stock(sid)==line.getLong("expected"),"INVENTORY_STOCK_CHANGED")
++                    if(counted>line.getLong("expected"))checkRule(item["expiry"]==null || !LocalDate.parse(item["expiry"]).isBefore(LocalDate.now()),"EXPIRED_NOT_SELLABLE")
++                }
++                lines.forEach { line ->
++                    val sid=line.getString("supply");val delta=Math.subtractExact(line.getLong("counted"),line.getLong("expected"))
++                    if(delta!=0L)write("INSERT INTO movements VALUES(?,?,?,?,?,?,?)",newId(),op,actor.store,sid,"AVAILABLE",delta,line.getString("reason"))
++                }
++            }
++            val status=if(cancel)"CANCELLED" else "VALIDATED"
++            write("UPDATE inventory_sessions SET status=?,revision=revision+1,updated=?,closed_op=? WHERE id=?",status,at,op,id)
++            json("inventory" to id,"status" to status,"lines" to lines.size).also { log(op,at,id,if(cancel)"INVENTORY_CANCELLED" else "INVENTORY_VALIDATED",reason,json("status" to "DRAFT"),it) }
+         }
+     }
+     @Synchronized fun quarantineStock(op: String,id: String,quantity: Long,release: Boolean,reason: String): JSONObject {
+--- a/android-client/app/src/main/java/cm/multicommerce/client/MainActivity.kt
++++ b/android-client/app/src/main/java/cm/multicommerce/client/MainActivity.kt
+@@ -94,6 +94,8 @@
+                     var stockQuery by rememberSaveable { mutableStateOf("") }
+                     var stockFilterIndex by rememberSaveable { mutableIntStateOf(0) }
+                     var history by remember { mutableStateOf<JSONObject?>(null) }
++                    var inventoryView by remember { mutableStateOf<JSONObject?>(null) }
++                    var inventoryList by remember { mutableStateOf<List<JSONObject>>(emptyList()) }
+                     var activity by remember { mutableStateOf<JSONObject?>(null) }
+                     var reportStart by rememberSaveable { mutableStateOf("") }
+                     var reportEnd by rememberSaveable { mutableStateOf("") }
+@@ -223,6 +225,15 @@
+                                     }
+                                     val visibleStock=filterStock(state.stock,stockQuery,StockFilter.entries[stockFilterIndex.coerceIn(0,StockFilter.entries.lastIndex)])
+                                     if(visibleStock.isEmpty())InfoCard("Aucun lot correspondant","Changez le filtre ou la recherche. Aucun stock n’est modifié.",R.drawable.ic_stock)
++                                    TextButton(enabled=!busy,onClick={var result: List<JSONObject> = emptyList();act({result=repository.inventories()},{inventoryList=result;inventoryView=null;page=12})}){Text("Reprendre un inventaire")}
++                                    Button(enabled=!busy && visibleStock.size in 1..100,onClick={
++                                        val ids=visibleStock.map { it.id };val id=newId();val op=newId()
++                                        dialog=FormSpec("Nouvel inventaire — ${ids.size} lignes",listOf("Titre de l’inventaire"),listOf("")) { v ->
++                                            nonblank(v[0]);var result: JSONObject?=null
++                                            act({repository.startInventory(op,id,v[0],ids);result=repository.inventory(id)},{inventoryView=result;page=12})
++                                        }
++                                    }){Text("Inventorier ces ${visibleStock.size} approvisionnements")}
++                                    Text("Périmètre : liste filtrée, 1 à 100 approvisionnements. Compter uniquement le disponible, hors attente et quarantaine.",style=MaterialTheme.typography.bodySmall)
+                                     visibleStock.forEach { item ->
+                                         InfoCard(item.name,"Disponible : ${qtyText(item.available)} ${item.unit} · À décider : ${qtyText(item.pending)} · Quarantaine : ${qtyText(item.quarantine)}\nRéférence : ${item.id}\nExpiration : ${item.expiry ?: "non renseignée"}",R.drawable.ic_stock)
+                                         OutlinedButton(enabled=!busy,onClick={
+@@ -265,6 +276,65 @@
+                                                 act({repository.resolvePending(op,item.id,accepted,refused,v[2])},{message="Décision enregistrée. Seule la quantité acceptée rejoint le stock vendable."})
+                                             }
+                                         }){Text("Traiter les quantités en attente")}
++                                    }
++                                }
++                                12 -> {
++                                    Text("Inventaires",style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
++                                    TextButton(onClick={page=2}){Text("Retour au stock")}
++                                    TextButton(enabled=!busy,onClick={var result: List<JSONObject> = emptyList();act({result=repository.inventories()},{inventoryList=result;inventoryView=null})}){Text("Charger mes 100 derniers inventaires")}
++                                    val inv=inventoryView
++                                    if(inv==null) {
++                                        if(inventoryList.isEmpty())Text("Aucun inventaire chargé. Créez un périmètre depuis les filtres du stock.")
++                                        inventoryList.forEach { item ->
++                                            OpalineCard(Modifier.fillMaxWidth()) {
++                                                Text(item.getString("title"),fontWeight=FontWeight.SemiBold)
++                                                Text("${item.getString("status")} · ${item.getString("updated")}")
++                                                TextButton(enabled=!busy,onClick={var result: JSONObject?=null;act({result=repository.inventory(item.getString("id"))},{inventoryView=result})}){Text("Ouvrir")}
++                                            }
++                                        }
++                                    } else {
++                                        val id=inv.getString("id");val revision=inv.getLong("revision");val draft=inv.getString("status")=="DRAFT"
++                                        val lines=inv.getJSONArray("lines").objects()
++                                        InfoCard(inv.getString("title"),"${inv.getString("status")} · ${lines.count { !it.isNull("counted") }}/${lines.size} lignes comptées",R.drawable.ic_stock)
++                                        Text("Les saisies sont enregistrées, sans modifier le stock avant validation globale. Si un mouvement intervient, actualisez la ligne concernée puis recomptez.",style=MaterialTheme.typography.bodySmall)
++                                        TextButton(enabled=!busy,onClick={var result: JSONObject?=null;act({result=repository.inventory(id)},{inventoryView=result})}){Text("Recharger le dossier")}
++                                        lines.forEach { line ->
++                                            val sid=line.getString("supply")
++                                            OpalineCard(Modifier.fillMaxWidth()) {
++                                                Text(line.getString("name"),fontWeight=FontWeight.SemiBold)
++                                                Text("Référence : $sid")
++                                                Text("Théorique : ${qtyText(line.getLong("expected"))} ${line.getString("unit")}")
++                                                Text(if(line.isNull("counted"))"Non compté" else "Compté : ${qtyText(line.getLong("counted"))} · Écart : ${qtyText(line.getLong("counted")-line.getLong("expected"))}")
++                                                if(draft) {
++                                                    TextButton(enabled=!busy,onClick={
++                                                        val op=newId()
++                                                        dialog=FormSpec("Compter · ${line.getString("name")}",listOf("Quantité disponible constatée","Motif / constat"),
++                                                            listOf(if(line.isNull("counted"))"" else java.math.BigDecimal.valueOf(line.getLong("counted"),3).stripTrailingZeros().toPlainString(),line.optString("reason")),
++                                                            keyboards=listOf(KeyboardType.Decimal,KeyboardType.Text)) { v ->
++                                                            val counted=parseQtyZero(v[0]);nonblank(v[1]);var result: JSONObject?=null
++                                                            act({repository.saveInventoryLine(op,id,revision,sid,counted,v[1]);result=repository.inventory(id)},{inventoryView=result})
++                                                        }
++                                                    }){Text("Saisir / modifier le comptage")}
++                                                    TextButton(enabled=!busy,onClick={
++                                                        val op=newId()
++                                                        dialog=FormSpec("Actualiser cette ligne",listOf("Saisir RECOMPTER : efface le comptage de cette ligne"),listOf("")) { v ->
++                                                            checkRule(v[0].trim()=="RECOMPTER","INVENTORY_CONFIRM_REQUIRED");var result: JSONObject?=null
++                                                            act({repository.refreshInventoryLine(op,id,revision,sid);result=repository.inventory(id)},{inventoryView=result})
++                                                        }
++                                                    }){Text("Nouveau relevé et recomptage")}
++                                                }
++                                            }
++                                        }
++                                        if(draft)listOf(false,true).forEach { cancel ->
++                                            OutlinedButton(enabled=!busy,onClick={
++                                                val op=newId()
++                                                dialog=FormSpec(if(cancel)"Annuler l’inventaire" else "Valider tout l’inventaire",listOf("Motif de clôture",if(cancel)"Saisir ANNULER" else "Saisir VALIDER : applique tous les écarts"),listOf("","")) { v ->
++                                                    nonblank(v[0]);checkRule(v[1].trim()==(if(cancel)"ANNULER" else "VALIDER"),"INVENTORY_CONFIRM_REQUIRED")
++                                                    var result: JSONObject?=null
++                                                    act({repository.finishInventory(op,id,revision,cancel,v[0]);result=repository.inventory(id)},{inventoryView=result;message=if(cancel)"Inventaire annulé sans mouvement." else "Inventaire validé : tous les écarts sont journalisés."})
++                                                }
++                                            }){Text(if(cancel)"Annuler sans ajustement" else "Valider tous les comptages")}
++                                        }
+                                     }
+                                 }
+                                 3 -> {
+@@ -483,6 +553,12 @@
+ }
+ 
+ fun friendly(e: Throwable): String=when {
++    e.message?.contains("INVENTORY_STOCK_CHANGED")==true -> "Un mouvement est intervenu depuis le relevé. Actualisez les lignes concernées et recomptez avant validation."
++    e.message?.contains("INVENTORY_DRAFT_CHANGED")==true -> "Le dossier a été modifié. Rechargez-le avant de poursuivre."
++    e.message?.contains("INVENTORY_INCOMPLETE")==true -> "Toutes les lignes doivent être comptées avant validation."
++    e.message?.contains("INVENTORY_CONFIRM_REQUIRED")==true -> "Saisissez le mot de confirmation demandé."
++    e.message?.contains("INVENTORY_CLOSED")==true -> "Cet inventaire est clôturé et ne peut plus être modifié."
++
+     e.message?.contains("INSUFFICIENT_SOURCE_STOCK")==true -> "La quantité dépasse le stock encore disponible dans ce compartiment."
+ 
+     e.message?.contains("INVALID_DATE_RANGE")==true || e is java.time.format.DateTimeParseException -> "Vérifiez les dates AAAA-MM-JJ et leur ordre."
+--- a/android-client/app/src/main/java/cm/multicommerce/client/OpalineComponents.kt
++++ b/android-client/app/src/main/java/cm/multicommerce/client/OpalineComponents.kt
+@@ -112,7 +112,7 @@
+                             listOf(destinations[0],destinations[1],destinations[2],
+                                 OpalineDestination(9,"Alertes",R.drawable.ic_alerts),
+                                 OpalineDestination(11,"Plus",R.drawable.ic_settings)).forEach { item ->
+-                                OpalineNavItem(item,page==item.page || (item.page==11 && page in listOf(3,4,5,6,7,8,10)),
++                                OpalineNavItem(item,page==item.page || (item.page==11 && page in listOf(3,4,5,6,7,8,10,12)),
+                                     {if(item.page==11)more=true else onPage(item.page)},Modifier.weight(1f))
+                             }
+                         }
+--- a/android-client/app/src/androidTest/java/cm/multicommerce/client/NativeAccountsTest.kt
++++ b/android-client/app/src/androidTest/java/cm/multicommerce/client/NativeAccountsTest.kt
+@@ -52,7 +52,7 @@
+             }
+             old.writableDatabase;old.close()
+             LocalCommerce(context,actor,oldName).use { upgraded -> assertEquals("legacy",upgraded.snapshot().products.single()["id"]) }
+-            CommerceDb(context,oldName).use { db -> assertEquals(2,db.readableDatabase.version) }
++            CommerceDb(context,oldName).use { db -> assertEquals(3,db.readableDatabase.version) }
+         } finally { context.deleteDatabase(oldName) }
+     }
+ }

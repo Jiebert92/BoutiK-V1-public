@@ -1,0 +1,132 @@
+test_accessible_route_reuses_callbacks (test_audit56.Audit56.test_accessible_route_reuses_callbacks) ... ok
+test_camera_does_not_mutate_business (test_audit56.Audit56.test_camera_does_not_mutate_business) ... ok
+test_document_cache_cleanup_before_repository_close (test_audit56.Audit56.test_document_cache_cleanup_before_repository_close) ... ok
+test_invoice_draft_keeps_original_revision (test_audit56.Audit56.test_invoice_draft_keeps_original_revision) ... ok
+test_new_resources_exist_in_both_languages (test_audit56.Audit56.test_new_resources_exist_in_both_languages) ... ok
+test_production_viewport_policy (test_audit56.Audit56.test_production_viewport_policy) ... ok
+test_review_ledger_remains_exact (test_audit56.Audit56.test_review_ledger_remains_exact) ... ok
+test_window_policy_wired (test_audit56.Audit56.test_window_policy_wired) ... ok
+test_business_protected (test_audit01_sources.Audit01Sources.test_business_protected) ... FAIL
+test_expired_products_not_proposed (test_audit01_sources.Audit01Sources.test_expired_products_not_proposed) ... ok
+test_medium_dashboard_not_compressed_expanded (test_audit01_sources.Audit01Sources.test_medium_dashboard_not_compressed_expanded) ... ok
+test_no_stale_inventory_claim (test_audit01_sources.Audit01Sources.test_no_stale_inventory_claim) ... ok
+test_photo_mask_is_isolated (test_audit01_sources.Audit01Sources.test_photo_mask_is_isolated) ... ok
+test_rim_uses_css_mix (test_audit01_sources.Audit01Sources.test_rim_uses_css_mix) ... ok
+test_settings_keep_preferences (test_audit01_sources.Audit01Sources.test_settings_keep_preferences) ... ok
+test_settings_sections_from_reference (test_audit01_sources.Audit01Sources.test_settings_sections_from_reference) ... ok
+test_zero_quantity_parser_has_bounds (test_audit01_sources.Audit01Sources.test_zero_quantity_parser_has_bounds) ... ok
+test_alerts_keep_stock_context (test_read_sources.ReadSourceTests.test_alerts_keep_stock_context) ... ok
+test_existing_commands_unchanged (test_read_sources.ReadSourceTests.test_existing_commands_unchanged) ... ok
+test_history_permission_and_bounds (test_read_sources.ReadSourceTests.test_history_permission_and_bounds) ... ok
+test_shared_queries_read_only (test_read_sources.ReadSourceTests.test_shared_queries_read_only) ... ok
+test_batch_expiry_cannot_be_extended (test_sector_integration.SectorIntegrationTests.test_batch_expiry_cannot_be_extended) ... ok
+test_bulk_tracking_never_erases_known_expiry (test_sector_integration.SectorIntegrationTests.test_bulk_tracking_never_erases_known_expiry) ... ok
+test_commands_permission_transaction_and_audit (test_sector_integration.SectorIntegrationTests.test_commands_permission_transaction_and_audit) ... ok
+test_explicit_v16_migration (test_sector_integration.SectorIntegrationTests.test_explicit_v16_migration) ... ok
+test_fefo_uses_whole_basket_and_excludes_expired (test_sector_integration.SectorIntegrationTests.test_fefo_uses_whole_basket_and_excludes_expired) ... ok
+test_forms_paginated_four_fields (test_sector_integration.SectorIntegrationTests.test_forms_paginated_four_fields) ... ok
+test_fresh_no_date_not_destroyed (test_sector_integration.SectorIntegrationTests.test_fresh_no_date_not_destroyed) ... ok
+test_gift_has_no_fake_sale (test_sector_integration.SectorIntegrationTests.test_gift_has_no_fake_sale) ... ok
+test_internal_supply_cannot_be_received_twice (test_sector_integration.SectorIntegrationTests.test_internal_supply_cannot_be_received_twice) ... ok
+test_native_sector_navigation (test_sector_integration.SectorIntegrationTests.test_native_sector_navigation) ... ok
+test_no_direct_db_from_ui (test_sector_integration.SectorIntegrationTests.test_no_direct_db_from_ui) ... ok
+test_no_fake_pack_stock (test_sector_integration.SectorIntegrationTests.test_no_fake_pack_stock) ... ok
+test_old_commands_unchanged_unless_explicitly_reviewed (test_sector_integration.SectorIntegrationTests.test_old_commands_unchanged_unless_explicitly_reviewed) ... ok
+test_paid_served_lines_do_not_consume_twice (test_sector_integration.SectorIntegrationTests.test_paid_served_lines_do_not_consume_twice) ... ok
+test_photo_data_is_file_with_db_reference_vf5 (test_sector_integration.SectorIntegrationTests.test_photo_data_is_file_with_db_reference_vf5) ... ok
+test_photo_import_is_bounded_and_normalised (test_sector_integration.SectorIntegrationTests.test_photo_import_is_bounded_and_normalised) ... ok
+test_photo_payload_not_in_audit (test_sector_integration.SectorIntegrationTests.test_photo_payload_not_in_audit) ... ok
+test_photo_state_clears_at_lock (test_sector_integration.SectorIntegrationTests.test_photo_state_clears_at_lock) ... ok
+test_piece_orders_can_be_paid_separately (test_sector_integration.SectorIntegrationTests.test_piece_orders_can_be_paid_separately) ... ok
+test_production_cost_permission_redaction (test_sector_integration.SectorIntegrationTests.test_production_cost_permission_redaction) ... ok
+test_production_no_unknown_cost_invention (test_sector_integration.SectorIntegrationTests.test_production_no_unknown_cost_invention) ... ok
+test_recipe_exact_scaling (test_sector_integration.SectorIntegrationTests.test_recipe_exact_scaling) ... ok
+test_serial_quantity_guard_in_reservation (test_sector_integration.SectorIntegrationTests.test_serial_quantity_guard_in_reservation) ... ok
+test_serial_quantity_guard_in_return (test_sector_integration.SectorIntegrationTests.test_serial_quantity_guard_in_return) ... ok
+test_serial_quantity_guard_in_sale (test_sector_integration.SectorIntegrationTests.test_serial_quantity_guard_in_sale) ... ok
+test_served_lines_marked_paid_atomically (test_sector_integration.SectorIntegrationTests.test_served_lines_marked_paid_atomically) ... ok
+test_served_sale_requires_matching_lines (test_sector_integration.SectorIntegrationTests.test_served_sale_requires_matching_lines) ... ok
+test_serving_consumes_stock_before_payment (test_sector_integration.SectorIntegrationTests.test_serving_consumes_stock_before_payment) ... ok
+test_specific_unit_cost_saved (test_sector_integration.SectorIntegrationTests.test_specific_unit_cost_saved) ... ok
+test_specific_unit_price_requires_catalogue_permission (test_sector_integration.SectorIntegrationTests.test_specific_unit_price_requires_catalogue_permission) ... ok
+test_state_session_owned (test_sector_integration.SectorIntegrationTests.test_state_session_owned) ... ok
+test_transfer_keeps_identity_and_batch (test_sector_integration.SectorIntegrationTests.test_transfer_keeps_identity_and_batch) ... ok
+test_unit_identity_and_warranty_in_original_invoice (test_sector_integration.SectorIntegrationTests.test_unit_identity_and_warranty_in_original_invoice) ... ok
+test_unit_price_does_not_rewrite_catalogue (test_sector_integration.SectorIntegrationTests.test_unit_price_does_not_rewrite_catalogue) ... ok
+test_variants_use_only_existing_supplies (test_sector_integration.SectorIntegrationTests.test_variants_use_only_existing_supplies) ... ok
+test_yield_application_checks_revision_and_one_use (test_sector_integration.SectorIntegrationTests.test_yield_application_checks_revision_and_one_use) ... ok
+test_yield_observation_requires_stock_read (test_sector_integration.SectorIntegrationTests.test_yield_observation_requires_stock_read) ... ok
+test_yield_proposal_never_applies_implicitly (test_sector_integration.SectorIntegrationTests.test_yield_proposal_never_applies_implicitly) ... ok
+test_all_session_fields_are_hoisted (test_workspace_lifecycle.WorkspaceLifecycleTests.test_all_session_fields_are_hoisted) ... ok
+test_async_failure_keeps_form_and_error (test_workspace_lifecycle.WorkspaceLifecycleTests.test_async_failure_keeps_form_and_error) ... ok
+test_draft_is_not_reloaded_over_live_cart_on_rotation (test_workspace_lifecycle.WorkspaceLifecycleTests.test_draft_is_not_reloaded_over_live_cart_on_rotation) ... ok
+test_form_values_cleared_on_session_end (test_workspace_lifecycle.WorkspaceLifecycleTests.test_form_values_cleared_on_session_end) ... ok
+test_form_values_not_recreated_by_composition (test_workspace_lifecycle.WorkspaceLifecycleTests.test_form_values_not_recreated_by_composition) ... ok
+test_lazy_factory_avoids_unused_repository_on_rotation (test_workspace_lifecycle.WorkspaceLifecycleTests.test_lazy_factory_avoids_unused_repository_on_rotation) ... ok
+test_lock_clears_session_store_after_token (test_workspace_lifecycle.WorkspaceLifecycleTests.test_lock_clears_session_store_after_token) ... ok
+test_no_android_context_in_workspace_or_form_model (test_workspace_lifecycle.WorkspaceLifecycleTests.test_no_android_context_in_workspace_or_form_model) ... ok
+test_store_owned_by_long_lived_controller (test_workspace_lifecycle.WorkspaceLifecycleTests.test_store_owned_by_long_lived_controller) ... ok
+test_actual_production_java_geometry (test_floor_corrections12.FloorCorrections12.test_actual_production_java_geometry) ... ok
+test_permissions_revision_and_transaction_boundary (test_floor_corrections12.FloorCorrections12.test_permissions_revision_and_transaction_boundary) ... ok
+test_physical_transfer_does_not_mutate_bills (test_floor_corrections12.FloorCorrections12.test_physical_transfer_does_not_mutate_bills) ... ok
+test_revision_and_store_predicate_prevent_wrong_update (test_floor_corrections12.FloorCorrections12.test_revision_and_store_predicate_prevent_wrong_update) ... ok
+test_rotation_persists_without_capacity_change (test_floor_corrections12.FloorCorrections12.test_rotation_persists_without_capacity_change) ... ok
+test_same_geometry_for_render_and_drop (test_floor_corrections12.FloorCorrections12.test_same_geometry_for_render_and_drop) ... ok
+test_sql_pair_rolls_back_on_second_write_failure (test_floor_corrections12.FloorCorrections12.test_sql_pair_rolls_back_on_second_write_failure) ... ok
+test_table_guards_are_in_document_branch_not_details (test_floor_corrections12.FloorCorrections12.test_table_guards_are_in_document_branch_not_details) ... ok
+test_ui_routes_rotation_and_transfer (test_floor_corrections12.FloorCorrections12.test_ui_routes_rotation_and_transfer) ... ok
+test_zero_chair_table_is_not_drawn_with_phantom_chair (test_floor_corrections12.FloorCorrections12.test_zero_chair_table_is_not_drawn_with_phantom_chair) ... ok
+test_both_entry_points_are_wired (test_journey_delivery.JourneyDeliveryTests.test_both_entry_points_are_wired) ... ok
+test_customer_creation_at_checkout_is_international (test_journey_delivery.JourneyDeliveryTests.test_customer_creation_at_checkout_is_international) ... ok
+test_drafts_clear_with_session (test_journey_delivery.JourneyDeliveryTests.test_drafts_clear_with_session) ... ok
+test_fx_snapshot_is_immutable (test_journey_delivery.JourneyDeliveryTests.test_fx_snapshot_is_immutable) ... ok
+test_fx_snapshot_rolls_back (test_journey_delivery.JourneyDeliveryTests.test_fx_snapshot_rolls_back) ... ok
+test_migration_is_repeatable (test_journey_delivery.JourneyDeliveryTests.test_migration_is_repeatable) ... ok
+test_party_scope_is_independent (test_journey_delivery.JourneyDeliveryTests.test_party_scope_is_independent) ... ok
+test_phone_and_tablet_layouts (test_journey_delivery.JourneyDeliveryTests.test_phone_and_tablet_layouts) ... ok
+test_presets_are_dimension_specific (test_journey_delivery.JourneyDeliveryTests.test_presets_are_dimension_specific) ... ok
+test_settings_panel_is_invoked (test_journey_delivery.JourneyDeliveryTests.test_settings_panel_is_invoked) ... ok
+test_supplier_country_is_not_shop_default (test_journey_delivery.JourneyDeliveryTests.test_supplier_country_is_not_shop_default) ... ok
+test_transaction_contains_permissions_and_snapshots (test_journey_delivery.JourneyDeliveryTests.test_transaction_contains_permissions_and_snapshots) ... ok
+test_cost_data_redacted_for_stock_only_readers (test_stock_integration.StockIntegrationTests.test_cost_data_redacted_for_stock_only_readers) ... ok
+test_expiry_does_not_confirm_loss (test_stock_integration.StockIntegrationTests.test_expiry_does_not_confirm_loss) ... ok
+test_fefo_does_not_sell_or_change_valuation (test_stock_integration.StockIntegrationTests.test_fefo_does_not_sell_or_change_valuation) ... ok
+test_fresh_without_date_never_automatically_discarded (test_stock_integration.StockIntegrationTests.test_fresh_without_date_never_automatically_discarded) ... ok
+test_initialization_requires_empty_store (test_stock_integration.StockIntegrationTests.test_initialization_requires_empty_store) ... ok
+test_legacy_counts_now_open_risk_cases (test_stock_integration.StockIntegrationTests.test_legacy_counts_now_open_risk_cases) ... ok
+test_new_mutations_use_transaction_permission_wrapper (test_stock_integration.StockIntegrationTests.test_new_mutations_use_transaction_permission_wrapper) ... ok
+test_risk_decision_precedes_pending_debit (test_stock_integration.StockIntegrationTests.test_risk_decision_precedes_pending_debit) ... ok
+test_stock_state_is_session_owned_and_cleared (test_stock_integration.StockIntegrationTests.test_stock_state_is_session_owned_and_cleared) ... ok
+test_stocktake_rejects_movement_conflict_before_writes (test_stock_integration.StockIntegrationTests.test_stocktake_rejects_movement_conflict_before_writes) ... ok
+test_transfer_never_overwrites_destination_price (test_stock_integration.StockIntegrationTests.test_transfer_never_overwrites_destination_price) ... ok
+test_transfer_remaining_accounts_for_incidents (test_stock_integration.StockIntegrationTests.test_transfer_remaining_accounts_for_incidents) ... ok
+test_transfer_scope_does_not_weaken_normal_authorization (test_stock_integration.StockIntegrationTests.test_transfer_scope_does_not_weaken_normal_authorization) ... ok
+test_transfer_targets_require_narrow_authorization (test_stock_integration.StockIntegrationTests.test_transfer_targets_require_narrow_authorization) ... ok
+test_ui_routes_and_legacy_consultation_preserved (test_stock_integration.StockIntegrationTests.test_ui_routes_and_legacy_consultation_preserved) ... ok
+test_v16_schema_is_active (test_stock_integration.StockIntegrationTests.test_v16_schema_is_active) ... ok
+test_activity_no_longer_owns_worker_or_snapshot (test_commerce_execution.CommerceExecutionTests.test_activity_no_longer_owns_worker_or_snapshot) ... ok
+test_actual_production_engine_compiles_and_runs (test_commerce_execution.CommerceExecutionTests.test_actual_production_engine_compiles_and_runs) ... ok
+test_initial_cursor_matches_repository (test_commerce_execution.CommerceExecutionTests.test_initial_cursor_matches_repository) ... ok
+test_inventory_read_is_outside_committed_command (test_commerce_execution.CommerceExecutionTests.test_inventory_read_is_outside_committed_command) ... ok
+test_read_callbacks_are_published_on_main (test_commerce_execution.CommerceExecutionTests.test_read_callbacks_are_published_on_main) ... ok
+test_read_requests_freeze_arguments_before_worker (test_commerce_execution.CommerceExecutionTests.test_read_requests_freeze_arguments_before_worker) ... ok
+test_vm_closes_repository_after_queued_work (test_commerce_execution.CommerceExecutionTests.test_vm_closes_repository_after_queued_work) ... ok
+test_vm_suppresses_results_after_session_lock (test_commerce_execution.CommerceExecutionTests.test_vm_suppresses_results_after_session_lock) ... ok
+
+======================================================================
+FAIL: test_business_protected (test_audit01_sources.Audit01Sources.test_business_protected)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/boutik56/Opaline_DEV/tools/test_audit01_sources.py", line 51, in test_business_protected
+    self.assertEqual(reviewed_files.get(name,sha),hashlib.sha256((ROOT/name).read_bytes()).hexdigest(),name)
+AssertionError: '8e2b59916c540f66b7c3186e7d7b17ff2299d3e32ac0bed9d46fc907cdb23fca' != 'f93f7b7583e93b8c3f2b086e73fdc9705cadae500c6649aaa1007cd4818e6e2a'
+- 8e2b59916c540f66b7c3186e7d7b17ff2299d3e32ac0bed9d46fc907cdb23fca
++ f93f7b7583e93b8c3f2b086e73fdc9705cadae500c6649aaa1007cd4818e6e2a
+ : android-client/app/src/main/java/cm/multicommerce/client/StockFilters.kt
+
+----------------------------------------------------------------------
+Ran 114 tests in 23.780s
+
+FAILED (failures=1)
+PASS 29646 production viewport assertions
+PASS 359 production geometry assertions

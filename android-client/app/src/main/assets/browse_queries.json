@@ -1,0 +1,4 @@
+{
+  "invoices": "SELECT i.rowid cursor,i.id invoice,i.sale,i.snapshot payload,o.at,s.net_total total,s.paid FROM invoices i JOIN sale_balances s ON s.id=i.sale JOIN operations o ON o.id=s.op AND o.store=s.store WHERE s.store=? AND i.rowid<? AND (?='' OR instr(lower(i.id),lower(?))>0 OR instr(lower(i.sale),lower(?))>0) AND (?='' OR substr(o.at,1,10)>=?) AND (?='' OR substr(o.at,1,10)<=?) AND (?='ALL' OR (?='DUE' AND s.due>0) OR (?='PAID' AND s.due=0)) ORDER BY i.rowid DESC LIMIT ?",
+  "audit": "SELECT a.rowid cursor,a.* FROM audit a WHERE a.store=? AND a.rowid<? AND (?='' OR instr(lower(a.event),lower(?))>0 OR instr(lower(a.object_id),lower(?))>0 OR instr(lower(a.op),lower(?))>0 OR instr(lower(a.reason),lower(?))>0 OR instr(lower(a.actor),lower(?))>0) AND (?='' OR substr(a.at,1,10)>=?) AND (?='' OR substr(a.at,1,10)<=?) ORDER BY a.rowid DESC LIMIT ?"
+}

@@ -1,0 +1,4856 @@
+{
+  "resource_entries": 587,
+  "english_translated": 151,
+  "fallback_french": 436,
+  "scope": "Static Text literals only; dynamic strings, forms and exports remain partially French. Not full bilingual acceptance.",
+  "entries": {
+    "ui_79a44c26e0c1": {
+      "fr": "À savoir",
+      "en": "À savoir",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_4b5987eb0427": {
+      "fr": "Compris",
+      "en": "Got it",
+      "translated": true,
+      "files": [
+        "AccessScreens.kt",
+        "OpalineComponents.kt"
+      ]
+    },
+    "ui_6b2b8f1b80e0": {
+      "fr": "Activité",
+      "en": "Activity",
+      "translated": true,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_fa4b9032110e": {
+      "fr": "1 · Votre compte propriétaire",
+      "en": "1 · Votre compte propriétaire",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_c8a6648b5cba": {
+      "fr": "2 · Votre code PIN personnel",
+      "en": "2 · Votre code PIN personnel",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_9076aa39c01d": {
+      "fr": "Un code court, rien que pour vous, pour vous connecter vite sur cet appareil. Il se définit maintenant, en même temps que le mot de passe ; vous pourrez le changer dans Mon équipe & mes boutiques.",
+      "en": "Un code court, rien que pour vous, pour vous connecter vite sur cet appareil. Il se définit maintenant, en même temps que le mot de passe ; vous pourrez le changer dans Mon équipe & mes boutiques.",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_5b498007dc89": {
+      "fr": "3 · Votre boutique",
+      "en": "3 · Votre boutique",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_7e697b73bc1b": {
+      "fr": "Confirmer cet appareil",
+      "en": "Confirmer cet appareil",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt",
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_0ac3d2cb3005": {
+      "fr": "Se connecter",
+      "en": "Sign in",
+      "translated": true,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_f6b040ab77b6": {
+      "fr": "Mot de passe propriétaire oublié ?",
+      "en": "Mot de passe propriétaire oublié ?",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_523e1279b91d": {
+      "fr": "1 / 3 · Votre compte propriétaire",
+      "en": "1 / 3 · Votre compte propriétaire",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_3bc3807f225b": {
+      "fr": "Continuer",
+      "en": "Continue",
+      "translated": true,
+      "files": [
+        "AccessScreens.kt",
+        "AccessScreens.kt",
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_35991263a907": {
+      "fr": "2 / 3 · Votre code PIN personnel",
+      "en": "2 / 3 · Votre code PIN personnel",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_8cf2f61a8875": {
+      "fr": "Un code court, rien que pour vous, pour vous connecter vite sur cet appareil. Définissez-le maintenant ; vous pourrez le changer dans Mon équipe & mes boutiques.",
+      "en": "Un code court, rien que pour vous, pour vous connecter vite sur cet appareil. Définissez-le maintenant ; vous pourrez le changer dans Mon équipe & mes boutiques.",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_8135e1859b67": {
+      "fr": "← Compte",
+      "en": "← Compte",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_c9c5ef4307c6": {
+      "fr": "3 / 3 · Votre boutique",
+      "en": "3 / 3 · Votre boutique",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_fbf3d47d69c6": {
+      "fr": "← PIN",
+      "en": "← PIN",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_a73724fabf1d": {
+      "fr": "Déverrouiller par empreinte / visage",
+      "en": "Déverrouiller par empreinte / visage",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_f9fe655d474e": {
+      "fr": "Empreinte / visage : créez d’abord votre PIN personnel — c’est lui que l’empreinte déverrouille.",
+      "en": "Empreinte / visage : créez d’abord votre PIN personnel — c’est lui que l’empreinte déverrouille.",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_ded4ab35a64c": {
+      "fr": "Déverrouiller par empreinte ou visage",
+      "en": "Déverrouiller par empreinte ou visage",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_906ca1867041": {
+      "fr": "Activer l’empreinte",
+      "en": "Activer l’empreinte",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_0ab8547270df": {
+      "fr": "Confirmez votre PIN personnel : c’est lui qui sera déverrouillé par votre empreinte ou votre visage.",
+      "en": "Confirmez votre PIN personnel : c’est lui qui sera déverrouillé par votre empreinte ou votre visage.",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_77bf4e88dbc8": {
+      "fr": "Activer",
+      "en": "Activer",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_963ae4344832": {
+      "fr": "Enregistrer et me reconnecter",
+      "en": "Enregistrer et me reconnecter",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt",
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_30b0e9a45aba": {
+      "fr": "Précédent",
+      "en": "Précédent",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt",
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_df2df3bc713a": {
+      "fr": "Suivant",
+      "en": "Suivant",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_545e4ef00b7e": {
+      "fr": "Mon équipe & mes boutiques",
+      "en": "My team and stores",
+      "translated": true,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_e20a865a1fd3": {
+      "fr": "Sécurité",
+      "en": "Sécurité",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_ab5b9e9d742c": {
+      "fr": "Verrouiller / changer d’utilisateur",
+      "en": "Verrouiller / changer d’utilisateur",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_5c9250e4430d": {
+      "fr": "Ajouter une personne",
+      "en": "Ajouter une personne",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_75c7b96872f6": {
+      "fr": "Fiche de la personne",
+      "en": "Fiche de la personne",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_ef0bf090d4f9": {
+      "fr": "Gérer les accès",
+      "en": "Gérer les accès",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_279124dbf1de": {
+      "fr": "Réinitialiser son mot de passe",
+      "en": "Réinitialiser son mot de passe",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_38193f24e48f": {
+      "fr": "Ajouter un établissement",
+      "en": "Ajouter un établissement",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_75f19b3c1639": {
+      "fr": "Actuelle",
+      "en": "Actuelle",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_3bbca2b1d1ff": {
+      "fr": "Adresse et téléphone non renseignés — complétez la fiche : ils apparaîtront sur vos factures.",
+      "en": "Adresse et téléphone non renseignés — complétez la fiche : ils apparaîtront sur vos factures.",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_9fb440435a04": {
+      "fr": "Ouvrir",
+      "en": "Open",
+      "translated": true,
+      "files": [
+        "AccessScreens.kt",
+        "DocumentAttachments.kt"
+      ]
+    },
+    "ui_42e37604b638": {
+      "fr": "Modifier",
+      "en": "Edit",
+      "translated": true,
+      "files": [
+        "AccessScreens.kt",
+        "CatalogScreens.kt",
+        "FloorServiceMoveDialog.kt",
+        "SupplyJourney.kt"
+      ]
+    },
+    "ui_a560d002ba21": {
+      "fr": "Charges d’exploitation",
+      "en": "Operating expenses",
+      "translated": true,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_00033815fdcb": {
+      "fr": "Créer un profil personnalisé",
+      "en": "Créer un profil personnalisé",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_6bbe02249c30": {
+      "fr": "Modifier ce profil",
+      "en": "Modifier ce profil",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_d7d646faaecb": {
+      "fr": "Actualiser",
+      "en": "Refresh",
+      "translated": true,
+      "files": [
+        "AccessScreens.kt",
+        "CatalogScreens.kt",
+        "CatalogScreens.kt",
+        "CommercialScreens.kt",
+        "CommercialScreens.kt",
+        "CostScreens.kt",
+        "GovernanceScreens.kt",
+        "SectorScreens.kt",
+        "StockScreens.kt"
+      ]
+    },
+    "ui_c07d2119f442": {
+      "fr": "30 derniers événements de sécurité.",
+      "en": "30 derniers événements de sécurité.",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_62118cfdcd99": {
+      "fr": "Un nouveau code invalide immédiatement l’ancien. Conservez-le hors de cet appareil, comme un mot de passe.",
+      "en": "Un nouveau code invalide immédiatement l’ancien. Conservez-le hors de cet appareil, comme un mot de passe.",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_cb92b1390bb5": {
+      "fr": "La personne devra choisir sa propre phrase de passe à la connexion.",
+      "en": "La personne devra choisir sa propre phrase de passe à la connexion.",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_6a27e6f814be": {
+      "fr": "Tout est facultatif : remplissez ce que vous connaissez, vous pourrez compléter plus tard. La photo se pose depuis la fiche de la personne, dans l'onglet Équipe.",
+      "en": "Tout est facultatif : remplissez ce que vous connaissez, vous pourrez compléter plus tard. La photo se pose depuis la fiche de la personne, dans l'onglet Équipe.",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_73cbb84dd08c": {
+      "fr": "Droit sensible",
+      "en": "Droit sensible",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_71dc74873e23": {
+      "fr": "Enregistrer",
+      "en": "Save",
+      "translated": true,
+      "files": [
+        "AccessScreens.kt",
+        "CommercialScreens.kt",
+        "PreparationScreens.kt",
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_a86871a430f2": {
+      "fr": "Votre code de secours",
+      "en": "Votre code de secours",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_2288114b15f2": {
+      "fr": "Notez ce code sur un support conservé en lieu sûr, hors de cet appareil. Il ne sera plus affiché.",
+      "en": "Notez ce code sur un support conservé en lieu sûr, hors de cet appareil. Il ne sera plus affiché.",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_7fc905d08ad1": {
+      "fr": "Valable un an et une seule fois. Ne le partagez pas. Le nouveau code remplace l’ancien.",
+      "en": "Valable un an et une seule fois. Ne le partagez pas. Le nouveau code remplace l’ancien.",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_40c0cd6ba2a7": {
+      "fr": "J’ai conservé le code en lieu sûr.",
+      "en": "J’ai conservé le code en lieu sûr.",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_711e5f2e198d": {
+      "fr": "Fermer",
+      "en": "Close",
+      "translated": true,
+      "files": [
+        "AccessScreens.kt",
+        "CatalogScreens.kt",
+        "CatalogScreens.kt",
+        "CatalogScreens.kt",
+        "CatalogScreens.kt",
+        "FloorPlanScreens.kt",
+        "FloorPlanScreens.kt",
+        "FloorPlanScreens.kt",
+        "FloorPlanScreens.kt",
+        "FloorTemporaryCapacityDialog.kt",
+        "GlobalSearch.kt",
+        "JourneyFrame.kt",
+        "MainActivity.kt",
+        "MainActivity.kt",
+        "MainActivity.kt",
+        "PhotoComponents.kt",
+        "SectorScreens.kt",
+        "SectorScreens.kt",
+        "StockScreens.kt",
+        "StockScreens.kt"
+      ]
+    },
+    "ui_5fd5bd6c50d5": {
+      "fr": "Retrouver mon accès",
+      "en": "Retrouver mon accès",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_a53f4d489146": {
+      "fr": "Utilisez le code de secours créé auparavant dans Mon équipe & mes boutiques. Sans code, aucune donnée ne sera effacée ou réinitialisée.",
+      "en": "Utilisez le code de secours créé auparavant dans Mon équipe & mes boutiques. Sans code, aucune donnée ne sera effacée ou réinitialisée.",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_ba30d74b205b": {
+      "fr": "Remplacer le mot de passe",
+      "en": "Remplacer le mot de passe",
+      "translated": false,
+      "files": [
+        "AccessScreens.kt"
+      ]
+    },
+    "ui_52d1d68ec167": {
+      "fr": "Créer un point de restauration",
+      "en": "Create a restore point",
+      "translated": true,
+      "files": [
+        "BackupScreens.kt"
+      ]
+    },
+    "ui_0fc6230af667": {
+      "fr": "Exporter une archive chiffrée…",
+      "en": "Exporter une archive chiffrée…",
+      "translated": false,
+      "files": [
+        "BackupScreens.kt"
+      ]
+    },
+    "ui_63acd67afdab": {
+      "fr": "Restaurer depuis une archive…",
+      "en": "Restaurer depuis une archive…",
+      "translated": false,
+      "files": [
+        "BackupScreens.kt"
+      ]
+    },
+    "ui_c461dbe41569": {
+      "fr": "Points de restauration sur cet appareil",
+      "en": "Points de restauration sur cet appareil",
+      "translated": false,
+      "files": [
+        "BackupScreens.kt"
+      ]
+    },
+    "ui_dc8219c4ff0f": {
+      "fr": "Restaurer",
+      "en": "Restaurer",
+      "translated": false,
+      "files": [
+        "BackupScreens.kt",
+        "BackupScreens.kt",
+        "BackupScreens.kt"
+      ]
+    },
+    "ui_5e5d0216ce0b": {
+      "fr": "Supprimer",
+      "en": "Delete",
+      "translated": true,
+      "files": [
+        "BackupScreens.kt",
+        "BackupScreens.kt"
+      ]
+    },
+    "ui_a8d73f542e04": {
+      "fr": "Restaurer cette sauvegarde ?",
+      "en": "Restaurer cette sauvegarde ?",
+      "translated": false,
+      "files": [
+        "BackupScreens.kt"
+      ]
+    },
+    "ui_46ad3916f6a0": {
+      "fr": "Annuler",
+      "en": "Cancel",
+      "translated": true,
+      "files": [
+        "BackupScreens.kt",
+        "BackupScreens.kt",
+        "BackupScreens.kt",
+        "BackupScreens.kt",
+        "CatalogScreens.kt",
+        "CommercialCheckoutDialog.kt",
+        "CommercialScreens.kt",
+        "EntryFields.kt",
+        "ExchangeScreens.kt",
+        "ExchangeScreens.kt",
+        "FloorPlanScreens.kt",
+        "FloorPlanScreens.kt",
+        "FloorPlanScreens.kt",
+        "FloorPlanScreens.kt",
+        "FloorPlanScreens.kt",
+        "FloorPlanScreens.kt",
+        "FloorServiceMoveDialog.kt",
+        "FloorTemporaryCapacityDialog.kt",
+        "InternationalFields.kt",
+        "MainActivity.kt",
+        "MainActivity.kt",
+        "ModeScreens.kt",
+        "PreparationScreens.kt",
+        "PreparationScreens.kt",
+        "PreparationScreens.kt",
+        "ProductQuickJourney.kt",
+        "ProductQuickJourney.kt",
+        "PurchaseOrderWizard.kt",
+        "PurchaseWizard.kt",
+        "PurchaseWizard.kt",
+        "PurchaseWizard.kt",
+        "SectorScreens.kt",
+        "SectorScreens.kt",
+        "SectorScreens.kt",
+        "StockScreens.kt",
+        "TransferDraft.kt"
+      ]
+    },
+    "ui_30c00b192ce9": {
+      "fr": "Revenir à ce point ?",
+      "en": "Revenir à ce point ?",
+      "translated": false,
+      "files": [
+        "BackupScreens.kt"
+      ]
+    },
+    "ui_c8a135378024": {
+      "fr": "Supprimer ce point ?",
+      "en": "Supprimer ce point ?",
+      "translated": false,
+      "files": [
+        "BackupScreens.kt"
+      ]
+    },
+    "ui_626ba7a89fc2": {
+      "fr": "Valider",
+      "en": "Confirm",
+      "translated": true,
+      "files": [
+        "BackupScreens.kt",
+        "MainActivity.kt",
+        "StockScreens.kt"
+      ]
+    },
+    "ui_a318c24216de": {
+      "fr": "+",
+      "en": "+",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt",
+        "MainActivity.kt",
+        "OpalineComponents.kt",
+        "PurchaseOrderWizard.kt",
+        "PurchaseWizard.kt"
+      ]
+    },
+    "ui_6a9976705d88": {
+      "fr": "Aucun résultat. Essayez un autre mot ou créez un choix.",
+      "en": "Aucun résultat. Essayez un autre mot ou créez un choix.",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_b0726593c410": {
+      "fr": "Précisez la recherche pour afficher les autres choix.",
+      "en": "Précisez la recherche pour afficher les autres choix.",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_9bb40e058cfa": {
+      "fr": "Créer et choisir",
+      "en": "Create and select",
+      "translated": true,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_40b78d0dd318": {
+      "fr": "Retour à la liste",
+      "en": "Retour à la liste",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_e0c4e1ccf7eb": {
+      "fr": "Miniature",
+      "en": "Miniature",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_3f2aaae20144": {
+      "fr": "Choisir",
+      "en": "Select",
+      "translated": true,
+      "files": [
+        "CatalogScreens.kt",
+        "EntryFields.kt"
+      ]
+    },
+    "ui_2f0b7227c11c": {
+      "fr": "Miniature de la catégorie",
+      "en": "Miniature de la catégorie",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_55ae56e571a9": {
+      "fr": "« Automatique » : la miniature suit le type de la catégorie, ou celui de sa catégorie parente.",
+      "en": "« Automatique » : la miniature suit le type de la catégorie, ou celui de sa catégorie parente.",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_1cbea4fa8ba9": {
+      "fr": "Aucun résultat.",
+      "en": "No results.",
+      "translated": true,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_ef23a5940244": {
+      "fr": "Retour",
+      "en": "Back",
+      "translated": true,
+      "files": [
+        "CatalogScreens.kt",
+        "OpalineComponents.kt",
+        "PurchaseWizard.kt",
+        "TransferDraft.kt"
+      ]
+    },
+    "ui_fccd9b2676b7": {
+      "fr": "Ce que c'est",
+      "en": "Ce que c'est",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_456ba4aaaad6": {
+      "fr": "Ce produit est archivé.",
+      "en": "Ce produit est archivé.",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_2eb4490f83d4": {
+      "fr": "Comment ça se vend",
+      "en": "Comment ça se vend",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_64774cce5542": {
+      "fr": "Variantes",
+      "en": "Variantes",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_8731c83c9adf": {
+      "fr": "Conditionnements",
+      "en": "Conditionnements",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_077a884497e5": {
+      "fr": "Où ça se range",
+      "en": "Où ça se range",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_fef5dd6733bf": {
+      "fr": "Coûts",
+      "en": "Costs",
+      "translated": true,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_4c396d6eb94f": {
+      "fr": "Partager la fiche",
+      "en": "Partager la fiche",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_aa42c3027789": {
+      "fr": "Nouveau produit",
+      "en": "New product",
+      "translated": true,
+      "files": [
+        "CatalogScreens.kt",
+        "PurchaseWizard.kt"
+      ]
+    },
+    "ui_b62a2953ee56": {
+      "fr": "Nouveau produit avec un premier achat",
+      "en": "Nouveau produit avec un premier achat",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_e5fe1d073964": {
+      "fr": "Retour aux articles",
+      "en": "Retour aux articles",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_c3a72b2822d1": {
+      "fr": "Réapprovisionner ce produit",
+      "en": "Replenish this product",
+      "translated": true,
+      "files": [
+        "CatalogScreens.kt",
+        "StockScreens.kt",
+        "StockScreens.kt"
+      ]
+    },
+    "ui_51ff22e001dc": {
+      "fr": "Prix de cette variante",
+      "en": "Prix de cette variante",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_d0f3048bb0fb": {
+      "fr": "Modifier le produit",
+      "en": "Modifier le produit",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_6ea355ebf218": {
+      "fr": "Ajouter une variante",
+      "en": "Add a variant",
+      "translated": true,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_6ccd37081cab": {
+      "fr": "Ajouter un conditionnement",
+      "en": "Add packaging",
+      "translated": true,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_530510ed52e3": {
+      "fr": "Archiver / réactiver un conditionnement",
+      "en": "Archiver / réactiver un conditionnement",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_d412ed265eea": {
+      "fr": "Ajouter un autre nom",
+      "en": "Ajouter un autre nom",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_a4ff921cdc78": {
+      "fr": "Choisir une catégorie",
+      "en": "Select a category",
+      "translated": true,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_b68cf25132c6": {
+      "fr": "Aucune catégorie.",
+      "en": "Aucune catégorie.",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt",
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_afec23922fe9": {
+      "fr": "Catégories disponibles",
+      "en": "Catégories disponibles",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_8c54187d131c": {
+      "fr": "Outils",
+      "en": "Tools",
+      "translated": true,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_3bf502e3d281": {
+      "fr": "Importer un fichier CSV",
+      "en": "Import a CSV file",
+      "translated": true,
+      "files": [
+        "CatalogScreens.kt",
+        "ExchangeScreens.kt"
+      ]
+    },
+    "ui_64aa6ea4a86a": {
+      "fr": "Exporter le catalogue (CSV)",
+      "en": "Export catalogue (CSV)",
+      "translated": true,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_1051fbfd2d7a": {
+      "fr": "Photo du produit",
+      "en": "Photo du produit",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_f28acc85bfcb": {
+      "fr": "Terminé",
+      "en": "Terminé",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_2304b0b167e3": {
+      "fr": "Retour aux achats",
+      "en": "Retour aux achats",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_60a592529cc6": {
+      "fr": "Réceptions de cet achat",
+      "en": "Réceptions de cet achat",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_a2c955d66291": {
+      "fr": "Rattacher au fournisseur identifié",
+      "en": "Rattacher au fournisseur identifié",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_3f21e36b8ccd": {
+      "fr": "Fixer le prix de vente de cet article",
+      "en": "Fixer le prix de vente de cet article",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_cef409d2600b": {
+      "fr": "Enregistrer une réception",
+      "en": "Record receipt",
+      "translated": true,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_732204b86338": {
+      "fr": "Décider pour le stock en attente",
+      "en": "Décider pour le stock en attente",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_8a0280b604a4": {
+      "fr": "Retour aux commandes",
+      "en": "Retour aux commandes",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_7ca4c5da6b3d": {
+      "fr": "Le reste non reçu a été annulé.",
+      "en": "Le reste non reçu a été annulé.",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_fcba64594f55": {
+      "fr": "LITIGE signalé sur cette commande.",
+      "en": "LITIGE signalé sur cette commande.",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_f706f5541495": {
+      "fr": "Aucune date d'arrivée attendue.",
+      "en": "Aucune date d'arrivée attendue.",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_b4856ea10bdb": {
+      "fr": "EN RETARD — relancez le fournisseur.",
+      "en": "EN RETARD — relancez le fournisseur.",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_4f0db3521d63": {
+      "fr": "Annuler le reste non reçu",
+      "en": "Annuler le reste non reçu",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_241bf8d1700a": {
+      "fr": "Modifier l'attente / la facture",
+      "en": "Modifier l'attente / la facture",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_8b08c4b441f5": {
+      "fr": "Verser un acompte pour cette commande",
+      "en": "Verser un acompte pour cette commande",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_1524e9e96b23": {
+      "fr": "Nouvelle commande · plusieurs produits",
+      "en": "Nouvelle commande · plusieurs produits",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt",
+        "PurchaseOrderWizard.kt"
+      ]
+    },
+    "ui_658fcebc52fd": {
+      "fr": "Retour aux lots",
+      "en": "Retour aux lots",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_841811c5640b": {
+      "fr": "Ajouter des articles à ce lot",
+      "en": "Add items to this batch",
+      "translated": true,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_dc4e94c595c8": {
+      "fr": "Enregistrer un achat reçu dans ce lot",
+      "en": "Record a received purchase in this batch",
+      "translated": true,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_fc3774e41191": {
+      "fr": "Modifier la note du lot",
+      "en": "Modifier la note du lot",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_19d8edea155a": {
+      "fr": "Achats de ce lot",
+      "en": "Achats de ce lot",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_b6dfb6cd1c4f": {
+      "fr": "Supprimer le brouillon d’achat direct",
+      "en": "Supprimer le brouillon d’achat direct",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_3b7cc04e6129": {
+      "fr": "Supprimer le brouillon de commande",
+      "en": "Supprimer le brouillon de commande",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_02cbecd57096": {
+      "fr": "Supprimer ce brouillon ?",
+      "en": "Supprimer ce brouillon ?",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_0b8215d60833": {
+      "fr": "Seule la saisie non validée est supprimée. Les produits et fournisseurs déjà créés sont conservés.",
+      "en": "Seule la saisie non validée est supprimée. Les produits et fournisseurs déjà créés sont conservés.",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_23fca70a939b": {
+      "fr": "Supprimer le brouillon",
+      "en": "Supprimer le brouillon",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_869e92a490d9": {
+      "fr": "Conserver",
+      "en": "Keep",
+      "translated": true,
+      "files": [
+        "CatalogScreens.kt",
+        "DocumentAttachments.kt"
+      ]
+    },
+    "ui_c53d54a3497b": {
+      "fr": "Un brouillon existe déjà",
+      "en": "Un brouillon existe déjà",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_a1fd1e2fab90": {
+      "fr": "Votre saisie précédente ne sera pas remplacée. Reprenez-la ou supprimez-la explicitement avant de démarrer un nouvel approvisionnement depuis cette fiche.",
+      "en": "Votre saisie précédente ne sera pas remplacée. Reprenez-la ou supprimez-la explicitement avant de démarrer un nouvel approvisionnement depuis cette fiche.",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_b39a0e79a0df": {
+      "fr": "Reprendre le brouillon",
+      "en": "Reprendre le brouillon",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_461a09d11952": {
+      "fr": "Rester ici",
+      "en": "Rester ici",
+      "translated": false,
+      "files": [
+        "CatalogScreens.kt"
+      ]
+    },
+    "ui_1742d127d346": {
+      "fr": "Négocier un groupe / le panier",
+      "en": "Negotiate group or cart price",
+      "translated": true,
+      "files": [
+        "CommercialCheckoutDialog.kt"
+      ]
+    },
+    "ui_430ce68b0f66": {
+      "fr": "Proposer les paliers gros / semi-gros",
+      "en": "Proposer les paliers gros / semi-gros",
+      "translated": false,
+      "files": [
+        "CommercialCheckoutDialog.kt"
+      ]
+    },
+    "ui_00b760da2a17": {
+      "fr": "Ajouter Mobile Money ou carte",
+      "en": "Ajouter Mobile Money ou carte",
+      "translated": false,
+      "files": [
+        "CommercialCheckoutDialog.kt"
+      ]
+    },
+    "ui_5d3ea15dd215": {
+      "fr": "Utiliser l'avance du client",
+      "en": "Utiliser l'avance du client",
+      "translated": false,
+      "files": [
+        "CommercialCheckoutDialog.kt"
+      ]
+    },
+    "ui_bb2be639f215": {
+      "fr": "Plus d'informations",
+      "en": "Plus d'informations",
+      "translated": false,
+      "files": [
+        "CommercialScreens.kt"
+      ]
+    },
+    "ui_75b9a2f2d02f": {
+      "fr": "Partager la facture (PDF)",
+      "en": "Share invoice (PDF)",
+      "translated": true,
+      "files": [
+        "CommercialScreens.kt",
+        "MainActivity.kt",
+        "MainActivity.kt"
+      ]
+    },
+    "ui_8cd1ab7c1278": {
+      "fr": "Encaisser le solde",
+      "en": "Receive balance",
+      "translated": true,
+      "files": [
+        "CommercialScreens.kt",
+        "MainActivity.kt"
+      ]
+    },
+    "ui_a9c7d410e03b": {
+      "fr": "Utiliser l’avance du client",
+      "en": "Utiliser l’avance du client",
+      "translated": false,
+      "files": [
+        "CommercialScreens.kt",
+        "MainActivity.kt"
+      ]
+    },
+    "ui_5dea6fc3a7f3": {
+      "fr": "Enregistrer un retour",
+      "en": "Enregistrer un retour",
+      "translated": false,
+      "files": [
+        "CommercialScreens.kt"
+      ]
+    },
+    "ui_1b30a3406257": {
+      "fr": "Émettre un avoir justifié",
+      "en": "Émettre un avoir justifié",
+      "translated": false,
+      "files": [
+        "CommercialScreens.kt"
+      ]
+    },
+    "ui_f46581e5801c": {
+      "fr": "Rembourser / conserver en avance",
+      "en": "Rembourser / conserver en avance",
+      "translated": false,
+      "files": [
+        "CommercialScreens.kt"
+      ]
+    },
+    "ui_b996a4672c71": {
+      "fr": "Avoirs et remboursements liés",
+      "en": "Avoirs et remboursements liés",
+      "translated": false,
+      "files": [
+        "CommercialScreens.kt"
+      ]
+    },
+    "ui_283e44e0cae5": {
+      "fr": "Nouveau client",
+      "en": "New customer",
+      "translated": true,
+      "files": [
+        "CommercialScreens.kt"
+      ]
+    },
+    "ui_1d782c698e8e": {
+      "fr": "Nouvelle vente pour ce client",
+      "en": "New sale for this customer",
+      "translated": true,
+      "files": [
+        "CommercialScreens.kt"
+      ]
+    },
+    "ui_87a19d69d8ea": {
+      "fr": "Modifier la fiche",
+      "en": "Modifier la fiche",
+      "translated": false,
+      "files": [
+        "CommercialScreens.kt",
+        "CommercialScreens.kt"
+      ]
+    },
+    "ui_7616d56fb116": {
+      "fr": "Recevoir / rembourser une avance",
+      "en": "Recevoir / rembourser une avance",
+      "translated": false,
+      "files": [
+        "CommercialScreens.kt",
+        "CommercialScreens.kt"
+      ]
+    },
+    "ui_495eda212258": {
+      "fr": "Demander une exception de crédit",
+      "en": "Demander une exception de crédit",
+      "translated": false,
+      "files": [
+        "CommercialScreens.kt"
+      ]
+    },
+    "ui_223655732948": {
+      "fr": "Relevé de dette détaillé",
+      "en": "Relevé de dette détaillé",
+      "translated": false,
+      "files": [
+        "CommercialScreens.kt"
+      ]
+    },
+    "ui_13742ba927fe": {
+      "fr": "Historique des avances",
+      "en": "Advance history",
+      "translated": true,
+      "files": [
+        "CommercialScreens.kt",
+        "CommercialScreens.kt"
+      ]
+    },
+    "ui_8705b163627f": {
+      "fr": "Demandes de crédit",
+      "en": "Demandes de crédit",
+      "translated": false,
+      "files": [
+        "CommercialScreens.kt"
+      ]
+    },
+    "ui_dfb8da850ccc": {
+      "fr": "Réserver le panier courant",
+      "en": "Réserver le panier courant",
+      "translated": false,
+      "files": [
+        "CommercialScreens.kt"
+      ]
+    },
+    "ui_d6207f5d04ff": {
+      "fr": "Confirmer / préparer / libérer",
+      "en": "Confirmer / préparer / libérer",
+      "translated": false,
+      "files": [
+        "CommercialScreens.kt"
+      ]
+    },
+    "ui_0173abe268c0": {
+      "fr": "Retrait : facturer et imputer l’acompte",
+      "en": "Retrait : facturer et imputer l’acompte",
+      "translated": false,
+      "files": [
+        "CommercialScreens.kt"
+      ]
+    },
+    "ui_05d8ea16cf6e": {
+      "fr": "Rembourser l’acompte",
+      "en": "Rembourser l’acompte",
+      "translated": false,
+      "files": [
+        "CommercialScreens.kt"
+      ]
+    },
+    "ui_d28df0ff7649": {
+      "fr": "Partager ces détails",
+      "en": "Partager ces détails",
+      "translated": false,
+      "files": [
+        "CommercialScreens.kt",
+        "CommercialScreens.kt"
+      ]
+    },
+    "ui_a0b86bb153ed": {
+      "fr": "Nouveau fournisseur",
+      "en": "New supplier",
+      "translated": true,
+      "files": [
+        "CommercialScreens.kt"
+      ]
+    },
+    "ui_4dd1d77e2cbc": {
+      "fr": "Retour aux fournisseurs",
+      "en": "Retour aux fournisseurs",
+      "translated": false,
+      "files": [
+        "CommercialScreens.kt"
+      ]
+    },
+    "ui_5c5fceac7466": {
+      "fr": "Nouvelle commande à ce fournisseur",
+      "en": "New order from this supplier",
+      "translated": true,
+      "files": [
+        "CommercialScreens.kt"
+      ]
+    },
+    "ui_48c44716690a": {
+      "fr": "Achat direct à ce fournisseur",
+      "en": "Direct purchase from this supplier",
+      "translated": true,
+      "files": [
+        "CommercialScreens.kt"
+      ]
+    },
+    "ui_06f94da9664f": {
+      "fr": "Verser une avance",
+      "en": "Verser une avance",
+      "translated": false,
+      "files": [
+        "CommercialScreens.kt",
+        "CommercialScreens.kt"
+      ]
+    },
+    "ui_e715903e859b": {
+      "fr": "Paiement, avoir ou ajustement",
+      "en": "Paiement, avoir ou ajustement",
+      "translated": false,
+      "files": [
+        "CommercialScreens.kt"
+      ]
+    },
+    "ui_96bc87e8d5ba": {
+      "fr": "Historique du compte",
+      "en": "Account history",
+      "translated": true,
+      "files": [
+        "CommercialScreens.kt"
+      ]
+    },
+    "ui_54db7a67e120": {
+      "fr": "Ajouter un frais d’achat",
+      "en": "Ajouter un frais d’achat",
+      "translated": false,
+      "files": [
+        "CostScreens.kt"
+      ]
+    },
+    "ui_1826eacf23b7": {
+      "fr": "Partager un frais entre des achats",
+      "en": "Partager un frais entre des achats",
+      "translated": false,
+      "files": [
+        "CostScreens.kt"
+      ]
+    },
+    "ui_c93889ba6685": {
+      "fr": "Coût rendu",
+      "en": "Landed cost",
+      "translated": true,
+      "files": [
+        "CostScreens.kt"
+      ]
+    },
+    "ui_61b2ecb6de8b": {
+      "fr": "Figer ce coût rendu",
+      "en": "Figer ce coût rendu",
+      "translated": false,
+      "files": [
+        "CostScreens.kt"
+      ]
+    },
+    "ui_cf8f71383221": {
+      "fr": "Simuler CMP, FIFO ou couche spécifique",
+      "en": "Simuler CMP, FIFO ou couche spécifique",
+      "translated": false,
+      "files": [
+        "CostScreens.kt"
+      ]
+    },
+    "ui_d241409828fb": {
+      "fr": "Figer les couches et le résultat",
+      "en": "Figer les couches et le résultat",
+      "translated": false,
+      "files": [
+        "CostScreens.kt"
+      ]
+    },
+    "ui_b7e6f6177984": {
+      "fr": "Clôturer une période",
+      "en": "Clôturer une période",
+      "translated": false,
+      "files": [
+        "CostScreens.kt"
+      ]
+    },
+    "ui_57254bac9526": {
+      "fr": "Les anciens prix et calculs ne changent pas.",
+      "en": "Les anciens prix et calculs ne changent pas.",
+      "translated": false,
+      "files": [
+        "CostScreens.kt"
+      ]
+    },
+    "ui_65eefc86e736": {
+      "fr": "Ajouter une charge",
+      "en": "Ajouter une charge",
+      "translated": false,
+      "files": [
+        "CostScreens.kt"
+      ]
+    },
+    "ui_cf9179351dd7": {
+      "fr": "Simuler avant publication de K",
+      "en": "Simuler avant publication de K",
+      "translated": false,
+      "files": [
+        "CostScreens.kt"
+      ]
+    },
+    "ui_f4fa29b28f3a": {
+      "fr": "Attention : horizon inférieur à un an.",
+      "en": "Attention : horizon inférieur à un an.",
+      "translated": false,
+      "files": [
+        "CostScreens.kt"
+      ]
+    },
+    "ui_b257fc8c65da": {
+      "fr": "Publier une nouvelle version",
+      "en": "Publier une nouvelle version",
+      "translated": false,
+      "files": [
+        "CostScreens.kt"
+      ]
+    },
+    "ui_6053619891b2": {
+      "fr": "Contrôler l’écart courant",
+      "en": "Contrôler l’écart courant",
+      "translated": false,
+      "files": [
+        "CostScreens.kt"
+      ]
+    },
+    "ui_d973fc6e3e3f": {
+      "fr": "Charges communes",
+      "en": "Charges communes",
+      "translated": false,
+      "files": [
+        "CostScreens.kt"
+      ]
+    },
+    "ui_936cbfb5de53": {
+      "fr": "Partager une charge entre mes boutiques",
+      "en": "Partager une charge entre mes boutiques",
+      "translated": false,
+      "files": [
+        "CostScreens.kt"
+      ]
+    },
+    "ui_24d0a9474f65": {
+      "fr": "Simuler sans changer le catalogue",
+      "en": "Simuler sans changer le catalogue",
+      "translated": false,
+      "files": [
+        "CostScreens.kt"
+      ]
+    },
+    "ui_c927d3723187": {
+      "fr": "Appliquer explicitement le prix décidé",
+      "en": "Appliquer explicitement le prix décidé",
+      "translated": false,
+      "files": [
+        "CostScreens.kt"
+      ]
+    },
+    "ui_7cd6caff49bc": {
+      "fr": "Tarifs par quantité",
+      "en": "Tarifs par quantité",
+      "translated": false,
+      "files": [
+        "CostScreens.kt"
+      ]
+    },
+    "ui_335ffcdee7f0": {
+      "fr": "Configurer un tarif par quantité",
+      "en": "Configurer un tarif par quantité",
+      "translated": false,
+      "files": [
+        "CostScreens.kt"
+      ]
+    },
+    "ui_218bbe58eb20": {
+      "fr": "Aucune donnée enregistrée.",
+      "en": "No data recorded.",
+      "translated": true,
+      "files": [
+        "CostScreens.kt"
+      ]
+    },
+    "ui_0ee0b1645aa5": {
+      "fr": "Consulter et agir →",
+      "en": "Review and act →",
+      "translated": true,
+      "files": [
+        "DashboardScreens.kt"
+      ]
+    },
+    "ui_ffeeb9b3b02f": {
+      "fr": "Prendre en charge",
+      "en": "Prendre en charge",
+      "translated": false,
+      "files": [
+        "DashboardScreens.kt"
+      ]
+    },
+    "ui_6bb3a57dd99f": {
+      "fr": "Marquer traitée",
+      "en": "Marquer traitée",
+      "translated": false,
+      "files": [
+        "DashboardScreens.kt",
+        "DashboardScreens.kt"
+      ]
+    },
+    "ui_57b5f2826805": {
+      "fr": "Relâcher",
+      "en": "Relâcher",
+      "translated": false,
+      "files": [
+        "DashboardScreens.kt"
+      ]
+    },
+    "ui_a2715f4aeec9": {
+      "fr": "Rouvrir",
+      "en": "Rouvrir",
+      "translated": false,
+      "files": [
+        "DashboardScreens.kt"
+      ]
+    },
+    "ui_d70d7e074207": {
+      "fr": "Chargement de la vue d’ensemble…",
+      "en": "Loading overview…",
+      "translated": true,
+      "files": [
+        "DashboardScreens.kt"
+      ]
+    },
+    "ui_e6c87b1a60af": {
+      "fr": "Aujourd’hui · tous vos magasins",
+      "en": "Today · all your stores",
+      "translated": true,
+      "files": [
+        "DashboardScreens.kt"
+      ]
+    },
+    "ui_b335850643c8": {
+      "fr": "Mon attention",
+      "en": "My attention",
+      "translated": true,
+      "files": [
+        "DashboardScreens.kt"
+      ]
+    },
+    "ui_04b03992d3ed": {
+      "fr": "Mon activité",
+      "en": "My activity",
+      "translated": true,
+      "files": [
+        "DashboardScreens.kt"
+      ]
+    },
+    "ui_7b50ddedeaf7": {
+      "fr": "Magasin actuel",
+      "en": "Current store",
+      "translated": true,
+      "files": [
+        "DashboardScreens.kt"
+      ]
+    },
+    "ui_a5d58dc5bcc1": {
+      "fr": "Documents originaux",
+      "en": "Original documents",
+      "translated": true,
+      "files": [
+        "DocumentAttachments.kt"
+      ]
+    },
+    "ui_85f04b5cdb2f": {
+      "fr": "PDF, texte et CSV UTF-8 · 8 Mio maximum · conservés dans la base chiffrée et sa sauvegarde.",
+      "en": "PDF, UTF-8 text and CSV · up to 8 MiB · retained in the encrypted database and its backup.",
+      "translated": true,
+      "files": [
+        "DocumentAttachments.kt"
+      ]
+    },
+    "ui_aa067584335d": {
+      "fr": "Actualiser les documents",
+      "en": "Refresh documents",
+      "translated": true,
+      "files": [
+        "DocumentAttachments.kt"
+      ]
+    },
+    "ui_725c59df4615": {
+      "fr": "Retirer de la fiche",
+      "en": "Remove from record",
+      "translated": true,
+      "files": [
+        "DocumentAttachments.kt"
+      ]
+    },
+    "ui_8b580321aa82": {
+      "fr": "Retirer ce document ?",
+      "en": "Remove this document?",
+      "translated": true,
+      "files": [
+        "DocumentAttachments.kt"
+      ]
+    },
+    "ui_318cd24d48eb": {
+      "fr": "Le retrait sera journalisé. L’historique reste conservé.",
+      "en": "Removal will be audited. History is retained.",
+      "translated": true,
+      "files": [
+        "DocumentAttachments.kt"
+      ]
+    },
+    "ui_41e22ed93372": {
+      "fr": "Retirer",
+      "en": "Remove",
+      "translated": true,
+      "files": [
+        "DocumentAttachments.kt",
+        "PhotoComponents.kt",
+        "SectorScreens.kt",
+        "SupplyJourney.kt"
+      ]
+    },
+    "ui_b4bfebe52389": {
+      "fr": "Que contient le fichier ?",
+      "en": "Que contient le fichier ?",
+      "translated": false,
+      "files": [
+        "ExchangeScreens.kt"
+      ]
+    },
+    "ui_40d6f0c02bae": {
+      "fr": "Des produits",
+      "en": "Des produits",
+      "translated": false,
+      "files": [
+        "ExchangeScreens.kt"
+      ]
+    },
+    "ui_257f06610d77": {
+      "fr": "Des fournisseurs",
+      "en": "Des fournisseurs",
+      "translated": false,
+      "files": [
+        "ExchangeScreens.kt"
+      ]
+    },
+    "ui_ac6609f39cb9": {
+      "fr": "Des catégories",
+      "en": "Des catégories",
+      "translated": false,
+      "files": [
+        "ExchangeScreens.kt"
+      ]
+    },
+    "ui_c980e921d74b": {
+      "fr": "Rien n'est encore enregistré. Les lignes à corriger ne seront pas importées.",
+      "en": "Rien n'est encore enregistré. Les lignes à corriger ne seront pas importées.",
+      "translated": false,
+      "files": [
+        "ExchangeScreens.kt"
+      ]
+    },
+    "ui_ad1158d2042a": {
+      "fr": "+ Zone",
+      "en": "+ Zone",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_1e8c9a584ce8": {
+      "fr": "+ Tables",
+      "en": "+ Tables",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_48811e4defc2": {
+      "fr": "Créer une zone",
+      "en": "Create a room area",
+      "translated": true,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_1129d333692f": {
+      "fr": "Une zone peut rester vide. Vous y ajouterez les tables ensuite.",
+      "en": "Une zone peut rester vide. Vous y ajouterez les tables ensuite.",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_49b71c07524e": {
+      "fr": "Créer la zone",
+      "en": "Create area",
+      "translated": true,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_d677190e0a99": {
+      "fr": "Service",
+      "en": "Service",
+      "translated": true,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_ed385c3688f6": {
+      "fr": "Organiser",
+      "en": "Arrange",
+      "translated": true,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_ae93adfc1a84": {
+      "fr": "Déplacer les tables",
+      "en": "Move tables",
+      "translated": true,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_889aacd702b2": {
+      "fr": "Créer un groupe",
+      "en": "Create a group",
+      "translated": true,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_8a9412458d42": {
+      "fr": "Touchez de 2 à 12 tables sur le plan. Leurs commandes présentes et futures rejoignent la même addition.",
+      "en": "Touchez de 2 à 12 tables sur le plan. Leurs commandes présentes et futures rejoignent la même addition.",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_69f1b649ffea": {
+      "fr": "Réunir les tables",
+      "en": "Réunir les tables",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_72f1625455b0": {
+      "fr": "Places pour cette séance",
+      "en": "Places pour cette séance",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_cd048dfdbdae": {
+      "fr": "Créer le groupe",
+      "en": "Create group",
+      "translated": true,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_f39792e4008c": {
+      "fr": "Tourner −45°",
+      "en": "Tourner −45°",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_37007de09374": {
+      "fr": "Tourner +45°",
+      "en": "Tourner +45°",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_34e5620932ad": {
+      "fr": "Modifier la table",
+      "en": "Modifier la table",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_cd3fe4162293": {
+      "fr": "Glissez une table ou une chaise en mode Organiser. Sélectionnez une table pour la tourner par pas de 45°. Déposez une chaise près d’une autre table pour la transférer. Les positions sont enregistrées immédiatement. Renommez ou changez la capacité seulement hors séance active.",
+      "en": "Glissez une table ou une chaise en mode Organiser. Sélectionnez une table pour la tourner par pas de 45°. Déposez une chaise près d’une autre table pour la transférer. Les positions sont enregistrées immédiatement. Renommez ou changez la capacité seulement hors séance active.",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_4757c4a31593": {
+      "fr": "Table ",
+      "en": "Table ",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_d43338f17387": {
+      "fr": "Déplacer une chaise",
+      "en": "Move a chair",
+      "translated": true,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_e8684512f395": {
+      "fr": "Le même contrôle et la même confirmation s’appliquent qu’au glisser-déposer.",
+      "en": "Le même contrôle et la même confirmation s’appliquent qu’au glisser-déposer.",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_6011ddbd4e91": {
+      "fr": "Transférer cette chaise ?",
+      "en": "Transférer cette chaise ?",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_5975a68bed48": {
+      "fr": "Une chaise sera retirée de la première table et aimantée au bord de la seconde. La forme des tables reste inchangée.",
+      "en": "Une chaise sera retirée de la première table et aimantée au bord de la seconde. La forme des tables reste inchangée.",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_81a6bf242044": {
+      "fr": "Une séance est ouverte : le transfert de mobilier est bloqué. Pour déplacer un client, revenez en mode Service.",
+      "en": "Une séance est ouverte : le transfert de mobilier est bloqué. Pour déplacer un client, revenez en mode Service.",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_b49cea608d4a": {
+      "fr": "Le plan a changé ou la table est pleine. Fermez puis recommencez.",
+      "en": "Le plan a changé ou la table est pleine. Fermez puis recommencez.",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_d4b0abf9940d": {
+      "fr": "Transférer la chaise",
+      "en": "Transférer la chaise",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_3d0bc7f7afa8": {
+      "fr": "Choisir la zone",
+      "en": "Choisir la zone",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_1dabba21cdad": {
+      "fr": "✓",
+      "en": "✓",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_5adca8035e4e": {
+      "fr": "Aucune table dans cette zone",
+      "en": "Aucune table dans cette zone",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_1693455ca064": {
+      "fr": "Ouvrir une séance",
+      "en": "Ouvrir une séance",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_c9e9f6ece484": {
+      "fr": "Commander pour la table",
+      "en": "Order for the table",
+      "translated": true,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_08022b518668": {
+      "fr": "Séance complète",
+      "en": "Séance complète",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_d6e53d8b2288": {
+      "fr": "Régler la table",
+      "en": "Régler la table",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_8fb0d61f0ad3": {
+      "fr": "Ajouter une chaise",
+      "en": "Add a chair",
+      "translated": true,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_6e01f78b9eb4": {
+      "fr": "· ",
+      "en": "· ",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_ea1ecd8fc0e7": {
+      "fr": "Sa facture",
+      "en": "Sa facture",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_c9b3c38247f7": {
+      "fr": "Total",
+      "en": "Total",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_2af03f9d4cf0": {
+      "fr": "Aucune personne installée ici. Des consommations restent à régler ou à transférer ; la place n’est pas encore libérée.",
+      "en": "Aucune personne installée ici. Des consommations restent à régler ou à transférer ; la place n’est pas encore libérée.",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_8bd1be890bd3": {
+      "fr": "Il vient d'entrer",
+      "en": "Il vient d'entrer",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_16af7be312e1": {
+      "fr": "Commander",
+      "en": "Order",
+      "translated": true,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_fd5b426ad1ad": {
+      "fr": "Libérer la place",
+      "en": "Release seat",
+      "translated": true,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_1f41cb6d2c03": {
+      "fr": "Déplacer la personne / les consommations",
+      "en": "Move guest or ordered items",
+      "translated": true,
+      "files": [
+        "FloorPlanScreens.kt",
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_084d74048699": {
+      "fr": "Servi",
+      "en": "Servi",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_174d0d30c309": {
+      "fr": "Ajouter une commande",
+      "en": "Ajouter une commande",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt",
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_c6f311bf59d4": {
+      "fr": "Dissoudre le groupe",
+      "en": "Dissolve group",
+      "translated": true,
+      "files": [
+        "FloorPlanScreens.kt",
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_156bfe2eff3d": {
+      "fr": "C'est la dernière chaise de la table : elle ne peut pas être retirée.",
+      "en": "C'est la dernière chaise de la table : elle ne peut pas être retirée.",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_5d7d85fa2b3c": {
+      "fr": "Une place plus loin est en service ou dans un groupe : libérez-la avant de retirer cette chaise.",
+      "en": "Une place plus loin est en service ou dans un groupe : libérez-la avant de retirer cette chaise.",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_eb3b76d2f38a": {
+      "fr": "Confirmer la suppression",
+      "en": "Confirmer la suppression",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_bc5a938bc666": {
+      "fr": "Garder la chaise",
+      "en": "Keep chair",
+      "translated": true,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_03ce55f25ae4": {
+      "fr": "Supprimer cette chaise",
+      "en": "Supprimer cette chaise",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_fb20468f5526": {
+      "fr": "Ajouter des tables",
+      "en": "Add tables",
+      "translated": true,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_a8a06e4a5695": {
+      "fr": "Zone",
+      "en": "Zone",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_b0d57ce5a557": {
+      "fr": "Nombre total de tables dans la zone",
+      "en": "Nombre total de tables dans la zone",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_d6c119518c89": {
+      "fr": "Lettres A, B, C…",
+      "en": "Lettres A, B, C…",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_dd609210c8d2": {
+      "fr": "Numéros 1, 2, 3…",
+      "en": "Numéros 1, 2, 3…",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_63df27a2a9f9": {
+      "fr": "Places par table",
+      "en": "Places par table",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_d42595610d72": {
+      "fr": "Créer les tables",
+      "en": "Create tables",
+      "translated": true,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_f7858ab5ac15": {
+      "fr": "Tables réunies : ",
+      "en": "Tables réunies : ",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_98aa75641392": {
+      "fr": "Les nouvelles places et commandes de ces séances rejoignent aussi cette addition. Une seule facture règle les lignes servies.",
+      "en": "Les nouvelles places et commandes de ces séances rejoignent aussi cette addition. Une seule facture règle les lignes servies.",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_8243ae53553f": {
+      "fr": "Aucune commande en cours",
+      "en": "Aucune commande en cours",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_24d2a7ca8989": {
+      "fr": "Total du groupe",
+      "en": "Total du groupe",
+      "translated": false,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_92ef353ef25f": {
+      "fr": "Facturer le groupe",
+      "en": "Bill the group",
+      "translated": true,
+      "files": [
+        "FloorPlanScreens.kt"
+      ]
+    },
+    "ui_d6ac7b9bc627": {
+      "fr": "Que souhaitez-vous déplacer ?",
+      "en": "Que souhaitez-vous déplacer ?",
+      "translated": false,
+      "files": [
+        "FloorServiceMoveDialog.kt"
+      ]
+    },
+    "ui_cd243d2900d5": {
+      "fr": "Aucune personne installée à cette place. Seul le transfert de lignes est disponible.",
+      "en": "Aucune personne installée à cette place. Seul le transfert de lignes est disponible.",
+      "translated": false,
+      "files": [
+        "FloorServiceMoveDialog.kt"
+      ]
+    },
+    "ui_54ac41638e15": {
+      "fr": "Consommations à transférer",
+      "en": "Consommations à transférer",
+      "translated": false,
+      "files": [
+        "FloorServiceMoveDialog.kt"
+      ]
+    },
+    "ui_4ae31a5832d1": {
+      "fr": "Aucune ligne non réglée à transférer.",
+      "en": "Aucune ligne non réglée à transférer.",
+      "translated": false,
+      "files": [
+        "FloorServiceMoveDialog.kt"
+      ]
+    },
+    "ui_1c52ee0595fd": {
+      "fr": "Plus de 100 lignes : ce déplacement dépasse la limite de cette version.",
+      "en": "Plus de 100 lignes : ce déplacement dépasse la limite de cette version.",
+      "translated": false,
+      "files": [
+        "FloorServiceMoveDialog.kt"
+      ]
+    },
+    "ui_043ea72d3589": {
+      "fr": "Place d’arrivée",
+      "en": "Place d’arrivée",
+      "translated": false,
+      "files": [
+        "FloorServiceMoveDialog.kt"
+      ]
+    },
+    "ui_ee0e298e1478": {
+      "fr": "Cette table n’a aucune place pour cette séance.",
+      "en": "Cette table n’a aucune place pour cette séance.",
+      "translated": false,
+      "files": [
+        "FloorServiceMoveDialog.kt"
+      ]
+    },
+    "ui_b29b23c175bd": {
+      "fr": "Je confirme l’ajout de ces lignes à une place déjà en cours. Son occupant ne change pas.",
+      "en": "Je confirme l’ajout de ces lignes à une place déjà en cours. Son occupant ne change pas.",
+      "translated": false,
+      "files": [
+        "FloorServiceMoveDialog.kt"
+      ]
+    },
+    "ui_27f8097d4157": {
+      "fr": "Les places n’appartiennent pas à la même addition de groupe. Dissolvez le groupe concerné avant de transférer entre payeurs différents.",
+      "en": "Les places n’appartiennent pas à la même addition de groupe. Dissolvez le groupe concerné avant de transférer entre payeurs différents.",
+      "translated": false,
+      "files": [
+        "FloorServiceMoveDialog.kt"
+      ]
+    },
+    "ui_f11efe9e7422": {
+      "fr": "• ",
+      "en": "• ",
+      "translated": false,
+      "files": [
+        "FloorServiceMoveDialog.kt"
+      ]
+    },
+    "ui_149610cb04ef": {
+      "fr": "Les prix, quantités, états de préparation et mouvements de stock ne changent pas. Une modification depuis la sélection entraînera un refus et une nouvelle vérification.",
+      "en": "Les prix, quantités, états de préparation et mouvements de stock ne changent pas. Une modification depuis la sélection entraînera un refus et une nouvelle vérification.",
+      "translated": false,
+      "files": [
+        "FloorServiceMoveDialog.kt"
+      ]
+    },
+    "ui_cc429a6822d7": {
+      "fr": "Ces changements concernent uniquement cette séance. À sa clôture, le plan permanent revient automatiquement.",
+      "en": "Ces changements concernent uniquement cette séance. À sa clôture, le plan permanent revient automatiquement.",
+      "translated": false,
+      "files": [
+        "FloorTemporaryCapacityDialog.kt"
+      ]
+    },
+    "ui_721e085b0cc0": {
+      "fr": "−1",
+      "en": "−1",
+      "translated": false,
+      "files": [
+        "FloorTemporaryCapacityDialog.kt"
+      ]
+    },
+    "ui_c59dc4e44ff9": {
+      "fr": "+1",
+      "en": "+1",
+      "translated": false,
+      "files": [
+        "FloorTemporaryCapacityDialog.kt"
+      ]
+    },
+    "ui_8903388b2edd": {
+      "fr": "Seules les dernières places libres peuvent être retirées. Une place occupée, liée à un groupe ou portant une commande reste protégée.",
+      "en": "Seules les dernières places libres peuvent être retirées. Une place occupée, liée à un groupe ou portant une commande reste protégée.",
+      "translated": false,
+      "files": [
+        "FloorTemporaryCapacityDialog.kt"
+      ]
+    },
+    "ui_406c28749e34": {
+      "fr": "Prêter une place libre à une autre table",
+      "en": "Prêter une place libre à une autre table",
+      "translated": false,
+      "files": [
+        "FloorTemporaryCapacityDialog.kt"
+      ]
+    },
+    "ui_e3b58850e064": {
+      "fr": "Prêter une place pour la séance",
+      "en": "Prêter une place pour la séance",
+      "translated": false,
+      "files": [
+        "FloorTemporaryCapacityDialog.kt"
+      ]
+    },
+    "ui_3f6bf38a8187": {
+      "fr": "Le prêt retire la dernière place libre de cette table et ajoute une place à la destination. Il ne déplace ni client ni consommation.",
+      "en": "Le prêt retire la dernière place libre de cette table et ajoute une place à la destination. Il ne déplace ni client ni consommation.",
+      "translated": false,
+      "files": [
+        "FloorTemporaryCapacityDialog.kt"
+      ]
+    },
+    "ui_8b75012a7521": {
+      "fr": "Clôturer la séance vide et restaurer le plan",
+      "en": "Clôturer la séance vide et restaurer le plan",
+      "translated": false,
+      "files": [
+        "FloorTemporaryCapacityDialog.kt"
+      ]
+    },
+    "ui_e07b996ffbe0": {
+      "fr": "Appliquer à la séance",
+      "en": "Appliquer à la séance",
+      "translated": false,
+      "files": [
+        "FloorTemporaryCapacityDialog.kt"
+      ]
+    },
+    "ui_30a8b7846961": {
+      "fr": "Confirmer",
+      "en": "Confirm",
+      "translated": true,
+      "files": [
+        "FloorTemporaryCapacityDialog.kt",
+        "FloorTemporaryCapacityDialog.kt"
+      ]
+    },
+    "ui_9011d40f6216": {
+      "fr": "Taux de change",
+      "en": "Taux de change",
+      "translated": false,
+      "files": [
+        "FxSettingsPanel.kt"
+      ]
+    },
+    "ui_d5446dc1f822": {
+      "fr": "Actualisation quotidienne",
+      "en": "Actualisation quotidienne",
+      "translated": false,
+      "files": [
+        "FxSettingsPanel.kt"
+      ]
+    },
+    "ui_2ecf1106f3f3": {
+      "fr": "Enregistrer le taux manuel",
+      "en": "Enregistrer le taux manuel",
+      "translated": false,
+      "files": [
+        "FxSettingsPanel.kt"
+      ]
+    },
+    "ui_3b4c2bcb8c87": {
+      "fr": "Rechercher dans l’application",
+      "en": "Rechercher dans l’application",
+      "translated": false,
+      "files": [
+        "GlobalSearch.kt"
+      ]
+    },
+    "ui_31d6343a8b5b": {
+      "fr": "Saisissez au moins 2 caractères. La recherche couvre le catalogue, les clients, les fournisseurs et les factures de ce magasin.",
+      "en": "Saisissez au moins 2 caractères. La recherche couvre le catalogue, les clients, les fournisseurs et les factures de ce magasin.",
+      "translated": false,
+      "files": [
+        "GlobalSearch.kt"
+      ]
+    },
+    "ui_bc73d93550aa": {
+      "fr": "Recherche en cours…",
+      "en": "Recherche en cours…",
+      "translated": false,
+      "files": [
+        "GlobalSearch.kt"
+      ]
+    },
+    "ui_f81193bd87f5": {
+      "fr": "Charges et dépenses",
+      "en": "Operating costs and expenses",
+      "translated": true,
+      "files": [
+        "GovernanceScreens.kt"
+      ]
+    },
+    "ui_9f355787d7ad": {
+      "fr": "Prévoir → constater la dépense → payer → conserver le justificatif. Les frais d’achat restent séparés.",
+      "en": "Plan → record expense → pay → retain evidence. Purchase costs remain separate.",
+      "translated": true,
+      "files": [
+        "GovernanceScreens.kt"
+      ]
+    },
+    "ui_3fbd98bf1948": {
+      "fr": "Nouvelle dépense",
+      "en": "New expense",
+      "translated": true,
+      "files": [
+        "GovernanceScreens.kt"
+      ]
+    },
+    "ui_8156559774c1": {
+      "fr": "Ajouter une charge prévue",
+      "en": "Add a planned expense",
+      "translated": true,
+      "files": [
+        "GovernanceScreens.kt"
+      ]
+    },
+    "ui_a8707ac2d9e7": {
+      "fr": "Modifier / archiver la prévision",
+      "en": "Edit or archive the plan",
+      "translated": true,
+      "files": [
+        "GovernanceScreens.kt"
+      ]
+    },
+    "ui_32e45b3005ac": {
+      "fr": "Aucune échéance à constater dans l’horizon affiché.",
+      "en": "No unrecorded due dates within the displayed horizon.",
+      "translated": true,
+      "files": [
+        "GovernanceScreens.kt"
+      ]
+    },
+    "ui_02f653229afd": {
+      "fr": "Échéances non constatées, jusqu’à trois mois à venir. Une dépense constatée mais non payée se trouve dans Dépenses réelles.",
+      "en": "Unrecorded due dates, up to three months ahead. Recorded unpaid expenses are listed under Actual expenses.",
+      "translated": true,
+      "files": [
+        "GovernanceScreens.kt"
+      ]
+    },
+    "ui_601818970236": {
+      "fr": "Enregistrer un paiement",
+      "en": "Record a payment",
+      "translated": true,
+      "files": [
+        "GovernanceScreens.kt"
+      ]
+    },
+    "ui_ec31a26d89b5": {
+      "fr": "Annuler la dépense et constater le remboursement",
+      "en": "Void expense and record refund",
+      "translated": true,
+      "files": [
+        "GovernanceScreens.kt"
+      ]
+    },
+    "ui_29d620ec4f6a": {
+      "fr": "Profil de facturation",
+      "en": "Invoice profile",
+      "translated": true,
+      "files": [
+        "GovernanceScreens.kt"
+      ]
+    },
+    "ui_33440c6513d2": {
+      "fr": "Enregistrer le brouillon",
+      "en": "Save draft",
+      "translated": true,
+      "files": [
+        "GovernanceScreens.kt"
+      ]
+    },
+    "ui_9be39c879194": {
+      "fr": "Enregistrer et verrouiller",
+      "en": "Save and lock",
+      "translated": true,
+      "files": [
+        "GovernanceScreens.kt"
+      ]
+    },
+    "ui_839405e1c040": {
+      "fr": "Déverrouiller pour les prochaines factures",
+      "en": "Unlock for future invoices",
+      "translated": true,
+      "files": [
+        "GovernanceScreens.kt"
+      ]
+    },
+    "ui_78508dfd8199": {
+      "fr": "Actualiser le profil",
+      "en": "Refresh profile",
+      "translated": true,
+      "files": [
+        "GovernanceScreens.kt"
+      ]
+    },
+    "ui_755025785566": {
+      "fr": "Déverrouiller le profil ?",
+      "en": "Unlock invoice profile?",
+      "translated": true,
+      "files": [
+        "GovernanceScreens.kt"
+      ]
+    },
+    "ui_4f9a0fb4d96b": {
+      "fr": "Les factures déjà émises ne seront pas modifiées. Le motif sera conservé dans le journal.",
+      "en": "Issued invoices will not change. The reason will be retained in the audit log.",
+      "translated": true,
+      "files": [
+        "GovernanceScreens.kt"
+      ]
+    },
+    "ui_3e1eafe5296a": {
+      "fr": "Déverrouiller",
+      "en": "Unlock",
+      "translated": true,
+      "files": [
+        "GovernanceScreens.kt"
+      ]
+    },
+    "ui_c92d829d3fc1": {
+      "fr": "Conserver le verrouillage",
+      "en": "Keep locked",
+      "translated": true,
+      "files": [
+        "GovernanceScreens.kt"
+      ]
+    },
+    "ui_162e128fe79e": {
+      "fr": "Créer un client",
+      "en": "Create a customer",
+      "translated": true,
+      "files": [
+        "InternationalFields.kt"
+      ]
+    },
+    "ui_9020f117b3fb": {
+      "fr": "Créer le client",
+      "en": "Create customer",
+      "translated": true,
+      "files": [
+        "InternationalFields.kt"
+      ]
+    },
+    "ui_7a0aa1554ac7": {
+      "fr": "FACTURE",
+      "en": "FACTURE",
+      "translated": false,
+      "files": [
+        "InvoiceScreens.kt",
+        "InvoiceScreens.kt",
+        "InvoiceScreens.kt"
+      ]
+    },
+    "ui_50d7026e31bc": {
+      "fr": "CLIENT",
+      "en": "CLIENT",
+      "translated": false,
+      "files": [
+        "InvoiceScreens.kt",
+        "InvoiceScreens.kt"
+      ]
+    },
+    "ui_29d94922512b": {
+      "fr": "Article",
+      "en": "Item",
+      "translated": true,
+      "files": [
+        "InvoiceScreens.kt",
+        "InvoiceScreens.kt",
+        "InvoiceScreens.kt"
+      ]
+    },
+    "ui_a258a8ef030a": {
+      "fr": "Quantité",
+      "en": "Quantité",
+      "translated": false,
+      "files": [
+        "InvoiceScreens.kt",
+        "InvoiceScreens.kt",
+        "InvoiceScreens.kt"
+      ]
+    },
+    "ui_60c1e34b3db1": {
+      "fr": "Prix unitaire",
+      "en": "Prix unitaire",
+      "translated": false,
+      "files": [
+        "InvoiceScreens.kt",
+        "InvoiceScreens.kt",
+        "InvoiceScreens.kt"
+      ]
+    },
+    "ui_947cc07e2b3e": {
+      "fr": "Montant",
+      "en": "Amount",
+      "translated": true,
+      "files": [
+        "InvoiceScreens.kt",
+        "InvoiceScreens.kt",
+        "InvoiceScreens.kt"
+      ]
+    },
+    "ui_486dcaa50b26": {
+      "fr": "Certains prix ont été négociés à la vente.",
+      "en": "Certains prix ont été négociés à la vente.",
+      "translated": false,
+      "files": [
+        "InvoiceScreens.kt",
+        "InvoiceScreens.kt",
+        "InvoiceScreens.kt",
+        "InvoiceScreens.kt"
+      ]
+    },
+    "ui_a76f5d8f4856": {
+      "fr": "Facture soldée à l'émission.",
+      "en": "Facture soldée à l'émission.",
+      "translated": false,
+      "files": [
+        "InvoiceScreens.kt",
+        "InvoiceScreens.kt",
+        "InvoiceScreens.kt",
+        "InvoiceScreens.kt",
+        "InvoiceScreens.kt",
+        "InvoiceScreens.kt"
+      ]
+    },
+    "ui_7ba96f08a0bf": {
+      "fr": "Facture",
+      "en": "Invoice",
+      "translated": true,
+      "files": [
+        "InvoiceScreens.kt"
+      ]
+    },
+    "ui_21588356404d": {
+      "fr": "DÉTAIL DES ARTICLES",
+      "en": "DÉTAIL DES ARTICLES",
+      "translated": false,
+      "files": [
+        "InvoiceScreens.kt"
+      ]
+    },
+    "ui_ab2882c86465": {
+      "fr": "TOTAL",
+      "en": "TOTAL",
+      "translated": false,
+      "files": [
+        "InvoiceScreens.kt"
+      ]
+    },
+    "ui_4e22934d616b": {
+      "fr": "Document d'origine conservé par la boutique.",
+      "en": "Document d'origine conservé par la boutique.",
+      "translated": false,
+      "files": [
+        "InvoiceScreens.kt"
+      ]
+    },
+    "ui_f40d9f5bf883": {
+      "fr": "Votre récapitulatif",
+      "en": "Votre récapitulatif",
+      "translated": false,
+      "files": [
+        "JourneyFrame.kt"
+      ]
+    },
+    "ui_83b9a14e0f88": {
+      "fr": "Quitter ce parcours ?",
+      "en": "Quitter ce parcours ?",
+      "translated": false,
+      "files": [
+        "JourneyFrame.kt"
+      ]
+    },
+    "ui_4974161dd854": {
+      "fr": "Quitter",
+      "en": "Quitter",
+      "translated": false,
+      "files": [
+        "JourneyFrame.kt"
+      ]
+    },
+    "ui_c37ffafde140": {
+      "fr": "Continuer la saisie",
+      "en": "Continuer la saisie",
+      "translated": false,
+      "files": [
+        "JourneyFrame.kt"
+      ]
+    },
+    "ui_7064563d2262": {
+      "fr": "Pendant l’essai, les cinq métiers sont ouverts.",
+      "en": "Pendant l’essai, les cinq métiers sont ouverts.",
+      "translated": false,
+      "files": [
+        "LicenseScreens.kt"
+      ]
+    },
+    "ui_9f17b96eca20": {
+      "fr": "Aucune licence activée pour le moment.",
+      "en": "Aucune licence activée pour le moment.",
+      "translated": false,
+      "files": [
+        "LicenseScreens.kt"
+      ]
+    },
+    "ui_bb48b4d9d841": {
+      "fr": "Code de licence reçu",
+      "en": "Code de licence reçu",
+      "translated": false,
+      "files": [
+        "LicenseScreens.kt"
+      ]
+    },
+    "ui_07f2f42494bf": {
+      "fr": "Votre mot de passe propriétaire",
+      "en": "Votre mot de passe propriétaire",
+      "translated": false,
+      "files": [
+        "LicenseScreens.kt"
+      ]
+    },
+    "ui_a5a848f6e6f0": {
+      "fr": "Activer la licence",
+      "en": "Activer la licence",
+      "translated": false,
+      "files": [
+        "LicenseScreens.kt"
+      ]
+    },
+    "ui_8664f2edded3": {
+      "fr": "Importer un fichier",
+      "en": "Import a file",
+      "translated": true,
+      "files": [
+        "LicenseScreens.kt"
+      ]
+    },
+    "ui_5062a3e8ccb7": {
+      "fr": "Seul le propriétaire peut activer une licence.",
+      "en": "Seul le propriétaire peut activer une licence.",
+      "translated": false,
+      "files": [
+        "LicenseScreens.kt"
+      ]
+    },
+    "ui_fcf3934fe5c1": {
+      "fr": "Un compte autorisé dans cet environnement est nécessaire. Sinon, annulez et reconnectez-vous à votre environnement habituel.",
+      "en": "Un compte autorisé dans cet environnement est nécessaire. Sinon, annulez et reconnectez-vous à votre environnement habituel.",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_999b0b2dbc45": {
+      "fr": "Changer d’utilisateur",
+      "en": "Switch user",
+      "translated": true,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_78fb5b527072": {
+      "fr": "Actualiser sans répéter la commande",
+      "en": "Actualiser sans répéter la commande",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_af273d956b5b": {
+      "fr": "Réessayer",
+      "en": "Réessayer",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_61d8da049493": {
+      "fr": "Retour à l’accueil",
+      "en": "Retour à l’accueil",
+      "translated": false,
+      "files": [
+        "MainActivity.kt",
+        "MainActivity.kt"
+      ]
+    },
+    "ui_6f2cfb2d8286": {
+      "fr": "Ce magasin",
+      "en": "This store",
+      "translated": true,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_c8094f48e87a": {
+      "fr": "Tous mes magasins",
+      "en": "Tous mes magasins",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_94a5a6d3bf22": {
+      "fr": "Votre panier",
+      "en": "Votre panier",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_6d3fbd95a15f": {
+      "fr": "Préparez votre première vente",
+      "en": "Préparez votre première vente",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_0016a89b1156": {
+      "fr": "Ouvrez votre caisse avant d’encaisser.",
+      "en": "Ouvrez votre caisse avant d’encaisser.",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_c81f48dce9b4": {
+      "fr": "Ouvrir la caisse →",
+      "en": "Open cash session →",
+      "translated": true,
+      "files": [
+        "MainActivity.kt",
+        "OpalineComponents.kt"
+      ]
+    },
+    "ui_851c246c8872": {
+      "fr": "Votre catalogue attend ses premiers articles",
+      "en": "Votre catalogue attend ses premiers articles",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_a4b5ba6d4d90": {
+      "fr": "Créez un produit, puis enregistrez et réceptionnez son approvisionnement.",
+      "en": "Créez un produit, puis enregistrez et réceptionnez son approvisionnement.",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_358339d0100e": {
+      "fr": "Préparer le stock →",
+      "en": "Préparer le stock →",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_afba2418d6ae": {
+      "fr": "−",
+      "en": "−",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_c011a87b0c1d": {
+      "fr": "Retirer cette ligne",
+      "en": "Retirer cette ligne",
+      "translated": false,
+      "files": [
+        "MainActivity.kt",
+        "TransferDraft.kt"
+      ]
+    },
+    "ui_92e5368fc220": {
+      "fr": "Réserver ce panier →",
+      "en": "Réserver ce panier →",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_e43246f9d972": {
+      "fr": "Ouvrir une session",
+      "en": "Open a cash session",
+      "translated": true,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_2bcac60f1794": {
+      "fr": "Dépenses d’exploitation et justificatifs",
+      "en": "Operating expenses and supporting documents",
+      "translated": true,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_c8d141c1e554": {
+      "fr": "Compter et clôturer",
+      "en": "Count and close",
+      "translated": true,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_733d1c742675": {
+      "fr": "Rechercher",
+      "en": "Search",
+      "translated": true,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_7bb37df5cb36": {
+      "fr": "›",
+      "en": "›",
+      "translated": false,
+      "files": [
+        "MainActivity.kt",
+        "OpalineComponents.kt",
+        "OpalineLayouts.kt"
+      ]
+    },
+    "ui_bc2c4a87ea28": {
+      "fr": "Voir les factures plus anciennes",
+      "en": "Voir les factures plus anciennes",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_b169b72d1230": {
+      "fr": "Recherche par événement, entité, opération, motif ou opérateur. Dates UTC. Consultation sans modification.",
+      "en": "Recherche par événement, entité, opération, motif ou opérateur. Dates UTC. Consultation sans modification.",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_b503ddc279fb": {
+      "fr": "Rechercher / actualiser",
+      "en": "Rechercher / actualiser",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_16a3a7723b50": {
+      "fr": "Opérations plus anciennes",
+      "en": "Opérations plus anciennes",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_34284c1fe8c2": {
+      "fr": "Revenir aux plus récentes",
+      "en": "Revenir aux plus récentes",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_4dbbbbc47867": {
+      "fr": "Lancez la recherche pour charger le journal complet par pages.",
+      "en": "Lancez la recherche pour charger le journal complet par pages.",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_aeb1b786809b": {
+      "fr": "Choisir la période",
+      "en": "Select period",
+      "translated": true,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_0ff20666475f": {
+      "fr": "Activité commerciale",
+      "en": "Activité commerciale",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_cb8ec74ee70f": {
+      "fr": "Certaines charges chevauchent la période : élargissez les dates pour une comparaison complète.",
+      "en": "Certaines charges chevauchent la période : élargissez les dates pour une comparaison complète.",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_c7f65bd421ec": {
+      "fr": "Les charges réelles ne sont pas un résultat net : le coût des marchandises et les autres ajustements doivent aussi être pris en compte.",
+      "en": "Les charges réelles ne sont pas un résultat net : le coût des marchandises et les autres ajustements doivent aussi être pris en compte.",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_153f04f63385": {
+      "fr": "Partager ce rapport",
+      "en": "Partager ce rapport",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_8a1c9556bfa6": {
+      "fr": "Exporter en PDF",
+      "en": "Export to PDF",
+      "translated": true,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_7fe35f19bddb": {
+      "fr": "Exporter en CSV (tableur)",
+      "en": "Export to CSV (spreadsheet)",
+      "translated": true,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_680f1c1f00c0": {
+      "fr": "Choisissez une période, puis touchez « Calculer » : les ventes et les encaissements de la boutique s’afficheront ici.",
+      "en": "Choisissez une période, puis touchez « Calculer » : les ventes et les encaissements de la boutique s’afficheront ici.",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_e47032e9c518": {
+      "fr": "Chargement des alertes…",
+      "en": "Loading alerts…",
+      "translated": true,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_d81fe650edea": {
+      "fr": "Traitées",
+      "en": "Traitées",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_72bbb88d80c3": {
+      "fr": "La monnaie comptable est fixée à la création de l’espace. Changer de pays ne convertit pas les montants historiques. Les achats étrangers conservent leur monnaie et leur taux.",
+      "en": "La monnaie comptable est fixée à la création de l’espace. Changer de pays ne convertit pas les montants historiques. Les achats étrangers conservent leur monnaie et leur taux.",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_e0f9f2a97d1a": {
+      "fr": "Client de la vente",
+      "en": "Client de la vente",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_751a521b786a": {
+      "fr": "Client anonyme · paiement intégral",
+      "en": "Client anonyme · paiement intégral",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_a47723e33a81": {
+      "fr": "Aucun client correspondant.",
+      "en": "Aucun client correspondant.",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_fbd2c42c1acb": {
+      "fr": "Créer un client sur place",
+      "en": "Create a walk-in customer",
+      "translated": true,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_8e13f86fbfd7": {
+      "fr": "Retour, avoir ou remboursement →",
+      "en": "Retour, avoir ou remboursement →",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_52830e0750a0": {
+      "fr": "Document d’origine à l’émission",
+      "en": "Document d’origine à l’émission",
+      "translated": false,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_d18abced4ca2": {
+      "fr": "Ajouter au panier",
+      "en": "Add to cart",
+      "translated": true,
+      "files": [
+        "MainActivity.kt"
+      ]
+    },
+    "ui_0c6ae4730801": {
+      "fr": "Chargement du mode d'affichage…",
+      "en": "Chargement du mode d'affichage…",
+      "translated": false,
+      "files": [
+        "ModeScreens.kt"
+      ]
+    },
+    "ui_2b340cc7e9be": {
+      "fr": "· Configuration verrouillée",
+      "en": "· Configuration verrouillée",
+      "translated": false,
+      "files": [
+        "ModeScreens.kt"
+      ]
+    },
+    "ui_6743cd4638bf": {
+      "fr": "Seul le propriétaire règle le mode de cet établissement.",
+      "en": "Seul le propriétaire règle le mode de cet établissement.",
+      "translated": false,
+      "files": [
+        "ModeScreens.kt"
+      ]
+    },
+    "ui_fa611def0c58": {
+      "fr": "Déverrouillez la configuration pour changer le mode ou la sélection.",
+      "en": "Déverrouillez la configuration pour changer le mode ou la sélection.",
+      "translated": false,
+      "files": [
+        "ModeScreens.kt"
+      ]
+    },
+    "ui_16bf4b5e9526": {
+      "fr": "Toujours visibles en mode Standard",
+      "en": "Toujours visibles en mode Standard",
+      "translated": false,
+      "files": [
+        "ModeScreens.kt"
+      ]
+    },
+    "ui_7c085ea12c69": {
+      "fr": "Enregistrer la sélection",
+      "en": "Enregistrer la sélection",
+      "translated": false,
+      "files": [
+        "ModeScreens.kt"
+      ]
+    },
+    "ui_011b0b134b6e": {
+      "fr": "Derniers changements",
+      "en": "Latest changes",
+      "translated": true,
+      "files": [
+        "ModeScreens.kt"
+      ]
+    },
+    "ui_8b317b0c50ee": {
+      "fr": "Expert",
+      "en": "Expert",
+      "translated": true,
+      "files": [
+        "OpalineComponents.kt"
+      ]
+    },
+    "ui_abc34bf67038": {
+      "fr": "Mode Expert",
+      "en": "Expert mode",
+      "translated": true,
+      "files": [
+        "OpalineComponents.kt"
+      ]
+    },
+    "ui_012e2748d600": {
+      "fr": "▾",
+      "en": "▾",
+      "translated": false,
+      "files": [
+        "OpalineComponents.kt",
+        "OpalineComponents.kt"
+      ]
+    },
+    "ui_10e502dfd65d": {
+      "fr": "Reprendre →",
+      "en": "Reprendre →",
+      "translated": false,
+      "files": [
+        "OpalineComponents.kt"
+      ]
+    },
+    "ui_b7c93a0a26b0": {
+      "fr": "Choisir un environnement",
+      "en": "Choisir un environnement",
+      "translated": false,
+      "files": [
+        "OpalineComponents.kt"
+      ]
+    },
+    "ui_18f4af66c30d": {
+      "fr": "Cinq métiers, un seul espace.",
+      "en": "Cinq métiers, un seul espace.",
+      "translated": false,
+      "files": [
+        "OpalineComponents.kt"
+      ]
+    },
+    "ui_ec27d22a04ba": {
+      "fr": "· Mode Expert",
+      "en": "· Mode Expert",
+      "translated": false,
+      "files": [
+        "OpalineComponents.kt"
+      ]
+    },
+    "ui_e5a0d84131e8": {
+      "fr": "ENCAISSÉ À LA VENTE",
+      "en": "ENCAISSÉ À LA VENTE",
+      "translated": false,
+      "files": [
+        "OpalineComponents.kt"
+      ]
+    },
+    "ui_329c5f111ac8": {
+      "fr": "Vendre →",
+      "en": "Vendre →",
+      "translated": false,
+      "files": [
+        "OpalineComponents.kt"
+      ]
+    },
+    "ui_309a8622f292": {
+      "fr": "Vos priorités",
+      "en": "Vos priorités",
+      "translated": false,
+      "files": [
+        "OpalineComponents.kt"
+      ]
+    },
+    "ui_df233dab845a": {
+      "fr": "Créer votre premier produit →",
+      "en": "Créer votre premier produit →",
+      "translated": false,
+      "files": [
+        "OpalineComponents.kt"
+      ]
+    },
+    "ui_7e46d273bd28": {
+      "fr": "Décider des réceptions en attente →",
+      "en": "Décider des réceptions en attente →",
+      "translated": false,
+      "files": [
+        "OpalineComponents.kt"
+      ]
+    },
+    "ui_7cf8758e9b25": {
+      "fr": "Suivre les règlements clients →",
+      "en": "Suivre les règlements clients →",
+      "translated": false,
+      "files": [
+        "OpalineComponents.kt"
+      ]
+    },
+    "ui_1de004729fb0": {
+      "fr": "Rien ne demande votre attention pour le moment.",
+      "en": "Rien ne demande votre attention pour le moment.",
+      "translated": false,
+      "files": [
+        "OpalineComponents.kt"
+      ]
+    },
+    "ui_9f77df68a6e4": {
+      "fr": "Dernières factures",
+      "en": "Latest invoices",
+      "translated": true,
+      "files": [
+        "OpalineComponents.kt"
+      ]
+    },
+    "ui_ea80b5adc208": {
+      "fr": "Votre première vente apparaîtra ici.",
+      "en": "Votre première vente apparaîtra ici.",
+      "translated": false,
+      "files": [
+        "OpalineComponents.kt"
+      ]
+    },
+    "ui_2c0b9cd234fb": {
+      "fr": " ›",
+      "en": " ›",
+      "translated": false,
+      "files": [
+        "OpalineComponents.kt"
+      ]
+    },
+    "ui_62a1a2435ca6": {
+      "fr": "← Retour au catalogue",
+      "en": "← Retour au catalogue",
+      "translated": false,
+      "files": [
+        "OpalineLayouts.kt"
+      ]
+    },
+    "ui_9d9c734f7178": {
+      "fr": "← Retour à la liste",
+      "en": "← Retour à la liste",
+      "translated": false,
+      "files": [
+        "OpalineLayouts.kt"
+      ]
+    },
+    "ui_a6594f80458a": {
+      "fr": "Avant",
+      "en": "Before",
+      "translated": true,
+      "files": [
+        "OpalineLayouts.kt"
+      ]
+    },
+    "ui_6f0f4bbdb64a": {
+      "fr": "Après",
+      "en": "After",
+      "translated": true,
+      "files": [
+        "OpalineLayouts.kt"
+      ]
+    },
+    "ui_68a507a9c35f": {
+      "fr": "Équipe, boutiques, profils & droits, mot de passe, PIN personnel et code de secours se gèrent au même endroit.",
+      "en": "Équipe, boutiques, profils & droits, mot de passe, PIN personnel et code de secours se gèrent au même endroit.",
+      "translated": false,
+      "files": [
+        "OpalineSettings.kt"
+      ]
+    },
+    "ui_23269c77fb11": {
+      "fr": "Mon équipe & mes boutiques →",
+      "en": "My team and stores →",
+      "translated": true,
+      "files": [
+        "OpalineSettings.kt"
+      ]
+    },
+    "ui_5fca5340978a": {
+      "fr": "Pays & monnaie",
+      "en": "Pays & monnaie",
+      "translated": false,
+      "files": [
+        "OpalineSettings.kt"
+      ]
+    },
+    "ui_18b23488e966": {
+      "fr": "Affichage",
+      "en": "Affichage",
+      "translated": false,
+      "files": [
+        "OpalineSettings.kt"
+      ]
+    },
+    "ui_a852ecf4b2b1": {
+      "fr": "Automatique suit le mode clair ou sombre de l’appareil. Un choix Clair ou Sombre reste actif en permanence.",
+      "en": "Automatique suit le mode clair ou sombre de l’appareil. Un choix Clair ou Sombre reste actif en permanence.",
+      "translated": false,
+      "files": [
+        "OpalineSettings.kt"
+      ]
+    },
+    "ui_3acc344690a6": {
+      "fr": "Points de restauration sur cet appareil et archive portable chiffrée, restauration contrôlée, même hors ligne.",
+      "en": "Points de restauration sur cet appareil et archive portable chiffrée, restauration contrôlée, même hors ligne.",
+      "translated": false,
+      "files": [
+        "OpalineSettings.kt"
+      ]
+    },
+    "ui_064ffcdd79fe": {
+      "fr": "Essai de 30 jours à la première configuration, puis les métiers achetés sont déverrouillés par une licence signée, émise dans l’application Administrateur.",
+      "en": "Essai de 30 jours à la première configuration, puis les métiers achetés sont déverrouillés par une licence signée, émise dans l’application Administrateur.",
+      "translated": false,
+      "files": [
+        "OpalineSettings.kt"
+      ]
+    },
+    "ui_6c18c2642c39": {
+      "fr": "Un affichage Standard riche mais épuré, ou les capacités Expert pour construire et régler plus finement.",
+      "en": "Un affichage Standard riche mais épuré, ou les capacités Expert pour construire et régler plus finement.",
+      "translated": false,
+      "files": [
+        "OpalineSettings.kt"
+      ]
+    },
+    "ui_f64d01443ff9": {
+      "fr": "État de cette version",
+      "en": "État de cette version",
+      "translated": false,
+      "files": [
+        "OpalineSettings.kt"
+      ]
+    },
+    "ui_bbeddc7028f3": {
+      "fr": "Version de test. Données locales chiffrées (SQLCipher, clé protégée par Android Keystore), accès local protégé, non certifié en production et synchronisation inactive. Utilisez uniquement des données de test.",
+      "en": "Version de test. Données locales chiffrées (SQLCipher, clé protégée par Android Keystore), accès local protégé, non certifié en production et synchronisation inactive. Utilisez uniquement des données de test.",
+      "translated": false,
+      "files": [
+        "OpalineSettings.kt"
+      ]
+    },
+    "ui_7bebc6c847e9": {
+      "fr": "Comptage unitaire et dossiers d’inventaire disponibles dans Stock. Sauvegarde locale (points de restauration et archive portable chiffrée) disponible ci-dessus ; synchronisation non disponible.",
+      "en": "Comptage unitaire et dossiers d’inventaire disponibles dans Stock. Sauvegarde locale (points de restauration et archive portable chiffrée) disponible ci-dessus ; synchronisation non disponible.",
+      "translated": false,
+      "files": [
+        "OpalineSettings.kt"
+      ]
+    },
+    "ui_c560da4068a3": {
+      "fr": "Un seul message regroupé pour les alertes « Action immédiate » de ce magasin — jamais un message par alerte.",
+      "en": "Un seul message regroupé pour les alertes « Action immédiate » de ce magasin — jamais un message par alerte.",
+      "translated": false,
+      "files": [
+        "OpalineSettings.kt"
+      ]
+    },
+    "ui_535ebb5e5961": {
+      "fr": "Alertes importantes",
+      "en": "Alertes importantes",
+      "translated": false,
+      "files": [
+        "OpalineSettings.kt"
+      ]
+    },
+    "ui_79359ce59ff3": {
+      "fr": "Inclure aussi « À traiter »",
+      "en": "Inclure aussi « À traiter »",
+      "translated": false,
+      "files": [
+        "OpalineSettings.kt"
+      ]
+    },
+    "ui_e8b9a5a4d012": {
+      "fr": "L’autorisation système est refusée : activez les notifications de l’application dans les réglages Android pour les recevoir.",
+      "en": "L’autorisation système est refusée : activez les notifications de l’application dans les réglages Android pour les recevoir.",
+      "translated": false,
+      "files": [
+        "OpalineSettings.kt"
+      ]
+    },
+    "ui_b2f9207c1378": {
+      "fr": "Choisissez la présentation des factures de cette boutique : elle s’applique à l’écran après chaque vente, dans l’historique et au PDF partagé. L’aperçu ci-dessous utilise le nom, l’adresse, le téléphone et le logo de votre boutique.",
+      "en": "Choisissez la présentation des factures de cette boutique : elle s’applique à l’écran après chaque vente, dans l’historique et au PDF partagé. L’aperçu ci-dessous utilise le nom, l’adresse, le téléphone et le logo de votre boutique.",
+      "translated": false,
+      "files": [
+        "OpalineSettings.kt"
+      ]
+    },
+    "ui_6160bef9de41": {
+      "fr": "La facture est prête, mais son aperçu ne peut pas s'afficher sur cet appareil.",
+      "en": "La facture est prête, mais son aperçu ne peut pas s'afficher sur cet appareil.",
+      "translated": false,
+      "files": [
+        "PhotoComponents.kt"
+      ]
+    },
+    "ui_80f1799691a9": {
+      "fr": "Facture prête : elle sera jointe à l'enregistrement.",
+      "en": "Facture prête : elle sera jointe à l'enregistrement.",
+      "translated": false,
+      "files": [
+        "PhotoComponents.kt"
+      ]
+    },
+    "ui_d1e9a04e7468": {
+      "fr": "Filmer la facture",
+      "en": "Filmer la facture",
+      "translated": false,
+      "files": [
+        "PhotoComponents.kt"
+      ]
+    },
+    "ui_fe5023315e64": {
+      "fr": "Importer la facture",
+      "en": "Importer la facture",
+      "translated": false,
+      "files": [
+        "PhotoComponents.kt"
+      ]
+    },
+    "ui_4a1e847ec470": {
+      "fr": "Voir",
+      "en": "Voir",
+      "translated": false,
+      "files": [
+        "PhotoComponents.kt"
+      ]
+    },
+    "ui_1316622345e8": {
+      "fr": "Partager",
+      "en": "Share",
+      "translated": true,
+      "files": [
+        "PhotoComponents.kt",
+        "PhotoComponents.kt"
+      ]
+    },
+    "ui_fbf61af2a16e": {
+      "fr": "Aucune photo pour le moment.",
+      "en": "No photos yet.",
+      "translated": true,
+      "files": [
+        "PhotoComponents.kt"
+      ]
+    },
+    "ui_7100282d92f8": {
+      "fr": "Retirer cette photo",
+      "en": "Retirer cette photo",
+      "translated": false,
+      "files": [
+        "PhotoComponents.kt"
+      ]
+    },
+    "ui_fd5fa1883451": {
+      "fr": "Prendre une photo",
+      "en": "Take a photo",
+      "translated": true,
+      "files": [
+        "PhotoComponents.kt"
+      ]
+    },
+    "ui_1608b6cd976f": {
+      "fr": "Importer une photo",
+      "en": "Import a photo",
+      "translated": true,
+      "files": [
+        "PhotoComponents.kt"
+      ]
+    },
+    "ui_22e0de4657b0": {
+      "fr": "Facultatif — la photo aide à reconnaître et à prouver, elle ne bloque jamais l'enregistrement.",
+      "en": "Facultatif — la photo aide à reconnaître et à prouver, elle ne bloque jamais l'enregistrement.",
+      "translated": false,
+      "files": [
+        "PhotoComponents.kt"
+      ]
+    },
+    "ui_09651c4adef3": {
+      "fr": "Cette photo est absente de cet appareil (par exemple après une restauration sur un autre téléphone). La référence reste dans l'historique, sans image affichée.",
+      "en": "Cette photo est absente de cet appareil (par exemple après une restauration sur un autre téléphone). La référence reste dans l'historique, sans image affichée.",
+      "translated": false,
+      "files": [
+        "PhotoComponents.kt"
+      ]
+    },
+    "ui_5d78e9f60bb9": {
+      "fr": "Préparation et stations",
+      "en": "Préparation et stations",
+      "translated": false,
+      "files": [
+        "PreparationScreens.kt"
+      ]
+    },
+    "ui_6e5e4d126248": {
+      "fr": "Définissez une fois le service de chaque produit. La commande sera ensuite orientée automatiquement. Aucun classement n’est déduit du nom du produit.",
+      "en": "Définissez une fois le service de chaque produit. La commande sera ensuite orientée automatiquement. Aucun classement n’est déduit du nom du produit.",
+      "translated": false,
+      "files": [
+        "PreparationScreens.kt"
+      ]
+    },
+    "ui_9facf842bc6d": {
+      "fr": "Installer les stations proposées",
+      "en": "Installer les stations proposées",
+      "translated": false,
+      "files": [
+        "PreparationScreens.kt",
+        "PreparationScreens.kt"
+      ]
+    },
+    "ui_e9663a11fc84": {
+      "fr": "Compléter les stations proposées manquantes",
+      "en": "Compléter les stations proposées manquantes",
+      "translated": false,
+      "files": [
+        "PreparationScreens.kt"
+      ]
+    },
+    "ui_babcfef4e558": {
+      "fr": "Comptoir / service direct, Cuisine, Bar / cocktails, Grill et Pâtisserie sont proposés. Vous pouvez les renommer et en créer d’autres.",
+      "en": "Comptoir / service direct, Cuisine, Bar / cocktails, Grill et Pâtisserie sont proposés. Vous pouvez les renommer et en créer d’autres.",
+      "translated": false,
+      "files": [
+        "PreparationScreens.kt"
+      ]
+    },
+    "ui_5e9b6b1225d2": {
+      "fr": "Configurer le service d’un produit",
+      "en": "Configurer le service d’un produit",
+      "translated": false,
+      "files": [
+        "PreparationScreens.kt"
+      ]
+    },
+    "ui_dd60e0df1201": {
+      "fr": "+ Créer une station",
+      "en": "+ Créer une station",
+      "translated": false,
+      "files": [
+        "PreparationScreens.kt"
+      ]
+    },
+    "ui_df27e5fbedc5": {
+      "fr": "Demandez au propriétaire ou à un profil autorisé à modifier le catalogue de configurer les produits et les stations.",
+      "en": "Demandez au propriétaire ou à un profil autorisé à modifier le catalogue de configurer les produits et les stations.",
+      "translated": false,
+      "files": [
+        "PreparationScreens.kt"
+      ]
+    },
+    "ui_e529db349dab": {
+      "fr": "Station de préparation",
+      "en": "Station de préparation",
+      "translated": false,
+      "files": [
+        "PreparationScreens.kt"
+      ]
+    },
+    "ui_e4c837625e58": {
+      "fr": "Station active",
+      "en": "Station active",
+      "translated": false,
+      "files": [
+        "PreparationScreens.kt"
+      ]
+    },
+    "ui_b47362b1be06": {
+      "fr": "Pour changer le type ou désactiver une station, réaffectez d’abord ses produits et terminez ses commandes. Un renommage ne modifie pas les commandes déjà prises.",
+      "en": "Pour changer le type ou désactiver une station, réaffectez d’abord ses produits et terminez ses commandes. Un renommage ne modifie pas les commandes déjà prises.",
+      "translated": false,
+      "files": [
+        "PreparationScreens.kt"
+      ]
+    },
+    "ui_ea39e73a9835": {
+      "fr": "Service du produit",
+      "en": "Service du produit",
+      "translated": false,
+      "files": [
+        "PreparationScreens.kt"
+      ]
+    },
+    "ui_b2e93fd401ed": {
+      "fr": "Nécessite une préparation",
+      "en": "Requires preparation",
+      "translated": true,
+      "files": [
+        "PreparationScreens.kt"
+      ]
+    },
+    "ui_c791a2256db8": {
+      "fr": "Aucune station compatible. Créez-en une dans les réglages de préparation.",
+      "en": "Aucune station compatible. Créez-en une dans les réglages de préparation.",
+      "translated": false,
+      "files": [
+        "PreparationScreens.kt"
+      ]
+    },
+    "ui_bdbc715e33ea": {
+      "fr": "Cette règle s’applique à ce produit/variante et à ses prochains achats de stock. Elle ne modifie pas les commandes déjà enregistrées ni les autres variantes.",
+      "en": "Cette règle s’applique à ce produit/variante et à ses prochains achats de stock. Elle ne modifie pas les commandes déjà enregistrées ni les autres variantes.",
+      "translated": false,
+      "files": [
+        "PreparationScreens.kt"
+      ]
+    },
+    "ui_72f55564ccdf": {
+      "fr": "Enregistrer le service",
+      "en": "Save service settings",
+      "translated": true,
+      "files": [
+        "PreparationScreens.kt"
+      ]
+    },
+    "ui_662dc9bbab68": {
+      "fr": "Le service est configuré par place : sélectionnez une place sur le plan avant de commander.",
+      "en": "Le service est configuré par place : sélectionnez une place sur le plan avant de commander.",
+      "translated": false,
+      "files": [
+        "PreparationScreens.kt"
+      ]
+    },
+    "ui_77ac7ce59855": {
+      "fr": "Le service de ce produit n’est pas encore configuré. Aucun circuit n’est choisi au hasard.",
+      "en": "Le service de ce produit n’est pas encore configuré. Aucun circuit n’est choisi au hasard.",
+      "translated": false,
+      "files": [
+        "PreparationScreens.kt"
+      ]
+    },
+    "ui_bed18775677f": {
+      "fr": "Demandez la configuration au propriétaire ou au gérant autorisé.",
+      "en": "Demandez la configuration au propriétaire ou au gérant autorisé.",
+      "translated": false,
+      "files": [
+        "PreparationScreens.kt"
+      ]
+    },
+    "ui_238d376ed60f": {
+      "fr": "La destination est déterminée par le produit. Le prix courant et la règle appliquée sont conservés dans la commande.",
+      "en": "La destination est déterminée par le produit. Le prix courant et la règle appliquée sont conservés dans la commande.",
+      "translated": false,
+      "files": [
+        "PreparationScreens.kt"
+      ]
+    },
+    "ui_8f945bc10361": {
+      "fr": "Actualiser les règles et disponibilités",
+      "en": "Actualiser les règles et disponibilités",
+      "translated": false,
+      "files": [
+        "PreparationScreens.kt"
+      ]
+    },
+    "ui_6a564a1e4b6c": {
+      "fr": "Enregistrer la commande",
+      "en": "Save order",
+      "translated": true,
+      "files": [
+        "PreparationScreens.kt"
+      ]
+    },
+    "ui_f4317255182e": {
+      "fr": "Aucune commande dans cette file.",
+      "en": "Aucune commande dans cette file.",
+      "translated": false,
+      "files": [
+        "PreparationScreens.kt"
+      ]
+    },
+    "ui_895527b6918e": {
+      "fr": "Annuler la ligne",
+      "en": "Annuler la ligne",
+      "translated": false,
+      "files": [
+        "PreparationScreens.kt"
+      ]
+    },
+    "ui_ca177d6be965": {
+      "fr": "Votre prix de vente",
+      "en": "Votre prix de vente",
+      "translated": false,
+      "files": [
+        "PriceDecision.kt"
+      ]
+    },
+    "ui_cf3976dd7645": {
+      "fr": "Calcul du coût en cours…",
+      "en": "Calculating cost…",
+      "translated": true,
+      "files": [
+        "PriceDecision.kt"
+      ]
+    },
+    "ui_53f3a3a42188": {
+      "fr": "Voir le calcul",
+      "en": "Voir le calcul",
+      "translated": false,
+      "files": [
+        "PriceDecision.kt",
+        "PriceDecision.kt"
+      ]
+    },
+    "ui_15b6b4a1510a": {
+      "fr": "Simulation en cours…",
+      "en": "Simulation en cours…",
+      "translated": false,
+      "files": [
+        "PriceDecision.kt"
+      ]
+    },
+    "ui_27e727b80438": {
+      "fr": "En dessous du coût complet estimé : marge négative estimée.",
+      "en": "En dessous du coût complet estimé : marge négative estimée.",
+      "translated": false,
+      "files": [
+        "PriceDecision.kt"
+      ]
+    },
+    "ui_0b671825ee26": {
+      "fr": "Valider mon prix",
+      "en": "Valider mon prix",
+      "translated": false,
+      "files": [
+        "PriceDecision.kt"
+      ]
+    },
+    "ui_fbf213606783": {
+      "fr": "Fixer le prix plus tard",
+      "en": "Fixer le prix plus tard",
+      "translated": false,
+      "files": [
+        "PriceDecision.kt"
+      ]
+    },
+    "ui_823e4310e246": {
+      "fr": "Le produit est créé sans stock. L’achat apportera la marchandise.",
+      "en": "Le produit est créé sans stock. L’achat apportera la marchandise.",
+      "translated": false,
+      "files": [
+        "ProductQuickJourney.kt"
+      ]
+    },
+    "ui_a195c4b0bb9b": {
+      "fr": "+ Créer une catégorie",
+      "en": "+ Créer une catégorie",
+      "translated": false,
+      "files": [
+        "ProductQuickJourney.kt"
+      ]
+    },
+    "ui_a22c922f069c": {
+      "fr": "Vous pouvez laisser ces champs vides et les compléter plus tard.",
+      "en": "Vous pouvez laisser ces champs vides et les compléter plus tard.",
+      "translated": false,
+      "files": [
+        "ProductQuickJourney.kt"
+      ]
+    },
+    "ui_9b31668fb836": {
+      "fr": "Couleurs, tailles et autres variantes se créent ensuite depuis « Créer une variante », sans ressaisir le produit.",
+      "en": "Couleurs, tailles et autres variantes se créent ensuite depuis « Créer une variante », sans ressaisir le produit.",
+      "translated": false,
+      "files": [
+        "ProductQuickJourney.kt"
+      ]
+    },
+    "ui_dcecb6425e9e": {
+      "fr": "Créer une catégorie",
+      "en": "Create a category",
+      "translated": true,
+      "files": [
+        "ProductQuickJourney.kt"
+      ]
+    },
+    "ui_969418f4d5ae": {
+      "fr": "Créer",
+      "en": "Create",
+      "translated": true,
+      "files": [
+        "ProductQuickJourney.kt"
+      ]
+    },
+    "ui_76b11087681b": {
+      "fr": "Créer une variante",
+      "en": "Create a variant",
+      "translated": true,
+      "files": [
+        "ProductQuickJourney.kt"
+      ]
+    },
+    "ui_a961c7ba3ef3": {
+      "fr": "Créer la variante",
+      "en": "Create variant",
+      "translated": true,
+      "files": [
+        "ProductQuickJourney.kt"
+      ]
+    },
+    "ui_15b47ff91be1": {
+      "fr": "1 · Fournisseur et arrivée",
+      "en": "1 · Fournisseur et arrivée",
+      "translated": false,
+      "files": [
+        "PurchaseOrderWizard.kt"
+      ]
+    },
+    "ui_e69b2d335af2": {
+      "fr": "Pas de date",
+      "en": "Pas de date",
+      "translated": false,
+      "files": [
+        "PurchaseOrderWizard.kt",
+        "PurchaseOrderWizard.kt",
+        "PurchaseWizard.kt"
+      ]
+    },
+    "ui_23e8aadef425": {
+      "fr": "+ Nouveau produit",
+      "en": "+ Nouveau produit",
+      "translated": false,
+      "files": [
+        "PurchaseOrderWizard.kt",
+        "PurchaseWizard.kt"
+      ]
+    },
+    "ui_4ba3593061a5": {
+      "fr": "Retirer cette présentation",
+      "en": "Retirer cette présentation",
+      "translated": false,
+      "files": [
+        "PurchaseOrderWizard.kt",
+        "PurchaseWizard.kt"
+      ]
+    },
+    "ui_8f2de2e32913": {
+      "fr": "+ Ajouter une autre présentation",
+      "en": "+ Ajouter une autre présentation",
+      "translated": false,
+      "files": [
+        "PurchaseOrderWizard.kt",
+        "PurchaseWizard.kt"
+      ]
+    },
+    "ui_107665821eea": {
+      "fr": "+ Nouveau conditionnement",
+      "en": "+ Nouveau conditionnement",
+      "translated": false,
+      "files": [
+        "PurchaseOrderWizard.kt",
+        "PurchaseWizard.kt"
+      ]
+    },
+    "ui_28486cb5d5dc": {
+      "fr": "Frais en plus pour ce produit (transport, etc.)",
+      "en": "Frais en plus pour ce produit (transport, etc.)",
+      "translated": false,
+      "files": [
+        "PurchaseOrderWizard.kt"
+      ]
+    },
+    "ui_9190800d06be": {
+      "fr": "Retirer ce frais",
+      "en": "Retirer ce frais",
+      "translated": false,
+      "files": [
+        "PurchaseOrderWizard.kt",
+        "PurchaseWizard.kt",
+        "SupplyJourney.kt"
+      ]
+    },
+    "ui_7f3872acf21d": {
+      "fr": "+ Ajouter un frais",
+      "en": "+ Ajouter un frais",
+      "translated": false,
+      "files": [
+        "PurchaseOrderWizard.kt",
+        "PurchaseWizard.kt"
+      ]
+    },
+    "ui_ac3bdaa9faa9": {
+      "fr": "Retirer ce produit de la commande",
+      "en": "Retirer ce produit de la commande",
+      "translated": false,
+      "files": [
+        "PurchaseOrderWizard.kt"
+      ]
+    },
+    "ui_935dfc5dfba5": {
+      "fr": "+ Ajouter un produit à la commande",
+      "en": "+ Ajouter un produit à la commande",
+      "translated": false,
+      "files": [
+        "PurchaseOrderWizard.kt"
+      ]
+    },
+    "ui_157394a960de": {
+      "fr": "La marchandise est-elle déjà là ?",
+      "en": "La marchandise est-elle déjà là ?",
+      "translated": false,
+      "files": [
+        "PurchaseWizard.kt"
+      ]
+    },
+    "ui_6d2820a41069": {
+      "fr": "La marchandise est déjà là · elle entre en stock tout de suite",
+      "en": "La marchandise est déjà là · elle entre en stock tout de suite",
+      "translated": false,
+      "files": [
+        "PurchaseWizard.kt",
+        "PurchaseWizard.kt"
+      ]
+    },
+    "ui_dcff3d0a08bd": {
+      "fr": "Je commande, je recevrai plus tard · aucun stock maintenant",
+      "en": "Je commande, je recevrai plus tard · aucun stock maintenant",
+      "translated": false,
+      "files": [
+        "PurchaseWizard.kt",
+        "PurchaseWizard.kt"
+      ]
+    },
+    "ui_80d56f2a69ef": {
+      "fr": "Commande : la marchandise arrivera plus tard.",
+      "en": "Commande : la marchandise arrivera plus tard.",
+      "translated": false,
+      "files": [
+        "PurchaseWizard.kt"
+      ]
+    },
+    "ui_da864781a861": {
+      "fr": "Frais en plus (transport, etc.)",
+      "en": "Frais en plus (transport, etc.)",
+      "translated": false,
+      "files": [
+        "PurchaseWizard.kt"
+      ]
+    },
+    "ui_edacbb90adbd": {
+      "fr": "Qu'avez-vous gardé ?",
+      "en": "Qu'avez-vous gardé ?",
+      "translated": false,
+      "files": [
+        "PurchaseWizard.kt"
+      ]
+    },
+    "ui_7d7646d40937": {
+      "fr": "Ajouter des détails",
+      "en": "Add details",
+      "translated": true,
+      "files": [
+        "PurchaseWizard.kt",
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_10d16cfd7efd": {
+      "fr": "Créer et continuer l'achat",
+      "en": "Créer et continuer l'achat",
+      "translated": false,
+      "files": [
+        "PurchaseWizard.kt"
+      ]
+    },
+    "ui_0c4eb1dd368c": {
+      "fr": "Nouveau conditionnement",
+      "en": "New packaging",
+      "translated": true,
+      "files": [
+        "PurchaseWizard.kt"
+      ]
+    },
+    "ui_8b0bac9f42aa": {
+      "fr": "Détails avancés",
+      "en": "Advanced details",
+      "translated": true,
+      "files": [
+        "PurchaseWizard.kt"
+      ]
+    },
+    "ui_0f52388fb152": {
+      "fr": "Créer le conditionnement",
+      "en": "Create packaging",
+      "translated": true,
+      "files": [
+        "PurchaseWizard.kt"
+      ]
+    },
+    "ui_d8b8c6b51051": {
+      "fr": "Conditionnements, caractéristiques et valeurs",
+      "en": "Packaging, attributes and values",
+      "translated": true,
+      "files": [
+        "ReferenceCatalog.kt"
+      ]
+    },
+    "ui_7cdde82aa37e": {
+      "fr": "Les choix personnalisés sont propres à cette boutique et restent disponibles aux prochains achats et variantes. Les choix déjà utilisés restent dans l’historique.",
+      "en": "Les choix personnalisés sont propres à cette boutique et restent disponibles aux prochains achats et variantes. Les choix déjà utilisés restent dans l’historique.",
+      "translated": false,
+      "files": [
+        "ReferenceCatalog.kt"
+      ]
+    },
+    "ui_9087bd3ccdbe": {
+      "fr": "Ajouter un choix",
+      "en": "Add a choice",
+      "translated": true,
+      "files": [
+        "ReferenceCatalog.kt"
+      ]
+    },
+    "ui_484d4bbe7ecd": {
+      "fr": "Actualiser les choix",
+      "en": "Refresh choices",
+      "translated": true,
+      "files": [
+        "ReferenceCatalog.kt"
+      ]
+    },
+    "ui_c4c9fe3fb779": {
+      "fr": "Archiver / réactiver ce choix",
+      "en": "Archive or reactivate this choice",
+      "translated": true,
+      "files": [
+        "ReferenceCatalog.kt"
+      ]
+    },
+    "ui_d5cade7ef319": {
+      "fr": "Stock",
+      "en": "Stock",
+      "translated": true,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_103451395067": {
+      "fr": "Catalogue",
+      "en": "Catalogue",
+      "translated": true,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_8e9c007bb3dc": {
+      "fr": "Nouvelle séance",
+      "en": "New seating session",
+      "translated": true,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_6d8f0e68e3a5": {
+      "fr": "Pour déplacer une personne ou des consommations, sélectionnez sa place sur le plan de salle.",
+      "en": "Pour déplacer une personne ou des consommations, sélectionnez sa place sur le plan de salle.",
+      "translated": false,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_74b4bcfee157": {
+      "fr": "Déplacer la sélection",
+      "en": "Move selection",
+      "translated": true,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_d63fc959d6ba": {
+      "fr": "Régler les lignes cochées",
+      "en": "Régler les lignes cochées",
+      "translated": false,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_2d3b7d16b5aa": {
+      "fr": "Clôturer",
+      "en": "Close session",
+      "translated": true,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_4646d09210a2": {
+      "fr": "Destination : ",
+      "en": "Destination : ",
+      "translated": false,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_2344aa4aa7f3": {
+      "fr": "Production de portions et recettes",
+      "en": "Production de portions et recettes",
+      "translated": false,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_1c1bf1aaf724": {
+      "fr": "Cette section crée du stock préparé. Elle est distincte du suivi de préparation des commandes.",
+      "en": "Cette section crée du stock préparé. Elle est distincte du suivi de préparation des commandes.",
+      "translated": false,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_93202b9177c4": {
+      "fr": "Préparer des portions",
+      "en": "Préparer des portions",
+      "translated": false,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_60abd4c8b73e": {
+      "fr": "Nouvelle recette",
+      "en": "Nouvelle recette",
+      "translated": false,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_9ef12b0e3b83": {
+      "fr": "Offrir des portions",
+      "en": "Offrir des portions",
+      "translated": false,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_cf68d7c46a24": {
+      "fr": "Enregistrer un mouvement",
+      "en": "Enregistrer un mouvement",
+      "translated": false,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_5d7ea785d1dd": {
+      "fr": "Ajouter une table",
+      "en": "Ajouter une table",
+      "translated": false,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_3de5132a218a": {
+      "fr": "Configurer l’établissement",
+      "en": "Configurer l’établissement",
+      "translated": false,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_6bb349136cb0": {
+      "fr": "Nouvelle découpe",
+      "en": "Nouvelle découpe",
+      "translated": false,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_c9e34cd5f3bb": {
+      "fr": "Observer un rendement",
+      "en": "Observer un rendement",
+      "translated": false,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_8eb277dfebdb": {
+      "fr": "Valider la proposition",
+      "en": "Valider la proposition",
+      "translated": false,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_7866e82f831e": {
+      "fr": "Coefficient validé",
+      "en": "Coefficient validé",
+      "translated": false,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_98f3b7258c00": {
+      "fr": "Identifier un appareil",
+      "en": "Identifier un appareil",
+      "translated": false,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_f849ac9bf7f6": {
+      "fr": "Créer un pack composé",
+      "en": "Créer un pack composé",
+      "translated": false,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_930838a0b263": {
+      "fr": "Créer un batch traçable",
+      "en": "Créer un batch traçable",
+      "translated": false,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_233000b448f0": {
+      "fr": "Enregistrer un contrôle",
+      "en": "Record inspection",
+      "translated": true,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_bac10aa5e819": {
+      "fr": "Détails de la variante",
+      "en": "Détails de la variante",
+      "translated": false,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_79e5572cb4be": {
+      "fr": "Photos déjà enregistrées",
+      "en": "Photos déjà enregistrées",
+      "translated": false,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_78e443df6c04": {
+      "fr": "Pas de vente et reliquats",
+      "en": "Pas de vente et reliquats",
+      "translated": false,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_f38e68770d4a": {
+      "fr": "Voir la proposition FEFO",
+      "en": "Voir la proposition FEFO",
+      "translated": false,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_4f4b1975df8a": {
+      "fr": "Photo de l’article",
+      "en": "Photo de l’article",
+      "translated": false,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_d44da19bea84": {
+      "fr": "Détails du dossier",
+      "en": "Détails du dossier",
+      "translated": false,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_09c70c7c9bdd": {
+      "fr": "Ajouter le composant",
+      "en": "Ajouter le composant",
+      "translated": false,
+      "files": [
+        "SectorScreens.kt"
+      ]
+    },
+    "ui_18cab2889216": {
+      "fr": "Retirer le filtre",
+      "en": "Retirer le filtre",
+      "translated": false,
+      "files": [
+        "StockScreens.kt"
+      ]
+    },
+    "ui_d71332825a7a": {
+      "fr": "Charger le stock initial",
+      "en": "Charger le stock initial",
+      "translated": false,
+      "files": [
+        "StockScreens.kt"
+      ]
+    },
+    "ui_55e41c79b5c9": {
+      "fr": "Date dépassée : non vendable. L’isolement ne confirme pas une destruction.",
+      "en": "Date dépassée : non vendable. L’isolement ne confirme pas une destruction.",
+      "translated": false,
+      "files": [
+        "StockScreens.kt"
+      ]
+    },
+    "ui_2566c6a4e4fd": {
+      "fr": "Voir la fiche du produit",
+      "en": "View product record",
+      "translated": true,
+      "files": [
+        "StockScreens.kt"
+      ]
+    },
+    "ui_7a81bce11b9f": {
+      "fr": "Mettre à statuer",
+      "en": "Mettre à statuer",
+      "translated": false,
+      "files": [
+        "StockScreens.kt"
+      ]
+    },
+    "ui_9e79ea6b9a81": {
+      "fr": "Isoler la quantité expirée",
+      "en": "Isoler la quantité expirée",
+      "translated": false,
+      "files": [
+        "StockScreens.kt"
+      ]
+    },
+    "ui_2610caff395a": {
+      "fr": "Renseigner l’emplacement",
+      "en": "Renseigner l’emplacement",
+      "translated": false,
+      "files": [
+        "StockScreens.kt"
+      ]
+    },
+    "ui_541ca9e046aa": {
+      "fr": "Mettre en quarantaine",
+      "en": "Mettre en quarantaine",
+      "translated": false,
+      "files": [
+        "StockScreens.kt"
+      ]
+    },
+    "ui_71e53937ef5a": {
+      "fr": "Libérer la quarantaine",
+      "en": "Libérer la quarantaine",
+      "translated": false,
+      "files": [
+        "StockScreens.kt"
+      ]
+    },
+    "ui_3c9521044de2": {
+      "fr": "Voir les mouvements du lot",
+      "en": "Voir les mouvements du lot",
+      "translated": false,
+      "files": [
+        "StockScreens.kt"
+      ]
+    },
+    "ui_3dc9e05aa29d": {
+      "fr": "Compter ce lot",
+      "en": "Compter ce lot",
+      "translated": false,
+      "files": [
+        "StockScreens.kt"
+      ]
+    },
+    "ui_c2cdcfea339c": {
+      "fr": "Quels lots utiliser en premier ?",
+      "en": "Quels lots utiliser en premier ?",
+      "translated": false,
+      "files": [
+        "StockScreens.kt"
+      ]
+    },
+    "ui_12750c35d29a": {
+      "fr": "Réceptions en attente de décision",
+      "en": "Réceptions en attente de décision",
+      "translated": false,
+      "files": [
+        "StockScreens.kt"
+      ]
+    },
+    "ui_156c4bbc7dcc": {
+      "fr": "Pertes confirmées et décisions",
+      "en": "Pertes confirmées et décisions",
+      "translated": false,
+      "files": [
+        "StockScreens.kt"
+      ]
+    },
+    "ui_0c424dd37d7e": {
+      "fr": "Demander un transfert",
+      "en": "Demander un transfert",
+      "translated": false,
+      "files": [
+        "StockScreens.kt"
+      ]
+    },
+    "ui_d920b4707f15": {
+      "fr": "Annuler avant expédition",
+      "en": "Annuler avant expédition",
+      "translated": false,
+      "files": [
+        "StockScreens.kt"
+      ]
+    },
+    "ui_1298f9be8b11": {
+      "fr": "Accepter / refuser",
+      "en": "Accepter / refuser",
+      "translated": false,
+      "files": [
+        "StockScreens.kt"
+      ]
+    },
+    "ui_f94cc22c09fc": {
+      "fr": "Expédier",
+      "en": "Expédier",
+      "translated": false,
+      "files": [
+        "StockScreens.kt"
+      ]
+    },
+    "ui_fac2362ce7c2": {
+      "fr": "Nouvel inventaire physique",
+      "en": "Nouvel inventaire physique",
+      "translated": false,
+      "files": [
+        "StockScreens.kt"
+      ]
+    },
+    "ui_a8fff25447a7": {
+      "fr": "Retour aux inventaires",
+      "en": "Retour aux inventaires",
+      "translated": false,
+      "files": [
+        "StockScreens.kt"
+      ]
+    },
+    "ui_379cd41d6bdf": {
+      "fr": "Recharger les lignes",
+      "en": "Recharger les lignes",
+      "translated": false,
+      "files": [
+        "StockScreens.kt"
+      ]
+    },
+    "ui_2933fe5888c5": {
+      "fr": "Mouvements plus anciens",
+      "en": "Mouvements plus anciens",
+      "translated": false,
+      "files": [
+        "StockScreens.kt"
+      ]
+    },
+    "ui_f548eda8d64f": {
+      "fr": "Chargement de la fiche…",
+      "en": "Loading record…",
+      "translated": true,
+      "files": [
+        "StockScreens.kt"
+      ]
+    },
+    "ui_0b2e2b73d498": {
+      "fr": "Aucun élément.",
+      "en": "No items.",
+      "translated": true,
+      "files": [
+        "StockScreens.kt"
+      ]
+    },
+    "ui_17cdf9fee203": {
+      "fr": "À qui achetez-vous ?",
+      "en": "À qui achetez-vous ?",
+      "translated": false,
+      "files": [
+        "SupplyJourney.kt"
+      ]
+    },
+    "ui_0c29024dfe18": {
+      "fr": "Tous les articles de cette saisie seront rattachés au même lot. Vous pouvez réutiliser ce lot pour un autre fournisseur.",
+      "en": "Tous les articles de cette saisie seront rattachés au même lot. Vous pouvez réutiliser ce lot pour un autre fournisseur.",
+      "translated": false,
+      "files": [
+        "SupplyJourney.kt"
+      ]
+    },
+    "ui_1c868d981569": {
+      "fr": "+ Créer un fournisseur",
+      "en": "+ Créer un fournisseur",
+      "translated": false,
+      "files": [
+        "SupplyJourney.kt"
+      ]
+    },
+    "ui_f9dfc32a801a": {
+      "fr": "Modifier ce fournisseur",
+      "en": "Modifier ce fournisseur",
+      "translated": false,
+      "files": [
+        "SupplyJourney.kt"
+      ]
+    },
+    "ui_29adf6bc90f3": {
+      "fr": "+ Ajouter un article",
+      "en": "+ Ajouter un article",
+      "translated": false,
+      "files": [
+        "SupplyJourney.kt"
+      ]
+    },
+    "ui_0e533d55df82": {
+      "fr": "+ Créer un produit",
+      "en": "+ Créer un produit",
+      "translated": false,
+      "files": [
+        "SupplyJourney.kt"
+      ]
+    },
+    "ui_2cfda753bed2": {
+      "fr": "+ Créer une variante de ce produit",
+      "en": "+ Créer une variante de ce produit",
+      "translated": false,
+      "files": [
+        "SupplyJourney.kt"
+      ]
+    },
+    "ui_e032ff50d13c": {
+      "fr": "Retirer ce conditionnement",
+      "en": "Retirer ce conditionnement",
+      "translated": false,
+      "files": [
+        "SupplyJourney.kt"
+      ]
+    },
+    "ui_bbfb75afd91c": {
+      "fr": "+ Ajouter un conditionnement",
+      "en": "+ Ajouter un conditionnement",
+      "translated": false,
+      "files": [
+        "SupplyJourney.kt"
+      ]
+    },
+    "ui_3f7a9e1fe253": {
+      "fr": "+ Même article, autre conditionnement",
+      "en": "+ Même article, autre conditionnement",
+      "translated": false,
+      "files": [
+        "SupplyJourney.kt"
+      ]
+    },
+    "ui_f86e57582619": {
+      "fr": "+ Ajouter un frais pour cet article",
+      "en": "+ Ajouter un frais pour cet article",
+      "translated": false,
+      "files": [
+        "SupplyJourney.kt"
+      ]
+    },
+    "ui_1d9259b5a5ef": {
+      "fr": "Terminer cet article",
+      "en": "Terminer cet article",
+      "translated": false,
+      "files": [
+        "SupplyJourney.kt"
+      ]
+    },
+    "ui_b9551634f4b5": {
+      "fr": "Les articles rejoignent le lot choisi, ou un nouveau lot numéroté automatiquement. Aucun stock n’est créé à cette étape.",
+      "en": "Les articles rejoignent le lot choisi, ou un nouveau lot numéroté automatiquement. Aucun stock n’est créé à cette étape.",
+      "translated": false,
+      "files": [
+        "SupplyJourney.kt"
+      ]
+    },
+    "ui_c73fa9ba0983": {
+      "fr": "Tout est reçu et conforme",
+      "en": "Tout est reçu et conforme",
+      "translated": false,
+      "files": [
+        "SupplyJourney.kt"
+      ]
+    },
+    "ui_79bdfcd63ef7": {
+      "fr": "Paiement au fournisseur",
+      "en": "Supplier payment",
+      "translated": true,
+      "files": [
+        "SupplyJourney.kt"
+      ]
+    },
+    "ui_7aa5e53d319a": {
+      "fr": "Aucun taux disponible. Actualisez les taux dans les réglages, ou demandez au propriétaire d’enregistrer un taux manuel.",
+      "en": "Aucun taux disponible. Actualisez les taux dans les réglages, ou demandez au propriétaire d’enregistrer un taux manuel.",
+      "translated": false,
+      "files": [
+        "SupplyJourney.kt"
+      ]
+    },
+    "ui_48e2ee2eec4f": {
+      "fr": "Ce taux est ancien. Actualisez-le avant de poursuivre.",
+      "en": "Ce taux est ancien. Actualisez-le avant de poursuivre.",
+      "translated": false,
+      "files": [
+        "SupplyJourney.kt"
+      ]
+    },
+    "ui_d2eb3d7ecad1": {
+      "fr": "Relire le dernier taux enregistré",
+      "en": "Relire le dernier taux enregistré",
+      "translated": false,
+      "files": [
+        "SupplyJourney.kt"
+      ]
+    },
+    "ui_98ca88bc3527": {
+      "fr": "Vous enregistrez un paiement déjà effectué. Aucun transfert bancaire ou Mobile Money n’est déclenché. Les frais saisis sont distincts du paiement fournisseur.",
+      "en": "Vous enregistrez un paiement déjà effectué. Aucun transfert bancaire ou Mobile Money n’est déclenché. Les frais saisis sont distincts du paiement fournisseur.",
+      "translated": false,
+      "files": [
+        "SupplyJourney.kt"
+      ]
+    },
+    "ui_40849d3ab378": {
+      "fr": "Vérifiez les articles, la réception et le paiement avant de confirmer.",
+      "en": "Vérifiez les articles, la réception et le paiement avant de confirmer.",
+      "translated": false,
+      "files": [
+        "SupplyJourney.kt"
+      ]
+    },
+    "ui_89bbd49fe643": {
+      "fr": "Revoir les articles",
+      "en": "Revoir les articles",
+      "translated": false,
+      "files": [
+        "SupplyJourney.kt"
+      ]
+    },
+    "ui_9aff6c5679b2": {
+      "fr": "Précédente",
+      "en": "Précédente",
+      "translated": false,
+      "files": [
+        "TransferDraft.kt"
+      ]
+    },
+    "ui_faf9a798db90": {
+      "fr": "Suivante",
+      "en": "Suivante",
+      "translated": false,
+      "files": [
+        "TransferDraft.kt"
+      ]
+    },
+    "ui_164b99277886": {
+      "fr": "Ajouter une ligne",
+      "en": "Add a line",
+      "translated": true,
+      "files": [
+        "TransferDraft.kt"
+      ]
+    },
+    "ui_6fd1f2ec19a2": {
+      "fr": "La demande n’est ni une vente ni une réception destination.",
+      "en": "La demande n’est ni une vente ni une réception destination.",
+      "translated": false,
+      "files": [
+        "TransferDraft.kt"
+      ]
+    }
+  }
+}

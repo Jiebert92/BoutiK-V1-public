@@ -1,0 +1,484 @@
+package cm.multicommerce.client
+
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteOpenHelper
+import org.json.JSONArray
+import org.json.JSONObject
+import java.math.BigDecimal
+import java.math.RoundingMode
+import java.security.MessageDigest
+import java.time.Instant
+import java.time.LocalDate
+import java.util.UUID
+
+// Experimental local adapter. Caller identity is NOT authenticated in this tranche.
+const val LIMIT = 1_000_000_000_000L
+fun checkRule(ok: Boolean, code: String) { require(ok) { code } }
+fun bounded(n: Long, positive: Boolean = false): Long {
+    checkRule(n in (if (positive) 1L else 0L)..LIMIT, "INVALID_INTEGER"); return n
+}
+fun nonblank(s: String): String { checkRule(s.trim().length in 1..500,"INVALID_TEXT"); return s.trim() }
+fun newId(): String = UUID.randomUUID().toString()
+fun lineAmount(q: Long, price: Long): Long = bounded(BigDecimal.valueOf(bounded(q,true))
+    .multiply(BigDecimal.valueOf(bounded(price))).divide(BigDecimal.valueOf(1000),0,RoundingMode.HALF_UP).longValueExact())
+fun parseQty(s: String): Long {
+    checkRule(s.length <= 64, "INPUT_TOO_LONG");checkRule(!s.contains('e', ignoreCase = true), "INVALID_QUANTITY");
+    return bounded(BigDecimal(s.trim().replace(',','.')).movePointRight(3).longValueExact(),true)
+}
+fun parseMoney(s: String): Long {
+    checkRule(s.length <= 64, "INPUT_TOO_LONG");
+    return bounded(s.trim().toLong())
+}
+fun qtyText(n: Long): String = BigDecimal.valueOf(n,3).stripTrailingZeros().toPlainString().replace('.',',')
+fun moneyText(n: Long): String = java.text.NumberFormat.getIntegerInstance(java.util.Locale.FRANCE).format(n)+" FCFA"
+fun json(vararg pairs: Pair<String,Any?>): JSONObject = JSONObject().also { o -> pairs.forEach { o.put(it.first,it.second ?: JSONObject.NULL) } }
+fun canonicalJson(value: Any?): String = when(value) {
+ null, JSONObject.NULL -> "null"
+ is JSONObject -> value.keys().asSequence().toList().sorted().joinToString(",","{","}") { key -> JSONObject.quote(key)+":"+canonicalJson(value.get(key)) }
+ is JSONArray -> (0 until value.length()).joinToString(",","[","]") { canonicalJson(value.get(it)) }
+ is String -> JSONObject.quote(value)
+ else -> value.toString()
+}
+fun JSONArray.objects(): List<JSONObject> = (0 until length()).map { getJSONObject(it) }
+data class LocalActor(val id: String,val role: String,val device: String,val store: String,val permissions: Set<String>)
+data class CartLine(val supply: String,val name: String,val unit: String,val qty: Long,val price: Long) {
+    fun toJson()=json("supply" to supply,"name" to name,"unit" to unit,"qty" to qty,"price" to price)
+}
+data class StockItem(val id: String,val name: String,val unit: String,val price: Long,val available: Long,val pending: Long,val expiry: String?,val quarantine: Long=0L)
+data class LocalSnapshot(val products: List<Map<String,String?>>,val stock: List<StockItem>,val invoices: List<JSONObject>,val audit: List<Map<String,String?>>,val cash: JSONObject?,val expected: JSONObject?,val draft: JSONObject?,val customers: List<Map<String,String?>>,val receivables: List<Map<String,String?>>,val paymentReceipts: List<JSONObject>)
+
+class CommerceDb(private val ctx: Context,name: String="commerce-risk-02.db"): SQLiteOpenHelper(ctx,name,null,3) {
+    override fun onConfigure(db: SQLiteDatabase) { db.setForeignKeyConstraintsEnabled(true) }
+    override fun onCreate(db: SQLiteDatabase) {
+        // Every schema statement, including each trigger, occupies exactly one line.
+        listOf("schema.sql","cash_schema.sql","accounts_schema.sql","inventory_schema.sql").forEach { file -> ctx.assets.open(file).bufferedReader().useLines { lines ->
+            lines.map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("--") && !it.startsWith("PRAGMA") }.forEach { db.execSQL(it) }
+        } }
+    }
+    override fun onUpgrade(db: SQLiteDatabase,oldVersion: Int,newVersion: Int) {
+        checkRule(oldVersion in 1..2 && newVersion==3,"MIGRATION_REQUIRED_NO_DESTRUCTIVE_FALLBACK")
+        val files=buildList { if(oldVersion<2)add("accounts_schema.sql");if(oldVersion<3)add("inventory_schema.sql") }
+        files.forEach { file -> ctx.assets.open(file).bufferedReader().useLines { lines ->
+            lines.map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("--") && !it.startsWith("PRAGMA") }.forEach { db.execSQL(it) }
+        } }
+
+    }
+}
+class LocalCommerce(context: Context,val actor: LocalActor,name: String="commerce-risk-02.db"): AutoCloseable {
+    private val contextForReads=context.applicationContext
+    private val helper=CommerceDb(context.applicationContext,name)
+    private val db get()=helper.writableDatabase
+    private fun auth(p: String) { nonblank(actor.id);nonblank(actor.device);nonblank(actor.store);checkRule(p in actor.permissions,"PERMISSION_DENIED") }
+    private fun rows(sql: String,vararg args: String): List<Map<String,String?>> = db.rawQuery(sql,args).use { c ->
+        buildList { while(c.moveToNext()) add(c.columnNames.indices.associate { c.getColumnName(it) to if(c.isNull(it)) null else c.getString(it) }) }
+    }
+    private fun one(sql: String,vararg args: String)=rows(sql,*args).firstOrNull()
+    private fun scalar(sql: String,vararg args: String): Long=rows(sql,*args).first().values.first()?.toLong() ?: 0L
+    private fun write(sql: String,vararg args: Any?)=db.execSQL(sql,args)
+    private fun log(op: String,at: String,obj: String,event: String,reason: String,before: JSONObject,after: JSONObject) {
+        write("INSERT INTO audit VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",newId(),op,actor.id,actor.role,actor.device,actor.store,at,obj,event,nonblank(reason),before.toString(),after.toString())
+    }
+    @Synchronized private fun command(permission: String,op: String,payload: Any,work: (String)->JSONObject): JSONObject {
+        auth(permission);nonblank(op)
+        val fingerprint=MessageDigest.getInstance("SHA-256").digest((permission+":"+canonicalJson(payload)).toByteArray(Charsets.UTF_8)).joinToString("") { "%02x".format(it) }
+        db.beginTransaction()
+        try {
+            val prior=one("SELECT * FROM operations WHERE id=?",op)
+            if(prior!=null) {
+                checkRule(prior["store"]==actor.store && prior["actor"]==actor.id && prior["device"]==actor.device,"OPERATION_SCOPE_CONFLICT")
+                checkRule(prior["fingerprint"]==fingerprint,"IDEMPOTENCY_CONFLICT")
+                db.setTransactionSuccessful();return JSONObject(prior.getValue("result")!!)
+            }
+            val at=Instant.now().toString();val result=work(at)
+            write("INSERT INTO operations VALUES(?,?,?,?,?,?,?)",op,actor.store,actor.id,actor.device,fingerprint,result.toString(),at)
+            db.setTransactionSuccessful();return result
+        } finally { db.endTransaction() }
+    }
+    @Synchronized fun addProduct(op: String,id: String,name: String,unit: String,price: Long): JSONObject {
+        listOf(id,name,unit).forEach(::nonblank);bounded(price)
+        return command("catalog.write",op,JSONArray(listOf(id,name,unit,price))) { at ->
+            write("INSERT INTO products VALUES(?,?,?,?)",id,name.trim(),unit.trim(),price)
+            json("product" to id).also { log(op,at,id,"PRODUCT_CREATED","Création du produit",json(),it) }
+        }
+    }
+    @Synchronized fun addSupply(op: String,id: String,lot: String,product: String,supplier: String,invoice: String,nativeQty: String,pack: String,ordered: Long,expiry: String?): JSONObject {
+        listOf(id,lot,product,supplier,invoice,nativeQty,pack).forEach(::nonblank);bounded(ordered,true);expiry?.let { LocalDate.parse(it) }
+        return command("buy.write",op,JSONArray(listOf(id,lot,product,supplier,invoice,nativeQty,pack,ordered,expiry))) { at ->
+            val prior=one("SELECT * FROM lots WHERE id=?",lot);checkRule(prior==null || prior["store"]==actor.store,"LOT_STORE_CONFLICT")
+            if(prior==null) write("INSERT INTO lots VALUES(?,?)",lot,actor.store)
+            write("INSERT INTO supplies VALUES(?,?,?,?,?,?,?,?,?)",id,lot,product,supplier,invoice,nativeQty,pack,ordered,expiry)
+            json("supply" to id).also { log(op,at,id,"SUPPLY_CREATED","Approvisionnement déclaré",json(),it) }
+        }
+    }
+    private fun supply(id: String): Map<String,String?> = one("SELECT s.*,p.name,p.unit,p.price FROM supplies s JOIN lots l ON l.id=s.lot JOIN products p ON p.id=s.product WHERE s.id=? AND l.store=?",id,actor.store) ?: error("SUPPLY_UNKNOWN_OR_FORBIDDEN")
+    private fun stock(id: String,bucket: String="AVAILABLE")=scalar("SELECT COALESCE(SUM(qty),0) FROM movements WHERE supply=? AND store=? AND bucket=?",id,actor.store,bucket)
+    @Synchronized fun receive(op: String,id: String,received: Long,accepted: Long,refused: Long,pending: Long,reason: String): JSONObject {
+        bounded(received,true);listOf(accepted,refused,pending).forEach { bounded(it) };nonblank(reason)
+        checkRule(received==Math.addExact(Math.addExact(accepted,refused),pending),"RECEIPT_PARTITION_INVALID")
+        return command("receive.validate",op,JSONArray(listOf(id,received,accepted,refused,pending,reason))) { at ->
+            val s=supply(id);val prior=scalar("SELECT COALESCE(SUM(received),0) FROM receipts WHERE supply=?",id)
+            checkRule(Math.addExact(prior,received)<=s.getValue("ordered")!!.toLong(),"OVER_RECEIPT")
+            val rid=newId();write("INSERT INTO receipts VALUES(?,?,?,?,?,?,?)",rid,op,id,received,accepted,refused,pending)
+            listOf("AVAILABLE" to accepted,"TO_DECIDE" to pending).filter { it.second>0 }.forEach { (bucket,q) ->
+                write("INSERT INTO movements VALUES(?,?,?,?,?,?,?)",newId(),op,actor.store,id,bucket,q,reason)
+            }
+            json("receipt" to rid,"accepted" to accepted,"pending" to pending).also { log(op,at,id,"RECEIPT_VALIDATED",reason,json(),it) }
+        }
+    }
+    @Synchronized fun resolvePending(op: String,id: String,accepted: Long,refused: Long,reason: String): JSONObject {
+        bounded(accepted);bounded(refused);nonblank(reason)
+        val quantity=bounded(Math.addExact(accepted,refused),true)
+        return command("receive.validate",op,JSONArray(listOf("RESOLVE_PENDING",id,accepted,refused,reason))) { at ->
+            val item=supply(id)
+            val before=stock(id,"TO_DECIDE")
+            checkRule(quantity<=before,"PENDING_QUANTITY_EXCEEDED")
+            if(accepted>0)checkRule(item["expiry"]==null || !LocalDate.parse(item["expiry"]).isBefore(LocalDate.now()),"EXPIRED_NOT_SELLABLE")
+            write("INSERT INTO movements VALUES(?,?,?,?,?,?,?)",newId(),op,actor.store,id,"TO_DECIDE",-quantity,reason)
+            if(accepted>0)write("INSERT INTO movements VALUES(?,?,?,?,?,?,?)",newId(),op,actor.store,id,"AVAILABLE",accepted,reason)
+            json("supply" to id,"accepted" to accepted,"refused" to refused,"pending" to (before-quantity)).also {
+                log(op,at,id,"PENDING_RESOLVED",reason,json("pending" to before),it)
+            }
+        }
+    }
+    @Synchronized fun countStock(op: String,id: String,expected: Long,counted: Long,reason: String): JSONObject {
+        bounded(expected);bounded(counted);nonblank(reason)
+        return command("stock.count",op,JSONArray(listOf("STOCK_COUNT",id,expected,counted,reason))) { at ->
+            val item=supply(id)
+            val current=stock(id)
+            checkRule(current==expected,"STOCK_CHANGED_RECOUNT_REQUIRED")
+            val delta=Math.subtractExact(counted,current)
+            if(delta>0)checkRule(item["expiry"]==null || !LocalDate.parse(item["expiry"]).isBefore(LocalDate.now()),"EXPIRED_NOT_SELLABLE")
+            if(delta!=0L)write("INSERT INTO movements VALUES(?,?,?,?,?,?,?)",newId(),op,actor.store,id,"AVAILABLE",delta,reason)
+            json("supply" to id,"before" to current,"counted" to counted,"difference" to delta).also {
+                log(op,at,id,"STOCK_COUNT_VALIDATED",reason,json("available" to current),it)
+            }
+        }
+    }
+    private fun movementRevision(id: String)=scalar("SELECT COALESCE(MAX(rowid),0) FROM movements WHERE store=? AND supply=?",actor.store,id)
+    private fun inventoryRow(id: String)=one("SELECT * FROM inventory_sessions WHERE id=? AND store=? AND actor=?",id,actor.store,actor.id) ?: error("INVENTORY_UNKNOWN_OR_FORBIDDEN")
+    @Synchronized fun inventories(): List<JSONObject> {
+        auth("stock.count");return rows("SELECT id,title,status,revision,created,updated FROM inventory_sessions WHERE store=? AND actor=? ORDER BY rowid DESC LIMIT 100",actor.store,actor.id).map { JSONObject(it) }
+    }
+    @Synchronized fun inventory(id: String): JSONObject {
+        auth("stock.count")
+        db.beginTransactionNonExclusive()
+        try {
+            val row=inventoryRow(id)
+            val lines=JSONArray(row.getValue("payload")!!)
+            var missing=0;var conflicts=0;var changed=0;var unchanged=0;var expiredSurplus=0
+            lines.objects().forEach { line ->
+                val sid=line.getString("supply");val current=stock(sid);val revision=movementRevision(sid)
+                val conflict=revision!=line.getLong("movementRevision") || current!=line.getLong("expected")
+                val counted=if(line.isNull("counted"))null else line.getLong("counted")
+                val delta=counted?.let { Math.subtractExact(it,line.getLong("expected")) }
+                val expiry=supply(sid)["expiry"]
+                val blocked=delta!=null && delta>0 && expiry!=null && LocalDate.parse(expiry).isBefore(LocalDate.now())
+                line.put("currentAvailable",current).put("currentMovementRevision",revision).put("stockChanged",conflict)
+                    .put("difference",delta ?: JSONObject.NULL).put("expiredSurplus",blocked)
+                if(counted==null)missing++ else if(delta==0L)unchanged++ else changed++
+                if(conflict)conflicts++
+                if(blocked)expiredSurplus++
+            }
+            val draft=row["status"]=="DRAFT"
+            val result=JSONObject(row).put("lines",lines).put("review",json(
+                "missing" to missing,"conflicts" to conflicts,"changed" to changed,"unchanged" to unchanged,
+                "expiredSurplus" to expiredSurplus,"ready" to (draft && lines.length()>0 && missing==0 && conflicts==0 && expiredSurplus==0)))
+            result.remove("payload");db.setTransactionSuccessful();return result
+        } finally { db.endTransaction() }
+    }
+    @Synchronized fun startInventory(op: String,id: String,title: String,ids: List<String>): JSONObject {
+        nonblank(id);nonblank(title);checkRule(ids.size in 1..100 && ids.distinct().size==ids.size,"INVENTORY_SCOPE_INVALID")
+        return command("stock.count",op,JSONArray(listOf("INVENTORY_START",id,title,JSONArray(ids)))) { at ->
+            val lines=ids.map { sid ->
+                val item=supply(sid)
+                json("supply" to sid,"name" to item["name"],"unit" to item["unit"],"expected" to stock(sid),"movementRevision" to movementRevision(sid),"counted" to JSONObject.NULL,"reason" to "")
+            }
+            write("INSERT INTO inventory_sessions VALUES(?,?,?,?,?,?,?,?,?,?)",id,actor.store,actor.id,title,"DRAFT",JSONArray(lines).toString(),0L,at,at,null)
+            json("inventory" to id).also { log(op,at,id,"INVENTORY_STARTED",title,json(),json("lines" to ids.size)) }
+        }
+    }
+    @Synchronized fun saveInventoryLine(op: String,id: String,revision: Long,sid: String,counted: Long,reason: String): JSONObject {
+        bounded(counted);bounded(revision);nonblank(reason)
+        return command("stock.count",op,JSONArray(listOf("INVENTORY_LINE",id,revision,sid,counted,reason))) { at ->
+            val row=inventoryRow(id);checkRule(row["status"]=="DRAFT","INVENTORY_CLOSED")
+            checkRule(row.getValue("revision")!!.toLong()==revision,"INVENTORY_DRAFT_CHANGED")
+            val lines=JSONArray(row.getValue("payload")!!);val line=lines.objects().firstOrNull { it.getString("supply")==sid } ?: error("INVENTORY_LINE_UNKNOWN")
+            val before=json("counted" to line.opt("counted"),"reason" to line.optString("reason"))
+            line.put("counted",counted).put("reason",reason)
+            write("UPDATE inventory_sessions SET payload=?,revision=revision+1,updated=? WHERE id=?",lines.toString(),at,id)
+            json("inventory" to id,"revision" to (revision+1)).also { log(op,at,id,"INVENTORY_LINE_SAVED",reason,before,json("supply" to sid,"counted" to counted)) }
+        }
+    }
+    @Synchronized fun refreshInventoryLine(op: String,id: String,revision: Long,sid: String): JSONObject {
+        bounded(revision)
+        return command("stock.count",op,JSONArray(listOf("INVENTORY_REFRESH",id,revision,sid))) { at ->
+            val row=inventoryRow(id);checkRule(row["status"]=="DRAFT","INVENTORY_CLOSED")
+            checkRule(row.getValue("revision")!!.toLong()==revision,"INVENTORY_DRAFT_CHANGED")
+            supply(sid);val lines=JSONArray(row.getValue("payload")!!)
+            val line=lines.objects().firstOrNull { it.getString("supply")==sid } ?: error("INVENTORY_LINE_UNKNOWN")
+            val before=JSONObject(line.toString())
+            line.put("expected",stock(sid)).put("movementRevision",movementRevision(sid)).put("counted",JSONObject.NULL).put("reason","")
+            write("UPDATE inventory_sessions SET payload=?,revision=revision+1,updated=? WHERE id=?",lines.toString(),at,id)
+            json("inventory" to id).also { log(op,at,id,"INVENTORY_LINE_REFRESHED","Nouveau relevé ; recomptage requis",before,line) }
+        }
+    }
+    @Synchronized fun finishInventory(op: String,id: String,revision: Long,cancel: Boolean,reason: String): JSONObject {
+        bounded(revision);nonblank(reason)
+        return command("stock.count",op,JSONArray(listOf("INVENTORY_FINISH",id,revision,cancel,reason))) { at ->
+            val row=inventoryRow(id);checkRule(row["status"]=="DRAFT","INVENTORY_CLOSED")
+            checkRule(row.getValue("revision")!!.toLong()==revision,"INVENTORY_DRAFT_CHANGED")
+            val lines=JSONArray(row.getValue("payload")!!).objects()
+            if(!cancel) {
+                checkRule(lines.isNotEmpty(),"INVENTORY_SCOPE_INVALID")
+                lines.forEach { line ->
+                    checkRule(!line.isNull("counted"),"INVENTORY_INCOMPLETE")
+                    val sid=line.getString("supply");val item=supply(sid);val counted=bounded(line.getLong("counted"));nonblank(line.getString("reason"))
+                    checkRule(movementRevision(sid)==line.getLong("movementRevision") && stock(sid)==line.getLong("expected"),"INVENTORY_STOCK_CHANGED")
+                    if(counted>line.getLong("expected"))checkRule(item["expiry"]==null || !LocalDate.parse(item["expiry"]).isBefore(LocalDate.now()),"EXPIRED_NOT_SELLABLE")
+                }
+                lines.forEach { line ->
+                    val sid=line.getString("supply");val delta=Math.subtractExact(line.getLong("counted"),line.getLong("expected"))
+                    if(delta!=0L)write("INSERT INTO movements VALUES(?,?,?,?,?,?,?)",newId(),op,actor.store,sid,"AVAILABLE",delta,line.getString("reason"))
+                }
+            }
+            val status=if(cancel)"CANCELLED" else "VALIDATED"
+            write("UPDATE inventory_sessions SET status=?,revision=revision+1,updated=?,closed_op=? WHERE id=?",status,at,op,id)
+            json("inventory" to id,"status" to status,"lines" to lines.size).also { log(op,at,id,if(cancel)"INVENTORY_CANCELLED" else "INVENTORY_VALIDATED",reason,json("status" to "DRAFT"),it) }
+        }
+    }
+    @Synchronized fun quarantineStock(op: String,id: String,quantity: Long,release: Boolean,reason: String): JSONObject {
+        bounded(quantity,true);nonblank(reason)
+        return command(if(release)"stock.release" else "stock.hold",op,JSONArray(listOf("QUARANTINE",id,quantity,release,reason))) { at ->
+            val item=supply(id)
+            val source=if(release)"QUARANTINE" else "AVAILABLE"
+            val target=if(release)"AVAILABLE" else "QUARANTINE"
+            val before=stock(id,source)
+            checkRule(quantity<=before,"INSUFFICIENT_SOURCE_STOCK")
+            if(release)checkRule(item["expiry"]==null || !LocalDate.parse(item["expiry"]).isBefore(LocalDate.now()),"EXPIRED_NOT_SELLABLE")
+            bounded(Math.addExact(stock(id,target),quantity))
+            write("INSERT INTO movements VALUES(?,?,?,?,?,?,?)",newId(),op,actor.store,id,source,-quantity,reason)
+            write("INSERT INTO movements VALUES(?,?,?,?,?,?,?)",newId(),op,actor.store,id,target,quantity,reason)
+            json("supply" to id,"available" to stock(id),"quarantine" to stock(id,"QUARANTINE")).also {
+                log(op,at,id,if(release)"QUARANTINE_RELEASED" else "STOCK_QUARANTINED",reason,json("source" to source,"quantity" to before),it)
+            }
+        }
+    }
+    private val readQueries by lazy { JSONObject(contextForReads.assets.open("read_queries.json").bufferedReader().use { it.readText() }) }
+    @Synchronized fun stockHistory(id: String,before: Long=Long.MAX_VALUE,limit: Int=30): JSONObject {
+        auth("stock.read");auth("audit.read");nonblank(id)
+        checkRule(before>0 && limit in 1..100,"INVALID_PAGE")
+        db.beginTransactionNonExclusive()
+        try {
+            val item=supply(id)
+            val found=rows(readQueries.getString("history"),actor.store,id,before.toString(),(limit+1).toString())
+            val visible=found.take(limit)
+            val result=json("supply" to id,"name" to item["name"],"unit" to item["unit"],
+                "available" to stock(id),"pending" to stock(id,"TO_DECIDE"),"quarantine" to stock(id,"QUARANTINE"),
+                "entries" to JSONArray(visible.map { JSONObject(it) }),
+                "next" to if(found.size>limit)visible.last().getValue("cursor")!!.toLong() else 0L)
+            db.setTransactionSuccessful();return result
+        } finally { db.endTransaction() }
+    }
+    @Synchronized fun activityReport(start: String="",end: String=""): JSONObject {
+        auth("sale.read");auth("accounts.read");auth("cash.read")
+        checkRule(start.length<=10 && end.length<=10,"INVALID_DATE_RANGE")
+        val first=start.takeIf { it.isNotBlank() }?.let { LocalDate.parse(it) }
+        val last=end.takeIf { it.isNotBlank() }?.let { LocalDate.parse(it) }
+        checkRule(first==null || last==null || !first.isAfter(last),"INVALID_DATE_RANGE")
+        db.beginTransactionNonExclusive()
+        try {
+            val args=arrayOf(actor.store,start,start,end,end)
+            val sales=rows(readQueries.getString("sales"),*args).first()
+            val payments=rows(readQueries.getString("payments"),*args)
+            val due=rows(readQueries.getString("due"),actor.store).first()
+            val result=json("start" to start,"end" to end,"generatedAt" to Instant.now().toString(),
+                "salesCount" to sales.getValue("count")!!.toLong(),"salesTotal" to sales.getValue("total")!!.toLong(),
+                "payments" to JSONArray(payments.map { JSONObject(it) }),
+                "dueNow" to due.getValue("amount")!!.toLong(),"dueSalesNow" to due.getValue("count")!!.toLong())
+            db.setTransactionSuccessful();return result
+        } finally { db.endTransaction() }
+    }
+    private fun activeCash()=one("SELECT s.* FROM cash_sessions s WHERE s.store=? AND s.actor=? AND s.device=? AND NOT EXISTS(SELECT 1 FROM cash_closures c WHERE c.session=s.id)",actor.store,actor.id,actor.device)
+    private fun expected(s: Map<String,String?>): JSONObject {
+        val o=json("CASH" to s.getValue("opening")!!.toLong(),"MOBILE_MONEY" to 0L,"CARD" to 0L)
+        rows("SELECT method,SUM(amount) value FROM cash_entries WHERE session=? GROUP BY method",s.getValue("id")!!).forEach { r -> val m=r.getValue("method")!!;o.put(m,Math.addExact(o.getLong(m),r.getValue("value")!!.toLong())) };return o
+    }
+    @Synchronized fun openCash(op: String,opening: Long): JSONObject {
+        bounded(opening)
+        return command("cash.open",op,JSONArray(listOf(opening))) { at ->
+            checkRule(activeCash()==null,"CASH_ALREADY_OPEN");val id=newId()
+            write("INSERT INTO cash_sessions VALUES(?,?,?,?,?,?,?)",id,actor.store,actor.id,actor.device,opening,op,at)
+            json("session" to id).also { log(op,at,id,"CASH_OPENED","Fonds initial déclaré",json(),json("opening" to opening)) }
+        }
+    }
+    @Synchronized fun closeCash(op: String,id: String,cash: Long,mobile: Long,card: Long,reason: String): JSONObject {
+        listOf(cash,mobile,card).forEach { bounded(it) };checkRule(reason.length<=500,"INVALID_TEXT")
+        return command("cash.close",op,JSONArray(listOf(id,cash,mobile,card,reason))) { at ->
+            auth("cash.read");val s=activeCash() ?: error("CASH_NOT_OPEN");checkRule(s["id"]==id,"CASH_NOT_OPEN")
+            val e=expected(s);val counted=json("CASH" to cash,"MOBILE_MONEY" to mobile,"CARD" to card);val diff=json()
+            var mismatch=false
+            listOf("CASH","MOBILE_MONEY","CARD").forEach { m -> val d=counted.getLong(m)-e.getLong(m);diff.put(m,d);if(d!=0L)mismatch=true }
+            if(mismatch) nonblank(reason)
+            write("INSERT INTO cash_closures VALUES(?,?,?,?,?,?,?,?)",newId(),id,op,e.toString(),counted.toString(),diff.toString(),reason,at)
+            json("session" to id,"expected" to e,"counted" to counted,"differences" to diff,"alert_required" to mismatch).also { log(op,at,id,"CASH_CLOSED",reason.ifBlank { "Clôture sans écart" },e,it) }
+        }
+    }
+    @Synchronized fun sale(op: String,lines: List<CartLine>,payments: List<Pair<String,Long>>,failAfterStock: Boolean=false,customerId: String?=null): JSONObject {
+        checkRule(lines.size in 1..200,"CART_EMPTY_OR_TOO_LARGE");checkRule(payments.size<=20,"INVALID_PAYMENTS")
+        val payload=json("lines" to JSONArray(lines.map { it.toJson() }),"payments" to JSONArray(payments.map { json("method" to it.first,"amount" to it.second) }))
+        if(customerId!=null)payload.put("customer",customerId)
+        return command("sale.validate",op,payload) { at ->
+            auth("cash.use");val session=activeCash() ?: error("CASH_SESSION_REQUIRED")
+            val grouped=lines.groupBy { it.supply to it.price }.map { (key,values) -> values.first().copy(qty=values.fold(0L) { acc,l -> bounded(Math.addExact(acc,bounded(l.qty,true)),true) }) }
+            val need=mutableMapOf<String,Long>();val snapshotLines=JSONArray();var total=0L
+            grouped.forEach { l ->
+                bounded(l.price);val s=supply(l.supply);val expiry=s["expiry"]
+                checkRule(expiry==null || !LocalDate.parse(expiry).isBefore(LocalDate.now()),"EXPIRED_NOT_SELLABLE")
+                need[l.supply]=bounded(Math.addExact(need[l.supply] ?: 0L,l.qty),true)
+                val value=lineAmount(l.qty,l.price);total=bounded(Math.addExact(total,value))
+                snapshotLines.put(json("supply" to l.supply,"name" to s["name"],"unit" to s["unit"],"qty" to l.qty,"price" to l.price,"amount" to value))
+            }
+            checkRule(total>0,"ZERO_TOTAL_NOT_SUPPORTED")
+            need.forEach { (id,q) -> checkRule(stock(id)>=q,"INSUFFICIENT_AVAILABLE_STOCK") }
+            val paid=payments.fold(0L) { acc,p -> checkRule(p.first in listOf("CASH","MOBILE_MONEY","CARD"),"PAYMENT_METHOD_INVALID");bounded(Math.addExact(acc,bounded(p.second,true))) }
+            checkRule(paid<=total,"OVERPAYMENT")
+            val due=total-paid
+            val customer=customerId?.let { customer(it) }
+            if(due>0) {
+                checkRule(customer!=null,"CREDIT_REQUIRES_IDENTIFIED_CUSTOMER");auth("credit.allow")
+                val balance=balance(customerId!!)
+                checkRule(Math.addExact(balance,due)<=customer!!.getValue("credit_limit")!!.toLong(),"CREDIT_LIMIT_EXCEEDED")
+            }
+            val saleId=newId();val invoice="FAC-"+newId().uppercase()
+            write("INSERT INTO sales VALUES(?,?,?,?,?)",saleId,op,actor.store,customerId,total)
+            grouped.forEach { l ->
+                write("INSERT INTO sale_lines VALUES(?,?,?,?,?,?)",newId(),saleId,l.supply,l.qty,l.price,lineAmount(l.qty,l.price))
+                write("INSERT INTO movements VALUES(?,?,?,?,?,?,?)",newId(),op,actor.store,l.supply,"AVAILABLE",-l.qty,"Vente validée")
+            }
+            if(failAfterStock) error("TEST_FAILURE_AFTER_STOCK")
+            val snap=json("invoice" to invoice,"sale" to saleId,"store" to actor.store,"at" to at,"customer_id" to customerId,"customer" to (customer?.getValue("name") ?: ("Client anonyme · "+saleId)),"lines" to snapshotLines,"total" to total,"paid" to paid,"due" to due,"fiscal" to false)
+            write("INSERT INTO invoices VALUES(?,?,?)",invoice,saleId,snap.toString())
+            payments.forEach { pay ->
+                val pid=newId();write("INSERT INTO payments VALUES(?,?,?,?,?)",pid,op,saleId,pay.first,pay.second)
+                write("INSERT INTO cash_entries VALUES(?,?,?,?,?,?)",newId(),session.getValue("id"),pid,pay.first,pay.second,op)
+            }
+            if(customerId!=null) {
+                write("INSERT INTO account_entries VALUES(?,?,?,?,?)",newId(),op,customerId,saleId,total)
+                if(paid>0)write("INSERT INTO account_entries VALUES(?,?,?,?,?)",newId(),op,customerId,saleId,-paid)
+            }
+            // Draft consumption and business commit are one transaction.
+            write("DELETE FROM draft_context WHERE id=? AND actor=? AND store=?",op,actor.id,actor.store)
+            write("DELETE FROM drafts WHERE id=? AND actor=? AND store=?",op,actor.id,actor.store)
+            json("sale" to saleId,"invoice" to invoice,"total" to total,"paid" to paid,"due" to due).also { log(op,at,saleId,"SALE_VALIDATED","Vente validée",json(),it) }
+        }
+    }
+    @Synchronized fun saveDraft(op: String,lines: List<CartLine>,customerId: String?=null) {
+        auth("sale.draft");checkRule(lines.size<=200,"CART_TOO_LARGE");nonblank(op)
+        // Validate before replacing an existing valid draft.
+        lines.forEach { line -> nonblank(line.supply);nonblank(line.name);nonblank(line.unit);bounded(line.qty,true);bounded(line.price);lineAmount(line.qty,line.price) }
+        db.beginTransaction();try {
+            customerId?.let { customer(it) }
+            val prior=one("SELECT actor,store FROM drafts WHERE id=?",op)
+            checkRule(prior==null || (prior["actor"]==actor.id && prior["store"]==actor.store),"DRAFT_SCOPE_CONFLICT")
+            if(one("SELECT id FROM operations WHERE id=?",op)==null) {
+                write("DELETE FROM draft_context WHERE actor=? AND store=?",actor.id,actor.store)
+                write("DELETE FROM drafts WHERE actor=? AND store=?",actor.id,actor.store)
+                if(lines.isNotEmpty()) {
+                    write("INSERT INTO drafts VALUES(?,?,?,?,?)",op,actor.store,actor.id,JSONArray(lines.map { it.toJson() }).toString(),Instant.now().toString())
+                    write("INSERT INTO draft_context VALUES(?,?,?,?)",op,actor.store,actor.id,customerId)
+                }
+            }
+            db.setTransactionSuccessful()
+        } finally { db.endTransaction() }
+    }
+    @Synchronized fun snapshot(): LocalSnapshot {
+        auth("stock.read");auth("sale.read");auth("audit.read");auth("cash.read");auth("accounts.read")
+        val items=rows("SELECT s.id,p.name,p.unit,p.price,s.expiry FROM supplies s JOIN lots l ON l.id=s.lot JOIN products p ON p.id=s.product WHERE l.store=? ORDER BY p.name,s.id",actor.store).map { r ->
+            val id=r.getValue("id")!!;StockItem(id,r.getValue("name")!!,r.getValue("unit")!!,r.getValue("price")!!.toLong(),stock(id),stock(id,"TO_DECIDE"),r["expiry"],stock(id,"QUARANTINE"))
+        }
+        val cash=activeCash();val draft=one("SELECT d.*,dc.customer FROM drafts d LEFT JOIN draft_context dc ON dc.id=d.id AND dc.store=d.store AND dc.actor=d.actor WHERE d.store=? AND d.actor=? ORDER BY d.at DESC LIMIT 1",actor.store,actor.id)
+        return LocalSnapshot(rows("SELECT * FROM products ORDER BY name"),items,
+            rows("SELECT i.snapshot FROM invoices i JOIN sales s ON s.id=i.sale JOIN operations o ON o.id=s.op WHERE s.store=? ORDER BY o.at DESC LIMIT 100",actor.store).map { JSONObject(it.getValue("snapshot")!!) },
+            rows("SELECT * FROM audit WHERE store=? ORDER BY at DESC LIMIT 100",actor.store),cash?.let { JSONObject(it) },cash?.let { expected(it) },draft?.let { JSONObject(it) },
+            rows("SELECT c.* FROM customers c JOIN customer_stores cs ON cs.customer=c.id WHERE cs.store=? ORDER BY c.name",actor.store).map { c -> c + ("balance" to balance(c.getValue("id")!!).toString()) },
+            rows("SELECT s.id,s.customer,s.total,i.id invoice,c.name,COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.sale=s.id),0) paid FROM sales s JOIN invoices i ON i.sale=s.id LEFT JOIN customers c ON c.id=s.customer WHERE s.store=? AND s.total>COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.sale=s.id),0) ORDER BY s.rowid",actor.store),
+            rows("SELECT pr.snapshot FROM payment_receipts pr JOIN payments p ON p.id=pr.payment JOIN sales s ON s.id=p.sale WHERE s.store=? ORDER BY pr.rowid DESC LIMIT 100",actor.store).map { JSONObject(it.getValue("snapshot")!!) })
+    }
+    private fun customer(id: String): Map<String,String?> = one("SELECT c.* FROM customers c JOIN customer_stores cs ON cs.customer=c.id WHERE c.id=? AND cs.store=?",id,actor.store) ?: error("CUSTOMER_UNKNOWN_OR_FORBIDDEN")
+    private fun balance(id: String): Long = scalar("SELECT COALESCE(SUM(ae.amount),0) FROM account_entries ae JOIN sales s ON s.id=ae.sale WHERE ae.customer=? AND s.store=?",id,actor.store)
+    @Synchronized fun addCustomer(op: String,id: String,name: String,creditLimit: Long): JSONObject {
+        nonblank(id);nonblank(name);bounded(creditLimit)
+        return command("customers.write",op,JSONArray(listOf(id,name,creditLimit))) { at ->
+            write("INSERT INTO customers VALUES(?,?,?)",id,name.trim(),creditLimit)
+            write("INSERT INTO customer_stores VALUES(?,?)",id,actor.store)
+            json("customer" to id).also { log(op,at,id,"CUSTOMER_CREATED","Création client",json(),json("credit_limit" to creditLimit)) }
+        }
+    }
+    @Synchronized fun settle(op: String,saleId: String,method: String,amount: Long,reason: String,failAfterPayment: Boolean=false): JSONObject {
+        bounded(amount,true);nonblank(reason);checkRule(method in listOf("CASH","MOBILE_MONEY","CARD"),"PAYMENT_METHOD_INVALID")
+        return command("payment.receive",op,JSONArray(listOf(saleId,method,amount,reason))) { at ->
+            auth("cash.use");val cash=activeCash() ?: error("CASH_SESSION_REQUIRED")
+            val sale=one("SELECT * FROM sales WHERE id=? AND store=?",saleId,actor.store) ?: error("SALE_UNKNOWN_OR_FORBIDDEN")
+            val paid=scalar("SELECT COALESCE(SUM(amount),0) FROM payments WHERE sale=?",saleId)
+            val total=sale.getValue("total")!!.toLong();checkRule(amount<=total-paid,"OVERPAYMENT")
+            val pid=newId();val receipt="REG-"+newId().uppercase()
+            write("INSERT INTO payments VALUES(?,?,?,?,?)",pid,op,saleId,method,amount)
+            write("INSERT INTO cash_entries VALUES(?,?,?,?,?,?)",newId(),cash.getValue("id"),pid,method,amount,op)
+            sale["customer"]?.let { cid -> write("INSERT INTO account_entries VALUES(?,?,?,?,?)",newId(),op,cid,saleId,-amount) }
+            if(failAfterPayment)error("TEST_FAILURE_AFTER_PAYMENT")
+            val snapshot=json("id" to receipt,"sale" to saleId,"store" to actor.store,"at" to at,"amount" to amount,"method" to method,"paid_total" to paid+amount,"due" to total-paid-amount)
+            write("INSERT INTO payment_receipts VALUES(?,?,?)",receipt,pid,snapshot.toString())
+            snapshot.also { log(op,at,saleId,"PAYMENT_RECEIVED",reason,json("paid" to paid),it) }
+        }
+    }
+    @Synchronized fun statement(customerId: String): JSONObject {
+        auth("accounts.read");customer(customerId)
+        db.beginTransaction();try {
+            var running=0L;val entries=JSONArray()
+            rows("SELECT ae.*,o.at,o.device FROM account_entries ae JOIN sales s ON s.id=ae.sale JOIN operations o ON o.id=ae.op WHERE ae.customer=? AND s.store=? ORDER BY o.at,ae.rowid",customerId,actor.store).forEach { row ->
+                val before=running;running=Math.addExact(running,row.getValue("amount")!!.toLong())
+                entries.put(json("at" to row["at"],"sale" to row["sale"],"operation" to row["op"],"amount" to row["amount"]!!.toLong(),"before" to before,"after" to running))
+            }
+            val result=json("customer" to customerId,"opening" to 0L,"entries" to entries,"closing" to running)
+            db.setTransactionSuccessful();return result
+        } finally { db.endTransaction() }
+    }
+    private val browseQueries by lazy { JSONObject(contextForReads.assets.open("browse_queries.json").bufferedReader().use { it.readText() }) }
+    private fun validateBrowse(query: String,start: String,end: String,before: Long,limit: Int) {
+        checkRule(query.length<=200,"SEARCH_TOO_LONG");checkRule(before>0 && limit in 1..100,"INVALID_PAGE")
+        checkRule(start.length<=10 && end.length<=10,"INVALID_DATE_RANGE")
+        val first=start.takeIf { it.isNotBlank() }?.let { LocalDate.parse(it) }
+        val last=end.takeIf { it.isNotBlank() }?.let { LocalDate.parse(it) }
+        checkRule(first==null || last==null || !first.isAfter(last),"INVALID_DATE_RANGE")
+    }
+    @Synchronized fun browseInvoices(query: String="",start: String="",end: String="",status: String="ALL",before: Long=Long.MAX_VALUE,limit: Int=30): JSONObject {
+        auth("sale.read");validateBrowse(query,start,end,before,limit);checkRule(status in listOf("ALL","DUE","PAID"),"INVALID_INVOICE_FILTER")
+        db.beginTransactionNonExclusive()
+        try {
+            val found=rows(browseQueries.getString("invoices"),actor.store,before.toString(),query,query,query,start,start,end,end,status,status,status,(limit+1).toString())
+            val visible=found.take(limit)
+            val entries=visible.map { row ->
+                json("invoice" to JSONObject(row.getValue("payload")!!),"cursor" to row.getValue("cursor")!!.toLong(),
+                    "paid" to row.getValue("paid")!!.toLong(),"due" to Math.subtractExact(row.getValue("total")!!.toLong(),row.getValue("paid")!!.toLong()))
+            }
+            val result=json("entries" to JSONArray(entries),"next" to if(found.size>limit)visible.last().getValue("cursor")!!.toLong() else 0L,
+                "query" to query,"start" to start,"end" to end,"status" to status)
+            db.setTransactionSuccessful();return result
+        } finally { db.endTransaction() }
+    }
+    @Synchronized fun browseAudit(query: String="",start: String="",end: String="",before: Long=Long.MAX_VALUE,limit: Int=30): JSONObject {
+        auth("audit.read");validateBrowse(query,start,end,before,limit)
+        val found=rows(browseQueries.getString("audit"),actor.store,before.toString(),query,query,query,query,query,query,start,start,end,end,(limit+1).toString())
+        val visible=found.take(limit)
+        return json("entries" to JSONArray(visible.map { JSONObject(it) }),"next" to if(found.size>limit)visible.last().getValue("cursor")!!.toLong() else 0L,
+            "query" to query,"start" to start,"end" to end)
+    }
+    @Synchronized fun invoiceStatus(saleId: String): JSONObject {
+        auth("sale.read")
+        val sale=one("SELECT s.total,COALESCE((SELECT SUM(p.amount) FROM payments p WHERE p.sale=s.id),0) paid FROM sales s WHERE s.id=? AND s.store=?",saleId,actor.store) ?: error("SALE_UNKNOWN_OR_FORBIDDEN")
+        val total=sale.getValue("total")!!.toLong();val paid=sale.getValue("paid")!!.toLong()
+        return json("total" to total,"paid" to paid,"due" to total-paid)
+    }
+    override fun close()=helper.close()
+}

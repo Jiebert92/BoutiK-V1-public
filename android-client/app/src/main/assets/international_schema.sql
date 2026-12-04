@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS party_international(store TEXT NOT NULL,kind TEXT NOT NULL,party TEXT NOT NULL,country TEXT NOT NULL,currency TEXT NOT NULL,PRIMARY KEY(store,kind,party));
+CREATE TABLE IF NOT EXISTS purchase_fx(supply TEXT PRIMARY KEY,store TEXT NOT NULL,source_currency TEXT NOT NULL,target_currency TEXT NOT NULL,original_amount TEXT NOT NULL,rate TEXT NOT NULL,rate_date TEXT NOT NULL,provider TEXT NOT NULL,received_on TEXT NOT NULL,operation TEXT NOT NULL);
+CREATE TRIGGER IF NOT EXISTS purchase_fx_no_update BEFORE UPDATE ON purchase_fx BEGIN SELECT RAISE(ABORT,'IMMUTABLE_FX'); END;
+CREATE TRIGGER IF NOT EXISTS purchase_fx_no_delete BEFORE DELETE ON purchase_fx BEGIN SELECT RAISE(ABORT,'IMMUTABLE_FX'); END;

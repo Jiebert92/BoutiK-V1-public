@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Exports (rapports PDF/CSV, modèle de catalogue) partagés via FileProvider. -->
+    <cache-path name="exports" path="exports/" />
+    <!-- VF-5 : photos des produits, justificatifs et documents (fichiers de
+         l'application), partagées une par une depuis les fiches. -->
+    <files-path name="photos" path="photos/" />
+    <!-- VF-5 : logo des établissements, affichable depuis sa fiche. -->
+    <files-path name="store-logos" path="store-logos/" />
+    <!-- VF-5 : capture temporaire de l'appareil photo, consommée puis supprimée. -->
+    <cache-path name="camera" path="camera/" />
+</paths>

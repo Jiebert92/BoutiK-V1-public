@@ -1,0 +1,33 @@
+test_all_new_literal_sql_prepares (test_sector_schema.SectorSchemaTests.test_all_new_literal_sql_prepares) ... ok
+test_batch_is_distinct_from_supply_lot (test_sector_schema.SectorSchemaTests.test_batch_is_distinct_from_supply_lot) ... ok
+test_closed_session_cannot_reopen (test_sector_schema.SectorSchemaTests.test_closed_session_cannot_reopen) ... ok
+test_consumption_cannot_duplicate (test_sector_schema.SectorSchemaTests.test_consumption_cannot_duplicate) ... ok
+test_container_compartments_independent (test_sector_schema.SectorSchemaTests.test_container_compartments_independent) ... ok
+test_container_negative_denied (test_sector_schema.SectorSchemaTests.test_container_negative_denied) ... ok
+test_container_store_independent (test_sector_schema.SectorSchemaTests.test_container_store_independent) ... ok
+test_food_cross_store_denied (test_sector_schema.SectorSchemaTests.test_food_cross_store_denied) ... ok
+test_food_immutable (test_sector_schema.SectorSchemaTests.test_food_immutable) ... ok
+test_identity_immutable (test_sector_schema.SectorSchemaTests.test_identity_immutable) ... ok
+test_imei_unique_across_stores (test_sector_schema.SectorSchemaTests.test_imei_unique_across_stores) ... ok
+test_multiple_sessions_without_floor_allowed (test_sector_schema.SectorSchemaTests.test_multiple_sessions_without_floor_allowed) ... ok
+test_na_can_be_explicit_for_multiple_units (test_sector_schema.SectorSchemaTests.test_na_can_be_explicit_for_multiple_units) ... ok
+test_one_open_session_per_table (test_sector_schema.SectorSchemaTests.test_one_open_session_per_table) ... ok
+test_order_cross_store_denied (test_sector_schema.SectorSchemaTests.test_order_cross_store_denied) ... ok
+test_order_on_closed_session_denied (test_sector_schema.SectorSchemaTests.test_order_on_closed_session_denied) ... ok
+test_order_price_immutable (test_sector_schema.SectorSchemaTests.test_order_price_immutable) ... ok
+test_order_wrong_supply_store_denied (test_sector_schema.SectorSchemaTests.test_order_wrong_supply_store_denied) ... ok
+test_paid_order_immutable (test_sector_schema.SectorSchemaTests.test_paid_order_immutable) ... ok
+test_serial_unique (test_sector_schema.SectorSchemaTests.test_serial_unique) ... ok
+test_serving_does_not_make_invoice (test_sector_schema.SectorSchemaTests.test_serving_does_not_make_invoice) ... ok
+test_split_cannot_cross_store (test_sector_schema.SectorSchemaTests.test_split_cannot_cross_store) ... ok
+test_split_cannot_reference_itself (test_sector_schema.SectorSchemaTests.test_split_cannot_reference_itself) ... ok
+test_stale_session_revision_denied (test_sector_schema.SectorSchemaTests.test_stale_session_revision_denied) ... ok
+test_transferred_unit_preserves_identity_without_duplicate_imei (test_sector_schema.SectorSchemaTests.test_transferred_unit_preserves_identity_without_duplicate_imei) ... ok
+test_unit_alias_cannot_replace_original (test_sector_schema.SectorSchemaTests.test_unit_alias_cannot_replace_original) ... ok
+test_unit_alias_scope_denied (test_sector_schema.SectorSchemaTests.test_unit_alias_scope_denied) ... ok
+test_unit_cross_store_denied (test_sector_schema.SectorSchemaTests.test_unit_cross_store_denied) ... ok
+
+----------------------------------------------------------------------
+Ran 28 tests in 30.114s
+
+OK

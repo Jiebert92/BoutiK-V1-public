@@ -1,0 +1,1049 @@
+--- a/.github/workflows/android-native.yml
++++ b/.github/workflows/android-native.yml
+@@ -2,9 +2,9 @@
+ on:
+   workflow_dispatch:
+   push:
+-    paths: ['android-client/**', 'tools/native_gate.py', '.github/workflows/android-native.yml']
++    paths: ['android-client/**', 'tools/**', 'tests-jvm/**', '.github/workflows/android-native.yml']
+   pull_request:
+-    paths: ['android-client/**', 'tools/native_gate.py', '.github/workflows/android-native.yml']
++    paths: ['android-client/**', 'tools/**', 'tests-jvm/**', '.github/workflows/android-native.yml']
+ permissions:
+   contents: read
+ jobs:
+@@ -23,6 +23,10 @@
+       - uses: android-actions/setup-android@v3
+       - name: Install SDK for compilation
+         run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'platform-tools'
++      - name: JVM security core checks
++        run: python3 tools/run_access_core.py
++      - name: Source and SQLite checks
++        run: python3 -m unittest discover -s tools -p 'test*.py' -v
+       - name: Build, unit tests and lint
+         run: python3 tools/native_gate.py --phase build
+       - name: Enable KVM
+@@ -46,6 +50,7 @@
+           if-no-files-found: warn
+           path: |
+             evidence/native/
++            evidence/CP-BLOC02A/
+             android-client/app/build/reports/
+             android-client/app/build/test-results/
+             android-client/app/build/outputs/androidTest-results/
+--- a/android-client/app/build.gradle.kts
++++ b/android-client/app/build.gradle.kts
+@@ -6,8 +6,8 @@
+         applicationId = "cm.multicommerce.client.riskprototype"
+         minSdk = 26
+         targetSdk = 36
+-        versionCode = 16
+-        versionName = "0.0.16-CP-BLOC02"
++        versionCode = 17
++        versionName = "0.0.17-CP-BLOC02A"
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+     }
+     buildFeatures { compose = true }
+--- a/android-client/app/src/androidTest/java/cm/multicommerce/client/SecurityRepositoryTest.kt
++++ b/android-client/app/src/androidTest/java/cm/multicommerce/client/SecurityRepositoryTest.kt
+@@ -0,0 +1,126 @@
++package cm.multicommerce.client
++
++import android.content.Context
++import androidx.test.core.app.ApplicationProvider
++import org.junit.After
++import org.junit.Assert.*
++import org.junit.Before
++import org.junit.Test
++import java.security.KeyStore
++import java.util.UUID
++
++/** Supplied device tests: require Android Keystore and real SQLite. Not executed by Python. */
++class SecurityRepositoryTest {
++    private lateinit var context: Context
++    private lateinit var repo: SecurityRepository
++    private lateinit var name: String
++    private lateinit var alias: String
++    private val ownerPassword="test-owner-phrase-2026"
++    private val temporary="test-temporary-phrase"
++    private val personal="test-personal-phrase"
++    @Before fun setup() {
++        context=ApplicationProvider.getApplicationContext()
++        name="access-test-${UUID.randomUUID()}.db";alias="access-test-${UUID.randomUUID()}"
++        repo=SecurityRepository(context,name,CredentialVault(alias))
++        repo.setup("Entreprise test","Magasin A","AAA","Propriétaire","owner",ownerPassword.toCharArray(),"legacy-store","legacy-owner",true,0)
++    }
++    @After fun cleanup() {
++        repo.close();context.deleteDatabase(name)
++        KeyStore.getInstance("AndroidKeyStore").apply {load(null);if(containsAlias(alias))deleteEntry(alias)}
++    }
++    private fun owner()=repo.login("owner",ownerPassword.toCharArray())
++    private fun failWith(message: String,work: ()->Unit) {
++        try {work();fail("Expected $message")} catch(error: Exception) {assertEquals(message,error.message)}
++    }
++    private fun createEmployee(owner: AccessSession): AccountSummary {
++        repo.addUser(owner.token,"Employé test","employee",temporary.toCharArray(),owner.store.id,"EMPLOYEE")
++        return repo.overview(owner.token).users.first {it.login=="employee"}
++    }
++    private fun employee(owner: AccessSession): AccessSession {
++        createEmployee(owner)
++        val first=repo.login("employee",temporary.toCharArray())
++        repo.changePassword(first.token,temporary.toCharArray(),personal.toCharArray())
++        return repo.login("employee",personal.toCharArray())
++    }
++    @Test fun legacyIdsRetainedAndPasswordWiped() {
++        val password=ownerPassword.toCharArray();val session=repo.login("OWNER",password)
++        assertEquals("legacy-owner",session.user);assertEquals("legacy-store",session.store.id)
++        assertTrue(password.all {it=='\u0000'})
++    }
++    @Test fun setupCannotBeRepeated() {
++        failWith("ALREADY_CONFIGURED") {repo.setup("Other","Other","BBB","Other","other",ownerPassword.toCharArray(),null,null,false)}
++    }
++    @Test fun temporaryPasswordBlocksCommerceUntilChanged() {
++        val owner=owner();createEmployee(owner);val first=repo.login("employee",temporary.toCharArray())
++        assertTrue(first.mustChange)
++        failWith("PASSWORD_CHANGE_REQUIRED") {repo.authorize(first.token,first.store.id,"stock.read")}
++        repo.changePassword(first.token,temporary.toCharArray(),personal.toCharArray())
++        val current=repo.login("employee",personal.toCharArray());assertFalse(current.mustChange)
++        repo.authorize(current.token,current.store.id,"stock.read")
++    }
++    @Test fun employeeCannotSellOrAdminister() {
++        val owner=owner();val employee=employee(owner)
++        failWith("PERMISSION_DENIED") {repo.authorize(employee.token,employee.store.id,"sale.validate")}
++        failWith("OWNER_REQUIRED") {repo.addStore(employee.token,"Interdit","BAD")}
++        assertTrue(repo.overview(employee.token).users.isEmpty())
++    }
++    @Test fun storeSwitchRequiresExplicitMembership() {
++        val owner=owner();val employee=employee(owner)
++        repo.addStore(owner.token,"Magasin B","BBB",2)
++        val other=repo.overview(owner.token).stores.first {it.id!=owner.store.id}
++        failWith("STORE_FORBIDDEN") {repo.switchStore(employee.token,other.id)}
++        failWith("STORE_FORBIDDEN") {repo.authorize(employee.token,other.id,"stock.read")}
++    }
++    @Test fun accessRevocationInvalidatesSession() {
++        val owner=owner();val employee=employee(owner)
++        repo.setAccess(owner.token,employee.user,employee.store.id,null,"Retrait de test")
++        failWith("SESSION_INVALID") {repo.authorize(employee.token,employee.store.id,"stock.read")}
++        failWith("NO_STORE_ACCESS") {repo.login("employee",personal.toCharArray())}
++    }
++    @Test fun disablingUserInvalidatesSession() {
++        val owner=owner();val employee=employee(owner)
++        repo.setEnabled(owner.token,employee.user,false,"Désactivation de test")
++        failWith("SESSION_INVALID") {repo.authorize(employee.token,employee.store.id,"stock.read")}
++        failWith("LOGIN_INVALID") {repo.login("employee",personal.toCharArray())}
++    }
++    @Test fun editingCustomRolePreservesGrantButRevokesSession() {
++        val owner=owner();val user=createEmployee(owner)
++        repo.saveRole(owner.token,null,"Lecture",setOf("stock.read"),"Création de test")
++        val role=repo.overview(owner.token).roles.first {it.name=="Lecture"}
++        repo.setAccess(owner.token,user.id,owner.store.id,role.id,"Attribution de test")
++        val first=repo.login("employee",temporary.toCharArray())
++        repo.changePassword(first.token,temporary.toCharArray(),personal.toCharArray())
++        val current=repo.login("employee",personal.toCharArray())
++        repo.saveRole(owner.token,role.id,"Lecture factures",setOf("sale.read"),"Modification de test")
++        failWith("SESSION_INVALID") {repo.authorize(current.token,current.store.id,"stock.read")}
++        val next=repo.login("employee",personal.toCharArray())
++        repo.authorize(next.token,next.store.id,"sale.read")
++        failWith("PERMISSION_DENIED") {repo.authorize(next.token,next.store.id,"stock.read")}
++    }
++    @Test fun fiveBadAttemptsLockPasswordChangeToo() {
++        val owner=owner()
++        repeat(5) {failWith("LOGIN_INVALID") {repo.changePassword(owner.token,"incorrect-test".toCharArray(),personal.toCharArray())}}
++        failWith("LOGIN_TEMPORARILY_LOCKED") {repo.login("owner",ownerPassword.toCharArray())}
++    }
++    @Test fun ownerResetRequiresReauthenticationAndRevokesTarget() {
++        val owner=owner();val employee=employee(owner)
++        failWith("LOGIN_INVALID") {repo.resetUserPassword(owner.token,employee.user,"incorrect-test".toCharArray(),temporary.toCharArray(),"Test")}
++        repo.resetUserPassword(owner.token,employee.user,ownerPassword.toCharArray(),temporary.toCharArray(),"Réinitialisation de test")
++        failWith("SESSION_INVALID") {repo.authorize(employee.token,employee.store.id,"stock.read")}
++        val next=repo.login("employee",temporary.toCharArray());assertTrue(next.mustChange)
++    }
++    @Test fun ownerAndStandardRolesCannotBeDemoted() {
++        val owner=owner()
++        failWith("OWNER_IMMUTABLE") {repo.setEnabled(owner.token,owner.user,false,"Test")}
++        failWith("OWNER_IMMUTABLE") {repo.setAccess(owner.token,owner.user,owner.store.id,"EMPLOYEE","Test")}
++        failWith("STANDARD_ROLE_IMMUTABLE") {repo.saveRole(owner.token,"OWNER","Autre",emptySet(),"Test")}
++    }
++    @Test fun renameKeepsStoreIdentityAndAudit() {
++        val owner=owner()
++        repo.updateStore(owner.token,owner.store.id,"Nouveau nom","NEW",3,"Correction de test")
++        val current=repo.currentSession(owner.token)
++        assertEquals(owner.store.id,current.store.id);assertEquals("Nouveau nom",current.store.name)
++        assertEquals(3,current.store.sector)
++        assertTrue(repo.overview(owner.token).events.any {it.contains("STORE_UPDATED")})
++    }
++}
+--- a/android-client/app/src/main/java/cm/multicommerce/client/AccessPolicy.kt
++++ b/android-client/app/src/main/java/cm/multicommerce/client/AccessPolicy.kt
+@@ -37,19 +37,9 @@
+         else -> page in setOf(0,10,11,13,14)
+     }
+ }
+-object PasswordHasher {
+-    const val ITERATIONS=600_000
+-    fun salt(): String=Base64.getEncoder().encodeToString(ByteArray(16).also {SecureRandom().nextBytes(it)})
+-    fun derive(password: CharArray,salt: String,iterations: Int=ITERATIONS): ByteArray {
+-        require(iterations in 600_000..1_200_000) {"HASH_PARAMETERS"}
+-        val bytes=Base64.getDecoder().decode(salt);require(bytes.size==16) {"HASH_SALT"}
+-        val spec=PBEKeySpec(password,bytes,iterations,256)
+-        return try {SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).encoded} finally {spec.clearPassword()}
+-    }
+-    fun matches(actual: ByteArray,expected: ByteArray): Boolean=MessageDigest.isEqual(actual,expected)
+-}
+ data class StoreAccess(val id: String,val name: String,val code: String,val company: String,val sector: Int=0)
+ data class AccountSummary(val id: String,val login: String,val name: String,val enabled: Boolean)
+ data class RoleSummary(val id: String,val name: String,val rights: Set<String>)
+ data class AccessSession internal constructor(val token: String,val user: String,val name: String,val store: StoreAccess,val role: String,val rights: Set<String>,val mustChange: Boolean)
+-data class SecurityOverview(val stores: List<StoreAccess>,val users: List<AccountSummary>,val roles: List<RoleSummary>,val events: List<String>)
++data class MembershipSummary(val user: String,val store: String,val role: String)
++data class SecurityOverview(val stores: List<StoreAccess>,val users: List<AccountSummary>,val roles: List<RoleSummary>,val events: List<String>,val memberships: List<MembershipSummary> = emptyList())
+--- a/android-client/app/src/main/java/cm/multicommerce/client/AccessRequestGate.java
++++ b/android-client/app/src/main/java/cm/multicommerce/client/AccessRequestGate.java
+@@ -0,0 +1,19 @@
++package cm.multicommerce.client;
++
++/** Serial UI requests; cancelled generations may never publish a session again. */
++public final class AccessRequestGate {
++    private long generation=0L;
++    private boolean busy=false,closed=false;
++    public synchronized long begin() {
++        if(closed || busy) return -1L;
++        busy=true; return ++generation;
++    }
++    public synchronized boolean isCurrent(long request) { return !closed && request==generation; }
++    public synchronized boolean finish(long request) {
++        if(!busy || !isCurrent(request)) return false;
++        busy=false; return true;
++    }
++    public synchronized long cancel() { busy=false; return ++generation; }
++    public synchronized long generation() { return generation; }
++    public synchronized void close() { cancel(); closed=true; }
++}
+--- a/android-client/app/src/main/java/cm/multicommerce/client/AccessScreens.kt
++++ b/android-client/app/src/main/java/cm/multicommerce/client/AccessScreens.kt
+@@ -127,9 +127,14 @@
+     var sid by remember {mutableStateOf(session.store.id)};var role by remember {mutableStateOf("EMPLOYEE")}
+     var reason by remember {mutableStateOf("")};var code by remember {mutableStateOf("")}
+     var rights by remember {mutableStateOf(setOf<String>())}
++    var editingRole by remember {mutableStateOf<String?>(null)}
++    var editingStore by remember {mutableStateOf<String?>(null)}
++    var storeSector by remember {mutableIntStateOf(session.store.sector)}
++    var ownerPassword by remember {mutableStateOf("")}
++    var localError by remember {mutableStateOf("")}
+     OpalinePageHeader("Votre organisation","${session.store.name} · ${AccessPolicy.labels[session.role] ?: "Profil personnalisé"}")
+     if(state.loading)LinearProgressIndicator(Modifier.fillMaxWidth())
+-    OpalineError(state.message)
++    OpalineError(localError.ifBlank {state.message})
+     val isOwner=session.role=="OWNER"
+     OpalineTabs(if(isOwner)listOf("Session","Équipe","Établissements","Profils","Historique") else listOf("Session"),tab,{tab=it})
+     when(tab) {
+@@ -147,23 +152,38 @@
+             OpalinePaged(overview?.users.orEmpty()) {u -> OpalineCard(Modifier.fillMaxWidth()) {
+                 OpalineRecordHeading(u.name,"${u.login} · ${if(u.enabled)"Actif" else "Désactivé"}",R.drawable.ic_clients)
+                 if(u.id!=session.user) {
+-                    TextButton(onClick={selectedUser=u;form="access";reason=""}){Text("Gérer les accès")}
++                    TextButton(onClick={
++                        selectedUser=u;form="access";reason=""
++                        val grant=overview?.memberships?.firstOrNull {it.user==u.id}
++                        sid=grant?.store ?: session.store.id;role=grant?.role ?: "EMPLOYEE"
++                    }){Text("Gérer les accès")}
+                     TextButton(onClick={selectedUser=u;form="status";reason=""}){Text(if(u.enabled)"Désactiver" else "Réactiver")}
++                    TextButton(onClick={selectedUser=u;form="reset";reason="";password="";ownerPassword=""}){Text("Réinitialiser son mot de passe")}
++                    val grants=overview?.memberships.orEmpty().filter {it.user==u.id}
++                    OpalineHelp(label="Voir ses accès",text=if(grants.isEmpty())"Aucun établissement autorisé." else grants.joinToString("\n") {g ->
++                        val shop=overview?.stores?.firstOrNull {it.id==g.store}?.name ?: g.store
++                        val profile=overview?.roles?.firstOrNull {it.id==g.role}?.name ?: g.role
++                        "$shop · $profile"
++                    })
+                 }
+             }}
+         }
+         2 -> {
+-            Button(enabled=!state.loading,onClick={form="store";name="";code=""}){Text("Ajouter un établissement")}
++            Button(enabled=!state.loading,onClick={form="store";editingStore=null;name="";code="";storeSector=session.store.sector;reason=""}){Text("Ajouter un établissement")}
+             OpalinePaged(overview?.stores.orEmpty()) {store -> OpalineCard(Modifier.fillMaxWidth()) {
+                 OpalineRecordHeading(store.name,store.code,R.drawable.ic_home)
+                 TextButton(onClick={vm.switchStore(store.id)}){Text("Ouvrir cet établissement")}
++                TextButton(onClick={form="store";editingStore=store.id;name=store.name;code=store.code;storeSector=store.sector;reason=""}){Text("Modifier") }
+             }}
+         }
+         3 -> {
+-            Button(enabled=!state.loading,onClick={form="role";name="";rights=emptySet();reason=""}){Text("Créer un profil personnalisé")}
++            Button(enabled=!state.loading,onClick={form="role";editingRole=null;name="";rights=emptySet();reason=""}){Text("Créer un profil personnalisé")}
+             OpalinePaged(overview?.roles.orEmpty()) {p -> OpalineCard(Modifier.fillMaxWidth()) {
+                 Text(p.name,fontWeight=FontWeight.Bold);Text("${p.rights.size} autorisations")
+                 OpalineHelp(label="Voir les droits",text=p.rights.sorted().joinToString("\n") {permissionLabel(it)})
++                if(p.id.startsWith("CUSTOM-"))TextButton(onClick={
++                    form="role";editingRole=p.id;name=p.name;rights=p.rights;reason=""
++                }){Text("Modifier ce profil") }
+             }}
+         }
+         4 -> {
+@@ -172,8 +192,9 @@
+             Text("30 derniers événements de sécurité.",fontSize=11.sp)
+         }
+     }
+-    if(form.isNotEmpty())OpalineDialog(onDismissRequest={form="";password=""},title={Text(when(form){"user"->"Ajouter une personne";"store"->"Nouvel établissement";"role"->"Profil personnalisé";"password"->"Mot de passe";else->selectedUser?.name ?: "Accès"})},text={
++    if(form.isNotEmpty())OpalineDialog(onDismissRequest={form="";password="";ownerPassword="";localError=""},title={Text(when(form){"user"->"Ajouter une personne";"store"->if(editingStore==null)"Nouvel établissement" else "Modifier l’établissement";"role"->"Profil personnalisé";"password"->"Mot de passe";"reset"->"Réinitialiser un accès";else->selectedUser?.name ?: "Accès"})},text={
+         Column(Modifier.heightIn(max=400.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
++            OpalineError(localError)
+             when(form) {
+                 "password" -> PasswordPanel(vm)
+                 "user" -> {
+@@ -183,9 +204,22 @@
+                     AccessChoice("Établissement",overview?.stores.orEmpty().map {it.id to it.name},sid,{sid=it})
+                     AccessChoice("Profil",overview?.roles.orEmpty().filter {it.id!="OWNER"}.map {it.id to it.name},role,{role=it})
+                 }
+-                "store" -> {OpalineField(name,{name=it},"Nom de l’établissement");OpalineField(code,{code=it.take(3)},"Code unique · 3 caractères")}
++                "store" -> {
++                    OpalineField(name,{name=it},"Nom de l’établissement")
++                    OpalineField(code,{code=it.take(3)},"Code unique · 3 caractères")
++                    AccessChoice("Activité",sectorNames.mapIndexed {i,n -> i.toString() to n},storeSector.toString(),{storeSector=it.toInt()})
++                    if(editingStore!=null)OpalineField(reason,{reason=it},"Motif obligatoire")
++                }
++                "reset" -> {
++                    Text("La personne devra choisir sa propre phrase de passe à la connexion.")
++                    SecretField(ownerPassword,{ownerPassword=it},"Votre mot de passe propriétaire")
++                    SecretField(password,{password=it},"Mot de passe temporaire · 12 caractères minimum")
++                    OpalineField(reason,{reason=it},"Motif obligatoire")
++                }
+                 "access" -> {
+-                    AccessChoice("Établissement",overview?.stores.orEmpty().map {it.id to it.name},sid,{sid=it})
++                    AccessChoice("Établissement",overview?.stores.orEmpty().map {it.id to it.name},sid,{
++                        sid=it;role=overview?.memberships?.firstOrNull {g -> g.user==selectedUser?.id && g.store==it}?.role ?: "EMPLOYEE"
++                    })
+                     AccessChoice("Profil",listOf("REMOVE" to "Retirer l’accès")+overview?.roles.orEmpty().filter {it.id!="OWNER"}.map {it.id to it.name},role,{role=it})
+                     OpalineField(reason,{reason=it},"Motif obligatoire")
+                 }
+@@ -203,17 +237,33 @@
+             }
+         }
+     },confirmButton={if(form!="password")Button(enabled=!state.loading,onClick={
+-        val action=form;val n=name;val l=login;val secret=password.toCharArray();val store=sid;val r=role;val why=reason;val user=selectedUser;val permissions=rights;val storeCode=code
+-        password="";form=""
+-        vm.mutate {repo,token ->
+-            try {when(action) {
+-                "user" -> repo.addUser(token,n,l,secret,store,r)
+-                "store" -> repo.addStore(token,n,storeCode)
+-                "access" -> repo.setAccess(token,user!!.id,store,r.takeUnless {it=="REMOVE"},why)
+-                "status" -> repo.setEnabled(token,user!!.id,!user.enabled,why)
+-                "role" -> repo.saveRole(token,null,n,permissions,why)
+-            }
+-            } finally {secret.fill('\u0000')}
++        val action=form;val n=name;val l=login;val store=sid;val r=role;val why=reason
++        val user=selectedUser;val permissions=rights;val storeCode=code;val sector=storeSector
++        val roleId=editingRole;val storeId=editingStore
++        val validation=runCatching {
++            when(action) {
++                "user" -> {nonblank(n);AccessPolicy.login(l);validateSecret(password)}
++                "store" -> {nonblank(n);AccessPolicy.storeCode(storeCode);if(storeId!=null)nonblank(why)}
++                "role" -> {nonblank(n);nonblank(why);AccessPolicy.grants(permissions)}
++                "access","status" -> {require(user!=null);nonblank(why)}
++                "reset" -> {require(user!=null);validateSecret(password);nonblank(why);require(ownerPassword.isNotBlank())}
++                else -> error("UNKNOWN_ACTION")
++            }
++        }
++        if(validation.isFailure)localError=accessError(validation.exceptionOrNull()!!)
++        else {
++            val secret=password.toCharArray();val ownerSecret=ownerPassword.toCharArray()
++            password="";ownerPassword="";form="";localError=""
++            vm.mutate(cleanup={secret.fill('\u0000');ownerSecret.fill('\u0000')}) {repo,token ->
++                when(action) {
++                    "user" -> repo.addUser(token,n,l,secret,store,r)
++                    "store" -> if(storeId==null)repo.addStore(token,n,storeCode,sector) else repo.updateStore(token,storeId,n,storeCode,sector,why)
++                    "access" -> repo.setAccess(token,user!!.id,store,r.takeUnless {it=="REMOVE"},why)
++                    "status" -> repo.setEnabled(token,user!!.id,!user.enabled,why)
++                    "role" -> repo.saveRole(token,roleId,n,permissions,why)
++                    "reset" -> repo.resetUserPassword(token,user!!.id,ownerSecret,secret,why)
++                }
++            }
+         }
+     }){Text("Enregistrer")}})
+ }
+@@ -225,3 +275,8 @@
+     "cash.use" to "Encaisser en caisse","cash.read" to "Consulter la caisse","cash.close" to "Clôturer la caisse",
+     "customers.write" to "Créer des clients","accounts.read" to "Consulter les comptes","credit.allow" to "Autoriser le crédit",
+     "payment.receive" to "Recevoir un règlement")[p] ?: p
++
++private fun validateSecret(value: String) {
++    val chars=value.toCharArray()
++    try {AccessPolicy.password(chars)} finally {chars.fill('\u0000')}
++}
+--- a/android-client/app/src/main/java/cm/multicommerce/client/OpalineComponents.kt
++++ b/android-client/app/src/main/java/cm/multicommerce/client/OpalineComponents.kt
+@@ -311,8 +311,9 @@
+         "Traçabilité des unités" to "Les unités sérialisées, garanties et opérations de réparation ne sont pas encore développées."
+     )
+     OpalineCard(Modifier.fillMaxWidth()) {
+-        Text(notes[index].first,fontSize=21.sp,fontWeight=FontWeight.Bold)
+-        Text(notes[index].second,fontSize=12.sp,lineHeight=20.sp)
++        val note=notes[listOf(1,2,3,4,0)[index]]
++        Text(note.first,fontSize=21.sp,fontWeight=FontWeight.Bold)
++        Text(note.second,fontSize=12.sp,lineHeight=20.sp)
+         Text("Écran explicatif. Il ne crée ni données ni fonctionnalité métier.",fontSize=11.sp)
+         TextButton(onClick={onPage(1)}){Text("Explorer la vente →")}
+     }
+--- a/android-client/app/src/main/java/cm/multicommerce/client/PasswordHasher.java
++++ b/android-client/app/src/main/java/cm/multicommerce/client/PasswordHasher.java
+@@ -0,0 +1,34 @@
++package cm.multicommerce.client;
++
++import java.security.MessageDigest;
++import java.security.SecureRandom;
++import java.util.Arrays;
++import java.util.Base64;
++import javax.crypto.SecretKeyFactory;
++import javax.crypto.spec.PBEKeySpec;
++
++/** Actual production PBKDF2 implementation, executable on a plain JVM. */
++public final class PasswordHasher {
++    private PasswordHasher() {}
++    public static final int ITERATIONS=600_000;
++    public static String salt() {
++        byte[] bytes=new byte[16]; new SecureRandom().nextBytes(bytes);
++        return Base64.getEncoder().encodeToString(bytes);
++    }
++    public static byte[] derive(char[] password,String salt) { return derive(password,salt,ITERATIONS); }
++    public static byte[] derive(char[] password,String salt,int iterations) {
++        if(password==null || password.length>128 || iterations<600_000 || iterations>1_200_000)
++            throw new IllegalArgumentException("HASH_PARAMETERS");
++        byte[] bytes=Base64.getDecoder().decode(salt);
++        if(bytes.length!=16) throw new IllegalArgumentException("HASH_SALT");
++        PBEKeySpec spec=new PBEKeySpec(password,bytes,iterations,256);
++        try {
++            return SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256").generateSecret(spec).getEncoded();
++        } catch(java.security.GeneralSecurityException error) {
++            throw new IllegalStateException("HASH_UNAVAILABLE",error);
++        } finally { spec.clearPassword(); Arrays.fill(bytes,(byte)0); }
++    }
++    public static boolean matches(byte[] actual,byte[] expected) {
++        return actual!=null && expected!=null && MessageDigest.isEqual(actual,expected);
++    }
++}
+--- a/android-client/app/src/main/java/cm/multicommerce/client/SecurityRepository.kt
++++ b/android-client/app/src/main/java/cm/multicommerce/client/SecurityRepository.kt
+@@ -16,8 +16,7 @@
+ class SecurityRepository(context: Context,name: String="opaline-access-v1.db",private val vault: CredentialVault=CredentialVault()): AutoCloseable {
+     private val helper=AccessDb(context.applicationContext,name)
+     private val db get()=helper.writableDatabase
+-    private data class Ticket(val user: String,val store: String,val revision: Long,val born: Long,var used: Long)
+-    private val tickets=mutableMapOf<String,Ticket>()
++    private val tickets=SessionLedger {SystemClock.elapsedRealtime()}
+     private fun rows(sql: String,vararg args: String): List<Map<String,String>> = db.rawQuery(sql,args).use {c -> buildList {
+         while(c.moveToNext())add(c.columnNames.indices.associate {c.getColumnName(it) to c.getString(it)})
+     }}
+@@ -58,47 +57,55 @@
+             }
+         } finally {password.fill('\u0000')}
+     }
++    // Shared rate limit for login, personal password change and owner reauthentication.
++    // Never log a submitted login/password or reset a verifier on a decryption error.
++    private fun verifyPassword(user: Map<String,String>?,password: CharArray): Boolean {
++        val now=System.currentTimeMillis()
++        if(user!=null && user.getValue("locked_until").toLong()>now)error("LOGIN_TEMPORARILY_LOCKED")
++        val actual=PasswordHasher.derive(password,user?.getValue("salt") ?: "AAAAAAAAAAAAAAAAAAAAAA==",
++            user?.getValue("iterations")?.toInt() ?: PasswordHasher.ITERATIONS)
++        val valid=try {
++            val expected=if(user==null)ByteArray(32) else vault.open(user.getValue("verifier"),user.getValue("id"))
++            try {PasswordHasher.matches(actual,expected) && user!=null && user.getValue("enabled")=="1"}
++            finally {expected.fill(0)}
++        } finally {actual.fill(0)}
++        if(user!=null) {
++            if(valid)write("UPDATE users SET failures=0,locked_until=0 WHERE id=?",user.getValue("id"))
++            else {
++                val count=user.getValue("failures").toInt()+1
++                tx {
++                    write("UPDATE users SET failures=?,locked_until=? WHERE id=?",if(count>=5)0 else count,
++                        if(count>=5)now+300_000 else 0,user.getValue("id"))
++                    event("anonymous","","CREDENTIAL_FAILED",user.getValue("id"),"Vérification refusée")
++                }
++            }
++        }
++        return valid
++    }
+     @Synchronized fun login(login: String,password: CharArray): AccessSession {
+         try {
+             require(password.size<=128) {"LOGIN_INVALID"}
+             val normalized=runCatching {AccessPolicy.login(login)}.getOrDefault("")
+             val user=row("SELECT * FROM users WHERE login=?",normalized)
+-            val now=System.currentTimeMillis()
+-            if(user!=null && user.getValue("locked_until").toLong()>now)error("LOGIN_TEMPORARILY_LOCKED")
+-            // Same expensive derivation for unknown accounts. No password or verifier enters logs.
+-            val salt=user?.getValue("salt") ?: "AAAAAAAAAAAAAAAAAAAAAA=="
+-            val actual=PasswordHasher.derive(password,salt,user?.getValue("iterations")?.toInt() ?: PasswordHasher.ITERATIONS)
+-            val expected=if(user==null)ByteArray(32) else vault.open(user.getValue("verifier"),user.getValue("id"))
+-            val valid=try {PasswordHasher.matches(actual,expected) && user!=null && user.getValue("enabled")=="1"} finally {actual.fill(0);expected.fill(0)}
+-            if(!valid) {
+-                tx {
+-                    if(user!=null) {
+-                        val count=user.getValue("failures").toInt()+1
+-                        write("UPDATE users SET failures=?,locked_until=? WHERE id=?",if(count>=5)0 else count,if(count>=5)now+300_000 else 0,user.getValue("id"))
+-                    }
+-                    event("anonymous","","LOGIN_FAILED",user?.getValue("id") ?: "unknown","Identifiants refusés")
+-                };error("LOGIN_INVALID")
+-            }
++            if(!verifyPassword(user,password))error("LOGIN_INVALID")
+             val uid=user!!.getValue("id")
+             val membership=row("SELECT store FROM memberships WHERE user=? ORDER BY store LIMIT 1",uid) ?: error("NO_STORE_ACCESS")
+-            tx {write("UPDATE users SET failures=0,locked_until=0 WHERE id=?",uid);event(uid,membership.getValue("store"),"LOGIN",uid,"Connexion locale")}
++            event(uid,membership.getValue("store"),"LOGIN",uid,"Connexion locale")
+             return issue(uid,membership.getValue("store"))
+         } finally {password.fill('\u0000')}
+     }
+     private fun issue(uid: String,sid: String): AccessSession {
+         val user=row("SELECT * FROM users WHERE id=? AND enabled=1",uid) ?: error("SESSION_INVALID")
+         val role=row("SELECT role FROM memberships WHERE user=? AND store=?",uid,sid)?.getValue("role") ?: error("STORE_FORBIDDEN")
+-        val token=UUID.randomUUID().toString()+UUID.randomUUID().toString();val now=SystemClock.elapsedRealtime()
+-        tickets[token]=Ticket(uid,sid,user.getValue("revision").toLong(),now,now)
++        val token=tickets.issue(uid,sid,user.getValue("revision").toLong())
+         return AccessSession(token,uid,user.getValue("name"),store(sid),role,rights(role),user.getValue("must_change")=="1")
+     }
+-    private fun ticket(token: String): Ticket {
+-        val t=tickets[token] ?: error("SESSION_INVALID");val now=SystemClock.elapsedRealtime()
++    private fun ticket(token: String): SessionLedger.Ticket {
++        val t=tickets.peek(token)
+         val user=row("SELECT enabled,revision FROM users WHERE id=?",t.user)
+-        if(now-t.used>900_000 || now-t.born>28_800_000 || user?.get("enabled")!="1" || user?.get("revision")?.toLong()!=t.revision) {
+-            tickets.remove(token);error("SESSION_EXPIRED")
+-        };t.used=now;return t
+-    }
++        return tickets.validate(token,user?.get("revision")?.toLong() ?: -1L,user?.get("enabled")=="1")
++    }
++
+     @Synchronized fun authorize(token: String,sid: String,permission: String) {
+         val t=ticket(token);check(t.store==sid) {"STORE_FORBIDDEN"}
+         val role=row("SELECT role FROM memberships WHERE user=? AND store=?",t.user,sid)?.getValue("role") ?: error("STORE_FORBIDDEN")
+@@ -107,7 +114,7 @@
+             check(permission in rights(role)) {"PERMISSION_DENIED"}
+         }
+     }
+-    private fun owner(token: String): Ticket {
++    private fun owner(token: String): SessionLedger.Ticket {
+         val t=ticket(token);authorize(token,t.store,"")
+         check(row("SELECT value FROM settings WHERE key='owner'")?.get("value")==t.user) {"OWNER_REQUIRED"}
+         check(row("SELECT must_change FROM users WHERE id=?",t.user)?.get("must_change")=="0") {"PASSWORD_CHANGE_REQUIRED"}
+@@ -115,6 +122,11 @@
+     }
+     @Synchronized fun logout(token: String) {tickets.remove(token)?.let {event(it.user,it.store,"LOGOUT",it.user,"Verrouillage de la session")}}
+     @Synchronized fun lockAll() {tickets.clear()}
++    @Synchronized fun currentSession(token: String): AccessSession {
++        val t=ticket(token);val user=row("SELECT * FROM users WHERE id=?",t.user) ?: error("SESSION_INVALID")
++        val role=row("SELECT role FROM memberships WHERE user=? AND store=?",t.user,t.store)?.getValue("role") ?: error("STORE_FORBIDDEN")
++        return AccessSession(token,t.user,user.getValue("name"),store(t.store),role,rights(role),user.getValue("must_change")=="1")
++    }
+     @Synchronized fun overview(token: String): SecurityOverview {
+         val t=ticket(token);authorize(token,t.store,"")
+         val isOwner=row("SELECT value FROM settings WHERE key='owner'")?.get("value")==t.user
+@@ -122,7 +134,8 @@
+         return SecurityOverview(stores.map {store(it.getValue("id"))},
+             if(isOwner)rows("SELECT id,login,name,enabled FROM users ORDER BY name").map {AccountSummary(it.getValue("id"),it.getValue("login"),it.getValue("name"),it.getValue("enabled")=="1")} else emptyList(),
+             if(isOwner)rows("SELECT id,name FROM roles ORDER BY name").map {RoleSummary(it.getValue("id"),it.getValue("name"),rights(it.getValue("id")))} else emptyList(),
+-            if(isOwner)rows("SELECT at,event,target,reason FROM security_events ORDER BY rowid DESC LIMIT 30").map {"${it["at"]} · ${it["event"]} · ${it["target"]} · ${it["reason"]}"} else emptyList())
++            if(isOwner)rows("SELECT at,event,target,reason FROM security_events ORDER BY rowid DESC LIMIT 30").map {"${it["at"]} · ${it["event"]} · ${it["target"]} · ${it["reason"]}"} else emptyList(),
++            if(isOwner)rows("SELECT user,store,role FROM memberships ORDER BY user,store").map {MembershipSummary(it.getValue("user"),it.getValue("store"),it.getValue("role"))} else emptyList())
+     }
+     @Synchronized fun switchStore(token: String,sid: String): AccessSession {
+         val t=ticket(token);val uid=t.user
+@@ -154,12 +167,13 @@
+             else write("INSERT OR REPLACE INTO memberships VALUES(?,?,?)",uid,sid,role)
+             write("UPDATE users SET revision=revision+1 WHERE id=?",uid);event(t.user,t.store,"ACCESS_CHANGED",uid,"${nonblank(reason)} · $sid · ${role ?: "retiré"}")
+         }
+-        tickets.entries.removeAll {it.value.user==uid}
++        tickets.revokeUser(uid)
+     }
+     @Synchronized fun setEnabled(token: String,uid: String,enabled: Boolean,reason: String) {
+         val t=owner(token);require(uid!=t.user) {"OWNER_IMMUTABLE"}
++        require(row("SELECT id FROM users WHERE id=?",uid)!=null) {"USER_UNKNOWN"}
+         tx {write("UPDATE users SET enabled=?,revision=revision+1 WHERE id=?",if(enabled)1 else 0,uid);event(t.user,t.store,"USER_STATUS",uid,nonblank(reason))}
+-        tickets.entries.removeAll {it.value.user==uid}
++        tickets.revokeUser(uid)
+     }
+     @Synchronized fun saveRole(token: String,id: String?,name: String,permissions: Set<String>,reason: String) {
+         val t=owner(token);AccessPolicy.grants(permissions);val rid=id ?: "CUSTOM-${newId()}"
+@@ -170,18 +184,39 @@
+             write("UPDATE users SET revision=revision+1 WHERE id IN (SELECT user FROM memberships WHERE role=?)",rid)
+             event(t.user,t.store,"ROLE_CHANGED",rid,nonblank(reason))
+         }
+-        tickets.entries.removeAll {it.value.user!=t.user}
++        tickets.revokeExcept(t.user)
+     }
+     @Synchronized fun changePassword(token: String,current: CharArray,next: CharArray) {
+         try {
+-            val t=ticket(token);AccessPolicy.password(next);val user=row("SELECT * FROM users WHERE id=?",t.user)!!
+-            val actual=PasswordHasher.derive(current,user.getValue("salt"),user.getValue("iterations").toInt());val expected=vault.open(user.getValue("verifier"),t.user)
+-            val valid=try {PasswordHasher.matches(actual,expected)} finally {actual.fill(0);expected.fill(0)}
+-            require(valid) {"LOGIN_INVALID"}
+-            val salt=PasswordHasher.salt();val hash=PasswordHasher.derive(next,salt);val encrypted=try {vault.seal(hash,t.user)} finally {hash.fill(0)}
+-            tx {write("UPDATE users SET salt=?,verifier=?,iterations=?,must_change=0,revision=revision+1 WHERE id=?",salt,encrypted,PasswordHasher.ITERATIONS,t.user);event(t.user,t.store,"PASSWORD_CHANGED",t.user,"Changement personnel")}
+-            tickets.entries.removeAll {it.value.user==t.user}
++            val t=ticket(token);AccessPolicy.password(next)
++            val user=row("SELECT * FROM users WHERE id=?",t.user) ?: error("SESSION_INVALID")
++            require(verifyPassword(user,current)) {"LOGIN_INVALID"}
++            require(!current.contentEquals(next)) {"PASSWORD_UNCHANGED"}
++            tx {replacePassword(t.user,next,false);event(t.user,t.store,"PASSWORD_CHANGED",t.user,"Changement personnel")}
+         } finally {current.fill('\u0000');next.fill('\u0000')}
+     }
+-    override fun close() {tickets.clear();helper.close()}
++    private fun replacePassword(uid: String,password: CharArray,temporary: Boolean) {
++        val salt=PasswordHasher.salt();val hash=PasswordHasher.derive(password,salt)
++        val encrypted=try {vault.seal(hash,uid)} finally {hash.fill(0)}
++        write("UPDATE users SET salt=?,verifier=?,iterations=?,must_change=?,failures=0,locked_until=0,revision=revision+1 WHERE id=?",
++            salt,encrypted,PasswordHasher.ITERATIONS,if(temporary)1 else 0,uid)
++        tickets.revokeUser(uid)
++    }
++    @Synchronized fun resetUserPassword(token: String,uid: String,ownerPassword: CharArray,temporary: CharArray,reason: String) {
++        try {
++            val t=owner(token);require(uid!=t.user) {"OWNER_IMMUTABLE"};AccessPolicy.password(temporary);nonblank(reason)
++            require(row("SELECT id FROM users WHERE id=?",uid)!=null) {"USER_UNKNOWN"}
++            require(verifyPassword(row("SELECT * FROM users WHERE id=?",t.user),ownerPassword)) {"LOGIN_INVALID"}
++            tx {replacePassword(uid,temporary,true);event(t.user,t.store,"PASSWORD_RESET",uid,reason)}
++        } finally {ownerPassword.fill('\u0000');temporary.fill('\u0000')}
++    }
++    @Synchronized fun updateStore(token: String,id: String,name: String,code: String,sector: Int,reason: String) {
++        val t=owner(token);require(store(id).company==store(t.store).company) {"STORE_FORBIDDEN"}
++        require(sector in 0..4) {"SECTOR_INVALID"}
++        tx {
++            write("UPDATE stores SET name=?,code=?,sector=? WHERE id=?",nonblank(name),AccessPolicy.storeCode(code),sector,id)
++            event(t.user,t.store,"STORE_UPDATED",id,nonblank(reason))
++        }
++    }
++    @Synchronized override fun close() {tickets.clear();helper.close()}
+ }
+--- a/android-client/app/src/main/java/cm/multicommerce/client/SecurityViewModel.kt
++++ b/android-client/app/src/main/java/cm/multicommerce/client/SecurityViewModel.kt
+@@ -11,62 +11,99 @@
+ 
+ data class AccessUiState(val loading: Boolean=true,val configured: Boolean=false,val session: AccessSession?=null,
+     val overview: SecurityOverview?=null,val message: String="")
++private data class AccessResult(val configured: Boolean,val session: AccessSession?=null,val overview: SecurityOverview?=null)
++
+ class SecurityViewModel(application: Application): AndroidViewModel(application) {
+     val repository=SecurityRepository(application)
+     private val worker=Executors.newSingleThreadExecutor()
+     private val main=Handler(Looper.getMainLooper())
+-    @Volatile private var generation=0L
++    private val gate=AccessRequestGate()
+     var state by mutableStateOf(AccessUiState())
+         private set
+-    private val taskGeneration=ThreadLocal<Long>()
+-    init {run {publish(null,configured=repository.configured())}}
+-    private fun run(work: ()->Unit) {
+-        val g=generation;state=state.copy(loading=true,message="")
++    init {dispatch {AccessResult(repository.configured())}}
++
++    // Called on main. Worker never reads/writes Compose state. Every secret has a cleanup,
++    // including rejected double taps, cancelled queued tasks and failures.
++    private fun dispatch(cleanup: ()->Unit={},work: ()->AccessResult) {
++        val request=gate.begin()
++        if(request<0) {cleanup();return}
++        state=state.copy(loading=true,message="")
+         worker.execute {
+-            taskGeneration.set(g)
+-            val result=runCatching {work()}
+-            taskGeneration.remove()
++            if(!gate.isCurrent(request)) {cleanup();return@execute}
++            val result=try {runCatching {work()}} finally {cleanup()}
+             main.post {
+-                if(g==generation) {
+-                    state=state.copy(loading=false,message=result.exceptionOrNull()?.let(::accessError) ?: "")
+-                    if(result.exceptionOrNull()?.message?.startsWith("SESSION_")==true)state=state.copy(session=null,overview=null)
++                if(gate.finish(request)) {
++                    result.fold(onSuccess={next ->
++                        state=AccessUiState(false,next.configured,next.session,next.overview)
++                    },onFailure={error ->
++                        val expired=error.message?.startsWith("SESSION_")==true
++                        state=state.copy(loading=false,message=accessError(error),
++                            session=if(expired)null else state.session,overview=if(expired)null else state.overview)
++                    })
+                 }
+             }
+         }
+     }
+-    // All state publication is on main. Worker tasks carry immutable results, never a password in state.
+-    private fun publish(session: AccessSession?,configured: Boolean=true,overview: SecurityOverview?=null) {
+-        val g=taskGeneration.get() ?: generation
+-        main.post {if(g==generation)state=state.copy(session=session,configured=configured,overview=overview)}
++    fun initialize(company: String,shop: String,code: String,name: String,login: String,password: CharArray,
++        legacyStore: String?,legacyUser: String?,confirmed: Boolean,sector: Int) {
++        dispatch(cleanup={password.fill('\u0000')}) {
++            repository.setup(company,shop,code,name,login,password,legacyStore,legacyUser,confirmed,sector)
++            AccessResult(true)
++        }
+     }
+-    fun initialize(company: String,shop: String,code: String,name: String,login: String,password: CharArray,
+-        legacyStore: String?,legacyUser: String?,confirmed: Boolean,sector: Int) = run {
+-        repository.setup(company,shop,code,name,login,password,legacyStore,legacyUser,confirmed,sector);publish(null)
+-    }
+-    fun login(login: String,password: CharArray)=run {
+-        val s=repository.login(login,password);publish(s,overview=repository.overview(s.token))
++    fun login(login: String,password: CharArray) {
++        dispatch(cleanup={password.fill('\u0000')}) {
++            val session=repository.login(login,password)
++            AccessResult(true,session,repository.overview(session.token))
++        }
+     }
+     fun lock() {
+-        generation++;state=state.copy(session=null,overview=null,loading=false,message="")
+-        val g=generation
++        val generation=gate.cancel()
++        state=state.copy(session=null,overview=null,loading=false,message="")
+         worker.execute {
+-            repository.lockAll();val configured=runCatching {repository.configured()}.getOrDefault(state.configured)
+-            main.post {if(g==generation)state=state.copy(configured=configured)}
++            repository.lockAll()
++            val configured=runCatching {repository.configured()}
++            main.post {if(gate.isCurrent(generation))configured.onSuccess {state=state.copy(configured=it)}}
+         }
+     }
+-    fun refresh() {val s=state.session ?: return;run {val o=repository.overview(s.token);publish(s,overview=o)}}
+-    fun switchStore(id: String) {val s=state.session ?: return;run {val next=repository.switchStore(s.token,id);publish(next,overview=repository.overview(next.token))}}
+-    fun mutate(work: (SecurityRepository,String)->Unit) {
+-        val s=state.session ?: return
+-        run {work(repository,s.token);publish(s,overview=repository.overview(s.token))}
++    fun refresh() {
++        val session=state.session ?: return
++        dispatch {AccessResult(true,session,repository.overview(session.token))}
++    }
++    fun switchStore(id: String) {
++        val session=state.session ?: return
++        dispatch {
++            val next=repository.switchStore(session.token,id)
++            AccessResult(true,next,repository.overview(next.token))
++        }
++    }
++    fun mutate(cleanup: ()->Unit={},work: (SecurityRepository,String)->Unit) {
++        val session=state.session
++        if(session==null) {cleanup();return}
++        dispatch(cleanup) {
++            work(repository,session.token)
++            val current=repository.currentSession(session.token)
++            AccessResult(true,current,repository.overview(current.token))
++        }
+     }
+     fun password(current: CharArray,next: CharArray) {
+-        val s=state.session ?: return
+-        run {repository.changePassword(s.token,current,next);publish(null)}
++        val session=state.session
++        if(session==null) {current.fill('\u0000');next.fill('\u0000');return}
++        dispatch(cleanup={current.fill('\u0000');next.fill('\u0000')}) {
++            repository.changePassword(session.token,current,next)
++            AccessResult(true)
++        }
+     }
+-    override fun onCleared() {generation++;worker.execute {repository.close()};worker.shutdown()}
++    override fun onCleared() {
++        gate.close()
++        worker.execute {repository.close()}
++        worker.shutdown()
++    }
+ }
+ fun accessError(error: Throwable): String=when {
++    error.message=="PASSWORD_UNCHANGED" -> "Choisissez une phrase de passe différente de l’ancienne."
++    error.message=="KEY_UNAVAILABLE" -> "La clé de cet appareil est indisponible. Ne réinitialisez pas l’application ; conservez les données et contactez le support."
++    error.message=="USER_UNKNOWN" -> "Ce compte n’existe plus. Actualisez la liste."
+     error.message=="PASSWORD_LENGTH" -> "Choisissez une phrase de passe de 12 à 128 caractères."
+     error.message=="LOGIN_FORMAT" -> "Identifiant : 3 à 48 lettres sans accent, chiffres, point, tiret ou soulignement."
+     error.message=="STORE_CODE_FORMAT" -> "Le code doit contenir exactement 3 lettres ou chiffres."
+--- a/android-client/app/src/main/java/cm/multicommerce/client/SessionLedger.java
++++ b/android-client/app/src/main/java/cm/multicommerce/client/SessionLedger.java
+@@ -0,0 +1,51 @@
++package cm.multicommerce.client;
++
++import java.util.HashMap;
++import java.util.Map;
++import java.util.UUID;
++import java.util.function.LongSupplier;
++
++/** In-memory capability registry. Clock is monotonic, injectable for real JVM tests. */
++public final class SessionLedger {
++    public static final long IDLE_MS = 900_000L;
++    public static final long ABSOLUTE_MS = 28_800_000L;
++    public static final class Ticket {
++        private final String user, store;
++        private final long revision, born;
++        private long used;
++        private Ticket(String user, String store, long revision, long now) {
++            this.user=user; this.store=store; this.revision=revision; this.born=now; this.used=now;
++        }
++        public String getUser() { return user; }
++        public String getStore() { return store; }
++        public long getRevision() { return revision; }
++    }
++    private final Map<String,Ticket> tickets = new HashMap<>();
++    private final LongSupplier clock;
++    public SessionLedger(LongSupplier clock) { this.clock=clock; }
++    public synchronized String issue(String user,String store,long revision) {
++        if(user==null || user.trim().isEmpty() || store==null || store.trim().isEmpty() || revision<0)
++            throw new IllegalArgumentException("SESSION_ARGUMENTS");
++        String token=UUID.randomUUID().toString()+UUID.randomUUID().toString();
++        tickets.put(token,new Ticket(user,store,revision,clock.getAsLong()));
++        return token;
++    }
++    public synchronized Ticket peek(String token) {
++        Ticket ticket=tickets.get(token);
++        if(ticket==null) throw new IllegalStateException("SESSION_INVALID");
++        return ticket;
++    }
++    public synchronized Ticket validate(String token,long revision,boolean enabled) {
++        Ticket ticket=peek(token); long now=clock.getAsLong();
++        if(!enabled || revision!=ticket.revision || now<ticket.used || now<ticket.born ||
++            now-ticket.used>=IDLE_MS || now-ticket.born>=ABSOLUTE_MS) {
++            tickets.remove(token);
++            throw new IllegalStateException("SESSION_EXPIRED");
++        }
++        ticket.used=now; return ticket;
++    }
++    public synchronized Ticket remove(String token) { return tickets.remove(token); }
++    public synchronized void revokeUser(String user) { tickets.values().removeIf(t -> t.user.equals(user)); }
++    public synchronized void revokeExcept(String user) { tickets.values().removeIf(t -> !t.user.equals(user)); }
++    public synchronized void clear() { tickets.clear(); }
++}
+--- a/tests-jvm/AccessCoreChecks.java
++++ b/tests-jvm/AccessCoreChecks.java
+@@ -0,0 +1,54 @@
++import cm.multicommerce.client.*;
++import java.util.*;
++import java.util.concurrent.atomic.AtomicLong;
++
++/** No Android stubs: compiles and executes the actual production Java classes. */
++public final class AccessCoreChecks {
++    static int passed=0;
++    static void check(String id,Runnable test) {test.run();passed++;System.out.println("PASS "+id);}
++    static void expect(String message,Runnable action) {
++        try {action.run();} catch(IllegalStateException|IllegalArgumentException e) {
++            if(!message.equals(e.getMessage()))throw new AssertionError("Expected "+message+", got "+e.getMessage());
++            return;
++        }
++        throw new AssertionError("Expected failure "+message);
++    }
++    static void yes(boolean condition) {if(!condition)throw new AssertionError();}
++    public static void main(String[] args) {
++        check("session_identity",() -> {SessionLedger l=new SessionLedger(()->0);String t=l.issue("u","s",1);yes(l.validate(t,1,true).getUser().equals("u"));yes(l.peek(t).getStore().equals("s"));});
++        check("unknown_token_denied",() -> expect("SESSION_INVALID",()->new SessionLedger(()->0).peek("unknown")));
++        check("empty_user_denied",() -> expect("SESSION_ARGUMENTS",()->new SessionLedger(()->0).issue(" ","s",0)));
++        check("empty_store_denied",() -> expect("SESSION_ARGUMENTS",()->new SessionLedger(()->0).issue("u","",0)));
++        check("negative_revision_denied",() -> expect("SESSION_ARGUMENTS",()->new SessionLedger(()->0).issue("u","s",-1)));
++        check("idle_before_boundary",() -> {AtomicLong c=new AtomicLong();SessionLedger l=new SessionLedger(c::get);String t=l.issue("u","s",0);c.set(SessionLedger.IDLE_MS-1);l.validate(t,0,true);});
++        check("idle_at_boundary",() -> {AtomicLong c=new AtomicLong();SessionLedger l=new SessionLedger(c::get);String t=l.issue("u","s",0);c.set(SessionLedger.IDLE_MS);expect("SESSION_EXPIRED",()->l.validate(t,0,true));});
++        check("expired_token_removed",() -> {AtomicLong c=new AtomicLong();SessionLedger l=new SessionLedger(c::get);String t=l.issue("u","s",0);c.set(SessionLedger.IDLE_MS);expect("SESSION_EXPIRED",()->l.validate(t,0,true));expect("SESSION_INVALID",()->l.peek(t));});
++        check("activity_renews_idle",() -> {AtomicLong c=new AtomicLong();SessionLedger l=new SessionLedger(c::get);String t=l.issue("u","s",0);c.set(800_000);l.validate(t,0,true);c.set(1_600_000);l.validate(t,0,true);});
++        check("absolute_limit_not_extended",() -> {AtomicLong c=new AtomicLong();SessionLedger l=new SessionLedger(c::get);String t=l.issue("u","s",0);for(long n=800_000;n<SessionLedger.ABSOLUTE_MS;n+=800_000){c.set(n);l.validate(t,0,true);}c.set(SessionLedger.ABSOLUTE_MS);expect("SESSION_EXPIRED",()->l.validate(t,0,true));});
++        check("clock_rollback_denied",() -> {AtomicLong c=new AtomicLong(100);SessionLedger l=new SessionLedger(c::get);String t=l.issue("u","s",0);c.set(99);expect("SESSION_EXPIRED",()->l.validate(t,0,true));});
++        check("disabled_account_denied",() -> {SessionLedger l=new SessionLedger(()->0);String t=l.issue("u","s",0);expect("SESSION_EXPIRED",()->l.validate(t,0,false));});
++        check("changed_revision_denied",() -> {SessionLedger l=new SessionLedger(()->0);String t=l.issue("u","s",1);expect("SESSION_EXPIRED",()->l.validate(t,2,true));});
++        check("revoke_user_all_stores",() -> {SessionLedger l=new SessionLedger(()->0);String a=l.issue("u","a",0),b=l.issue("u","b",0),c=l.issue("other","a",0);l.revokeUser("u");expect("SESSION_INVALID",()->l.peek(a));expect("SESSION_INVALID",()->l.peek(b));l.peek(c);});
++        check("revoke_except_owner",() -> {SessionLedger l=new SessionLedger(()->0);String a=l.issue("owner","a",0),b=l.issue("u","b",0);l.revokeExcept("owner");l.peek(a);expect("SESSION_INVALID",()->l.peek(b));});
++        check("lock_all",() -> {SessionLedger l=new SessionLedger(()->0);String a=l.issue("u","a",0);l.clear();expect("SESSION_INVALID",()->l.peek(a));});
++        check("token_uniqueness",() -> {SessionLedger l=new SessionLedger(()->0);Set<String> seen=new HashSet<>();for(int i=0;i<1000;i++)yes(seen.add(l.issue("u","s",0)));});
++        check("remove_returns_identity",() -> {SessionLedger l=new SessionLedger(()->0);String a=l.issue("u","a",0);yes(l.remove(a).getUser().equals("u"));expect("SESSION_INVALID",()->l.peek(a));});
++        check("single_flight",() -> {AccessRequestGate g=new AccessRequestGate();yes(g.begin()>0);yes(g.begin()==-1);});
++        check("finish_allows_next",() -> {AccessRequestGate g=new AccessRequestGate();long a=g.begin();yes(g.finish(a));yes(g.begin()>a);});
++        check("duplicate_finish_denied",() -> {AccessRequestGate g=new AccessRequestGate();long a=g.begin();yes(g.finish(a));yes(!g.finish(a));});
++        check("lock_discards_late_result",() -> {AccessRequestGate g=new AccessRequestGate();long a=g.begin();g.cancel();yes(!g.isCurrent(a));yes(!g.finish(a));});
++        check("stale_finish_does_not_clear_new_request",() -> {AccessRequestGate g=new AccessRequestGate();long a=g.begin();g.cancel();long b=g.begin();yes(!g.finish(a));yes(g.isCurrent(b));yes(g.begin()==-1);});
++        check("closed_gate_denies_requests",() -> {AccessRequestGate g=new AccessRequestGate();long a=g.begin();g.close();yes(g.begin()==-1);yes(!g.isCurrent(a));});
++        check("repeated_cancel_is_monotonic",() -> {AccessRequestGate g=new AccessRequestGate();long a=g.cancel();yes(g.cancel()>a);});
++        check("hash_deterministic_and_256_bits",() -> {String salt="AAECAwQFBgcICQoLDA0ODw==";byte[] a=PasswordHasher.derive("test-only-passphrase".toCharArray(),salt),b=PasswordHasher.derive("test-only-passphrase".toCharArray(),salt);yes(a.length==32);yes(PasswordHasher.matches(a,b));System.out.println("VECTOR "+HexFormat.of().formatHex(a));});
++        check("hash_salt_changes_result",() -> {byte[] a=PasswordHasher.derive("test-only-passphrase".toCharArray(),"AAECAwQFBgcICQoLDA0ODw=="),b=PasswordHasher.derive("test-only-passphrase".toCharArray(),"AAAAAAAAAAAAAAAAAAAAAA==");yes(!PasswordHasher.matches(a,b));});
++        check("hash_password_changes_result",() -> {String salt="AAAAAAAAAAAAAAAAAAAAAA==";yes(!PasswordHasher.matches(PasswordHasher.derive("test-only-passphrase".toCharArray(),salt),PasswordHasher.derive("another-test-passphrase".toCharArray(),salt)));});
++        check("hash_low_work_factor_denied",() -> expect("HASH_PARAMETERS",()->PasswordHasher.derive("x".toCharArray(),"AAAAAAAAAAAAAAAAAAAAAA==",1)));
++        check("hash_high_work_factor_denied",() -> expect("HASH_PARAMETERS",()->PasswordHasher.derive("x".toCharArray(),"AAAAAAAAAAAAAAAAAAAAAA==",1_200_001)));
++        check("hash_bad_salt_denied",() -> expect("HASH_SALT",()->PasswordHasher.derive("x".toCharArray(),"AA==")));
++        check("hash_oversize_password_denied",() -> expect("HASH_PARAMETERS",()->PasswordHasher.derive(new char[129],"AAAAAAAAAAAAAAAAAAAAAA==")));
++        check("salt_random_and_128_bits",() -> {String a=PasswordHasher.salt(),b=PasswordHasher.salt();yes(!a.equals(b));yes(Base64.getDecoder().decode(a).length==16);});
++        check("comparison_handles_null",() -> yes(!PasswordHasher.matches(null,new byte[32])));
++        System.out.println("TOTAL "+passed);
++    }
++}
+--- a/tools/command_integrity.py
++++ b/tools/command_integrity.py
+@@ -0,0 +1,13 @@
++"""Normalize only the reviewed product-origin guard; keep old command hashes normative."""
++import re
++ORIGIN_GUARD='''            checkRule(one("SELECT p.id FROM products p WHERE p.id=? AND (EXISTS(SELECT 1 FROM audit a WHERE a.object_id=p.id AND a.store=? AND a.event='PRODUCT_CREATED') OR EXISTS(SELECT 1 FROM supplies s JOIN lots l ON l.id=s.lot WHERE s.product=p.id AND l.store=?))",product,actor.store,actor.store)!=null,"PRODUCT_UNKNOWN_OR_FORBIDDEN")
++'''
++def normalize_command(source):
++    return source.replace(ORIGIN_GUARD,'')
++def commands(source):
++    result={}
++    for match in re.finditer(r'    @Synchronized fun (\w+)\(',source):
++        end=re.search(r'\n    (?:@Synchronized |private |fun |override )',source[match.end():])
++        if end:
++            result[match.group(1)]=source[match.start():match.end()+end.start()]
++    return result
+--- a/tools/run_access_core.py
++++ b/tools/run_access_core.py
+@@ -0,0 +1,23 @@
++"""Compile actual production Java security cores and run deterministic JVM checks."""
++from pathlib import Path
++import subprocess,tempfile,hashlib,re,json
++ROOT=Path(__file__).resolve().parents[1]
++K=ROOT/'android-client/app/src/main/java/cm/multicommerce/client'
++EV=ROOT/'evidence/CP-BLOC02A';EV.mkdir(parents=True,exist_ok=True)
++sources=[K/(n+'.java') for n in ['SessionLedger','AccessRequestGate','PasswordHasher']]+[ROOT/'tests-jvm/AccessCoreChecks.java']
++with tempfile.TemporaryDirectory() as tmp:
++ build=subprocess.run(['javac','--release','17','-d',tmp,*map(str,sources)],capture_output=True,text=True,timeout=60)
++ (EV/'jvm-compile.log').write_text(build.stdout+build.stderr)
++ if build.returncode:raise SystemExit(build.returncode)
++ run=subprocess.run(['java','-cp',tmp,'AccessCoreChecks'],capture_output=True,text=True,timeout=60)
++ (EV/'jvm-tests.log').write_text(run.stdout+run.stderr)
++ assert run.returncode==0,run.stderr
++ # Cross-check production Java PBKDF2 output against Python's independent crypto implementation.
++ vector=re.search(r'^VECTOR (\w+)$',run.stdout,re.M).group(1)
++ expected=hashlib.pbkdf2_hmac('sha256',b'test-only-passphrase',bytes(range(16)),600_000,32).hex()
++ assert vector==expected,(vector,expected)
++ total=int(re.search(r'^TOTAL (\d+)$',run.stdout,re.M).group(1))
++ report={'production_java_compiled':True,'jvm_checks_passed':total,'independent_pbkdf2_vector_pass':True,'android_compiled':False,
++ 'source_sha256':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}}
++ (EV/'jvm-verification.json').write_text(json.dumps(report,indent=2))
++ print(f'{total} production JVM checks passed; independent PBKDF2 vector passed. Android NOT compiled.')
+--- a/tools/test_access_sql.py
++++ b/tools/test_access_sql.py
+@@ -0,0 +1,64 @@
++"""Run actual access schema/queries in SQLite. Does not execute Kotlin or Android Keystore."""
++from pathlib import Path
++import unittest,sqlite3,re,json
++ROOT=Path(__file__).resolve().parents[1]
++K=ROOT/'android-client/app/src/main/java/cm/multicommerce/client'
++class AccessSqlTests(unittest.TestCase):
++ def setUp(self):
++  self.db=sqlite3.connect(':memory:');self.db.execute('PRAGMA foreign_keys=ON')
++  self.db.executescript((ROOT/'android-client/app/src/main/assets/access_schema.sql').read_text())
++  self.db.execute("INSERT INTO companies VALUES('co','Commerce test')")
++  self.db.execute("INSERT INTO stores VALUES('a','co','Magasin A','AAA',0)")
++  self.db.execute("INSERT INTO stores VALUES('b','co','Magasin B','BBB',1)")
++  self.db.execute("INSERT INTO roles VALUES('OWNER','Propriétaire','[\"stock.read\"]')")
++  self.db.execute("INSERT INTO roles VALUES('CUSTOM-X','Lecture','[\"stock.read\"]')")
++  self.db.execute("INSERT INTO users(id,login,name,enabled,salt,verifier,iterations) VALUES('u','test','Test',1,'salt-test','verifier-test',600000)")
++  self.db.execute("INSERT INTO memberships VALUES('u','a','CUSTOM-X')");self.db.commit()
++ def tearDown(self):self.db.close()
++ def test_all_repository_sql_prepares(self):
++  queries=re.findall(r'(?:rows|row|write)\("([^"\n]+)"',(K/'SecurityRepository.kt').read_text())
++  self.assertGreater(len(queries),30)
++  for sql in queries:self.db.execute('EXPLAIN '+sql,[None]*sql.count('?'))
++ def test_duplicate_store_code_rejected(self):
++  with self.assertRaises(sqlite3.IntegrityError):self.db.execute("INSERT INTO stores VALUES('c','co','C','AAA',0)")
++ def test_duplicate_login_rejected(self):
++  with self.assertRaises(sqlite3.IntegrityError):self.db.execute("INSERT INTO users(id,login,name,enabled,salt,verifier,iterations) VALUES('v','test','V',1,'s','v',600000)")
++ def test_membership_is_store_scoped(self):
++  self.assertIsNone(self.db.execute("SELECT role FROM memberships WHERE user=? AND store=?",('u','b')).fetchone())
++ def test_missing_role_rejected(self):
++  with self.assertRaises(sqlite3.IntegrityError):self.db.execute("INSERT INTO memberships VALUES('u','b','missing')")
++ def test_missing_user_rejected(self):
++  with self.assertRaises(sqlite3.IntegrityError):self.db.execute("INSERT INTO memberships VALUES('missing','b','OWNER')")
++ def test_role_update_preserves_membership(self):
++  self.db.execute("UPDATE roles SET permissions=? WHERE id=?",('["sale.read"]','CUSTOM-X'))
++  self.assertEqual(('CUSTOM-X',),self.db.execute("SELECT role FROM memberships WHERE user='u'").fetchone())
++ def test_role_revision_invalidates_all_members(self):
++  self.db.execute("UPDATE users SET revision=revision+1 WHERE id IN (SELECT user FROM memberships WHERE role=?)",('CUSTOM-X',))
++  self.assertEqual((1,),self.db.execute("SELECT revision FROM users WHERE id='u'").fetchone())
++ def test_password_reset_requires_change_and_increments_revision(self):
++  self.db.execute("UPDATE users SET salt=?,verifier=?,iterations=?,must_change=?,failures=0,locked_until=0,revision=revision+1 WHERE id=?",('new-salt','new-verifier',600000,1,'u'))
++  self.assertEqual((1,1,0,0),self.db.execute("SELECT must_change,revision,failures,locked_until FROM users WHERE id='u'").fetchone())
++ def test_access_revocation_removes_only_target_store(self):
++  self.db.execute("INSERT INTO memberships VALUES('u','b','CUSTOM-X')")
++  self.db.execute("DELETE FROM memberships WHERE user=? AND store=?",('u','a'))
++  self.assertEqual([('b',)],self.db.execute("SELECT store FROM memberships WHERE user='u'").fetchall())
++ def test_event_update_forbidden(self):
++  self.db.execute("INSERT INTO security_events VALUES('e','now','u','a','TEST','u','motif')")
++  with self.assertRaises(sqlite3.IntegrityError):self.db.execute("UPDATE security_events SET reason='changed'")
++ def test_event_delete_forbidden(self):
++  self.db.execute("INSERT INTO security_events VALUES('e','now','u','a','TEST','u','motif')")
++  with self.assertRaises(sqlite3.IntegrityError):self.db.execute("DELETE FROM security_events")
++ def test_transaction_rolls_back_password_if_audit_fails(self):
++  with self.assertRaises(sqlite3.IntegrityError):
++   with self.db:
++    self.db.execute("UPDATE users SET verifier='changed',revision=revision+1 WHERE id='u'")
++    self.db.execute("INSERT INTO security_events VALUES('e',NULL,'u','a','TEST','u','reason')")
++  self.assertEqual(('verifier-test',0),self.db.execute("SELECT verifier,revision FROM users WHERE id='u'").fetchone())
++ def test_weak_hash_parameters_rejected(self):
++  with self.assertRaises(sqlite3.IntegrityError):self.db.execute("UPDATE users SET iterations=1")
++ def test_invalid_sector_rejected(self):
++  with self.assertRaises(sqlite3.IntegrityError):self.db.execute("UPDATE stores SET sector=9")
++ def test_store_rename_keeps_identity(self):
++  self.db.execute("UPDATE stores SET name=?,code=?,sector=? WHERE id=?",('Nouveau nom','NEW',3,'a'))
++  self.assertEqual(('a',),self.db.execute("SELECT store FROM memberships WHERE user='u'").fetchone())
++if __name__=='__main__':unittest.main()
+--- a/tools/test_access_wiring.py
++++ b/tools/test_access_wiring.py
+@@ -0,0 +1,40 @@
++from pathlib import Path
++import unittest
++from command_integrity import ORIGIN_GUARD
++ROOT=Path(__file__).resolve().parents[1]
++K=ROOT/'android-client/app/src/main/java/cm/multicommerce/client'
++class AccessWiringTests(unittest.TestCase):
++ def test_live_session_guard_is_required_in_production(self):
++  s=(K/'LocalCommerce.kt').read_text()
++  self.assertIn('authorizer!=null || (debug && name!="commerce-risk-02.db")',s)
++  self.assertIn('authorizer?.invoke(p)',s)
++ def test_main_binds_live_token_to_commerce(self):
++  s=(K/'MainActivity.kt').read_text()
++  self.assertIn('access.repository.authorize(session.token,session.store.id,permission)',s)
++  self.assertNotIn('"LOCAL_TEST_OWNER"',s)
++ def test_product_guard_not_lost_by_hash_normalization(self):
++  self.assertEqual(1,(K/'LocalCommerce.kt').read_text().count(ORIGIN_GUARD))
++ def test_snapshot_uses_permission_scoped_lists(self):
++  s=(K/'LocalCommerce.kt').read_text().split('fun snapshot()',1)[1].split('private fun customer',1)[0]
++  for permission in ['stock.read','sale.read','audit.read','cash.read','accounts.read']:
++   self.assertIn('allowed("'+permission+'")',s)
++ def test_same_credential_check_on_sensitive_paths(self):
++  s=(K/'SecurityRepository.kt').read_text()
++  self.assertIn('verifyPassword(user,password)',s)
++  self.assertIn('verifyPassword(user,current)',s)
++  self.assertIn('verifyPassword(row("SELECT * FROM users WHERE id=?",t.user),ownerPassword)',s)
++ def test_viewmodel_cancellation_and_secret_cleanup(self):
++  s=(K/'SecurityViewModel.kt').read_text()
++  self.assertIn('if(request<0) {cleanup();return}',s)
++  self.assertIn('if(!gate.isCurrent(request)) {cleanup();return@execute}',s)
++  self.assertIn('finally {cleanup()}',s)
++  self.assertIn('if(gate.finish(request))',s)
++ def test_role_editor_uses_selected_role_id(self):
++  s=(K/'AccessScreens.kt').read_text()
++  self.assertIn('repo.saveRole(token,roleId,n,permissions,why)',s)
++  self.assertIn('editingRole=p.id',s)
++ def test_reset_requires_owner_and_current_password(self):
++  s=(K/'SecurityRepository.kt').read_text().split('fun resetUserPassword',1)[1].split('fun updateStore',1)[0]
++  self.assertIn('owner(token)',s);self.assertIn('uid!=t.user',s)
++  self.assertIn('verifyPassword(',s);self.assertIn('replacePassword(uid,temporary,true)',s)
++if __name__=='__main__':unittest.main()
+--- a/tools/test_audit01_sources.py
++++ b/tools/test_audit01_sources.py
+@@ -28,9 +28,11 @@
+     import re
+     previous=(ROOT/'evidence/CP-STRUCT02/LocalCommerce-before.kt.txt').read_text()
+     current=(ROOT/name).read_text()
+-    def commands(t):
+-     return re.sub(r'data class StockItem[^\n]+','',t).split('    @Synchronized fun snapshot()',1)[0]
+-    self.assertEqual(commands(previous),commands(current))
++    from command_integrity import commands,normalize_command
++    for command,body in commands(previous).items():
++     if command=='snapshot':continue # role-scoped projection is verified separately
++     self.assertIn(command,commands(current))
++     self.assertEqual(normalize_command(body),normalize_command(commands(current)[command]),command)
+    else:self.assertEqual(sha,hashlib.sha256((ROOT/name).read_bytes()).hexdigest(),name)
+  def test_medium_dashboard_not_compressed_expanded(self):
+   s=(K/'OpalineComponents.kt').read_text();self.assertIn('else if(medium)',s);self.assertIn('OpalineMetrics(state,columns=4)',s)
+--- a/tools/test_opaline_sources.py
++++ b/tools/test_opaline_sources.py
+@@ -25,7 +25,7 @@
+     def test_main_uses_native_home(self):self.assertIn('0 -> OpalineHome',self.main)
+     def test_old_horizontal_tab_list_removed(self):self.assertNotIn('FilterChip(selected=page==i',self.main)
+     def test_old_full_width_photo_removed(self):self.assertNotIn('height(180.dp)',self.main)
+-    def test_round_actions(self):self.assertIn('.border(1.dp,c.outline,CircleShape).clickable',self.components)
++    def test_round_actions(self):self.assertIn('.border(1.dp,c.outline,CircleShape).opalineEdge(CircleShape).clickable',self.components)
+     def test_actions_before_metrics_on_phone(self):
+         branch=self.components.split('if(phone) {',1)[1].split('} else {',1)[0]
+         self.assertLess(branch.index('OpalineActions'),branch.index('OpalineMetrics'))
+--- a/tools/test_read_sources.py
++++ b/tools/test_read_sources.py
+@@ -11,7 +11,8 @@
+    m=re.search(r'    @Synchronized fun '+name+r'\(',source)
+    end=re.search(r'\n    (?:@Synchronized |private |fun |override )',source[m.end():])
+    body=source[m.start():m.end()+end.start()]
+-   self.assertEqual(digest,hashlib.sha256(body.encode()).hexdigest(),name)
++   from command_integrity import normalize_command
++   self.assertEqual(digest,hashlib.sha256(normalize_command(body).encode()).hexdigest(),name)
+  def test_shared_queries_read_only(self):
+   queries=json.loads((ROOT/'android-client/app/src/main/assets/read_queries.json').read_text())
+   self.assertEqual(4,len(queries))

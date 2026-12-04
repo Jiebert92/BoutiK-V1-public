@@ -1,0 +1,12 @@
+{
+  "final_release": false,
+  "checks": {
+    "native_build_pass": false,
+    "native_connected_tests_pass": false,
+    "functional_scope_complete": false,
+    "visual_acceptance_complete": false,
+    "security_release_review_pass": false,
+    "signed_installable_available": false
+  },
+  "note": "Les validations produit, visuelles et sécurité exigent des preuves dédiées ; elles ne sont jamais déduites des tests Python."
+}

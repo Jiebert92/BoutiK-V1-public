@@ -1,0 +1,35 @@
+test_actual_production_java_policy (tools.test_preparation_c6.PreparationC6.test_actual_production_java_policy) ... PASS 96 production preparation assertions
+ok
+test_both_order_entries_use_automatic_dialog (tools.test_preparation_c6.PreparationC6.test_both_order_entries_use_automatic_dialog) ... ok
+test_duplicate_label_rejected_per_store (tools.test_preparation_c6.PreparationC6.test_duplicate_label_rejected_per_store) ... ok
+test_failed_rule_change_rolls_back_station_creation (tools.test_preparation_c6.PreparationC6.test_failed_rule_change_rolls_back_station_creation) ... ok
+test_inline_setup_and_reload_keep_order_accessible (tools.test_preparation_c6.PreparationC6.test_inline_setup_and_reload_keep_order_accessible) ... ok
+test_migration_does_not_infer_product_rule (tools.test_preparation_c6.PreparationC6.test_migration_does_not_infer_product_rule) ... ok
+test_migration_preserves_existing_order_route_and_data (tools.test_preparation_c6.PreparationC6.test_migration_preserves_existing_order_route_and_data) ... ok
+test_mutations_authorized_and_audited (tools.test_preparation_c6.PreparationC6.test_mutations_authorized_and_audited) ... ok
+test_new_order_ui_has_no_manual_route_selector (tools.test_preparation_c6.PreparationC6.test_new_order_ui_has_no_manual_route_selector) ... ok
+test_no_delete_station_api_and_pending_guard (tools.test_preparation_c6.PreparationC6.test_no_delete_station_api_and_pending_guard) ... ok
+test_old_orders_use_snapshot_or_legacy_route (tools.test_preparation_c6.PreparationC6.test_old_orders_use_snapshot_or_legacy_route) ... ok
+test_order_route_resolved_in_repository_not_payload (tools.test_preparation_c6.PreparationC6.test_order_route_resolved_in_repository_not_payload) ... ok
+test_order_snapshot_contains_station_label_and_rule_revision (tools.test_preparation_c6.PreparationC6.test_order_snapshot_contains_station_label_and_rule_revision) ... ok
+test_product_editor_freezes_revisions_while_editing (tools.test_preparation_c6.PreparationC6.test_product_editor_freezes_revisions_while_editing) ... ok
+test_real_v19_order_survives_additive_migration (tools.test_preparation_c6.PreparationC6.test_real_v19_order_survives_additive_migration) ... ok
+test_rule_accepts_compatible_active_station (tools.test_preparation_c6.PreparationC6.test_rule_accepts_compatible_active_station) ... ok
+test_rule_rejects_inactive_station (tools.test_preparation_c6.PreparationC6.test_rule_rejects_inactive_station) ... ok
+test_rule_rejects_incompatible_station (tools.test_preparation_c6.PreparationC6.test_rule_rejects_incompatible_station) ... ok
+test_rule_rejects_other_store (tools.test_preparation_c6.PreparationC6.test_rule_rejects_other_store) ... ok
+test_rule_rejects_unknown_product (tools.test_preparation_c6.PreparationC6.test_rule_rejects_unknown_product) ... ok
+test_rule_revision_guard (tools.test_preparation_c6.PreparationC6.test_rule_revision_guard) ... ok
+test_rule_update_rechecks_station_type (tools.test_preparation_c6.PreparationC6.test_rule_update_rechecks_station_type) ... ok
+test_same_station_id_independent_between_stores (tools.test_preparation_c6.PreparationC6.test_same_station_id_independent_between_stores) ... ok
+test_settings_queue_and_product_editor_connected (tools.test_preparation_c6.PreparationC6.test_settings_queue_and_product_editor_connected) ... ok
+test_station_cannot_change_type_when_assigned (tools.test_preparation_c6.PreparationC6.test_station_cannot_change_type_when_assigned) ... ok
+test_station_cannot_disable_when_assigned (tools.test_preparation_c6.PreparationC6.test_station_cannot_disable_when_assigned) ... ok
+test_station_rename_allowed_and_does_not_rewrite_orders (tools.test_preparation_c6.PreparationC6.test_station_rename_allowed_and_does_not_rewrite_orders) ... ok
+test_station_revision_guard (tools.test_preparation_c6.PreparationC6.test_station_revision_guard) ... ok
+test_whole_seat_service_cannot_fake_preparation (tools.test_preparation_c6.PreparationC6.test_whole_seat_service_cannot_fake_preparation) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 16.604s
+
+OK

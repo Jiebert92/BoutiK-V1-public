@@ -1,0 +1,52 @@
+test_v1_to_v6 (test_stock_encrypted_migration.StockEncryptedMigrationTests.test_v1_to_v6) ... ok
+test_v2_to_v6 (test_stock_encrypted_migration.StockEncryptedMigrationTests.test_v2_to_v6) ... ok
+test_v3_to_v6 (test_stock_encrypted_migration.StockEncryptedMigrationTests.test_v3_to_v6) ... ok
+test_v4_to_v6 (test_stock_encrypted_migration.StockEncryptedMigrationTests.test_v4_to_v6) ... ok
+test_v5_to_v6 (test_stock_encrypted_migration.StockEncryptedMigrationTests.test_v5_to_v6) ... ok
+test_cost_data_redacted_for_stock_only_readers (test_stock_integration.StockIntegrationTests.test_cost_data_redacted_for_stock_only_readers) ... ok
+test_expiry_does_not_confirm_loss (test_stock_integration.StockIntegrationTests.test_expiry_does_not_confirm_loss) ... ok
+test_fefo_does_not_sell_or_change_valuation (test_stock_integration.StockIntegrationTests.test_fefo_does_not_sell_or_change_valuation) ... ok
+test_fresh_without_date_never_automatically_discarded (test_stock_integration.StockIntegrationTests.test_fresh_without_date_never_automatically_discarded) ... ok
+test_initialization_requires_empty_store (test_stock_integration.StockIntegrationTests.test_initialization_requires_empty_store) ... ok
+test_legacy_counts_now_open_risk_cases (test_stock_integration.StockIntegrationTests.test_legacy_counts_now_open_risk_cases) ... ok
+test_new_mutations_use_transaction_permission_wrapper (test_stock_integration.StockIntegrationTests.test_new_mutations_use_transaction_permission_wrapper) ... ok
+test_risk_decision_precedes_pending_debit (test_stock_integration.StockIntegrationTests.test_risk_decision_precedes_pending_debit) ... ok
+test_stock_state_is_session_owned_and_cleared (test_stock_integration.StockIntegrationTests.test_stock_state_is_session_owned_and_cleared) ... ok
+test_stocktake_rejects_movement_conflict_before_writes (test_stock_integration.StockIntegrationTests.test_stocktake_rejects_movement_conflict_before_writes) ... ok
+test_transfer_never_overwrites_destination_price (test_stock_integration.StockIntegrationTests.test_transfer_never_overwrites_destination_price) ... ok
+test_transfer_remaining_accounts_for_incidents (test_stock_integration.StockIntegrationTests.test_transfer_remaining_accounts_for_incidents) ... ok
+test_transfer_scope_does_not_weaken_normal_authorization (test_stock_integration.StockIntegrationTests.test_transfer_scope_does_not_weaken_normal_authorization) ... ok
+test_transfer_targets_require_narrow_authorization (test_stock_integration.StockIntegrationTests.test_transfer_targets_require_narrow_authorization) ... ok
+test_ui_routes_and_legacy_consultation_preserved (test_stock_integration.StockIntegrationTests.test_ui_routes_and_legacy_consultation_preserved) ... ok
+test_v6_schema_is_active (test_stock_integration.StockIntegrationTests.test_v6_schema_is_active) ... ok
+test_actual_production_policy_on_jvm (test_stock_policy.StockPolicyTests.test_actual_production_policy_on_jvm) ... ok
+test_decision_is_immutable (test_stock_schema.StockSchemaTests.test_decision_is_immutable) ... ok
+test_dispatched_transfer_cannot_cancel (test_stock_schema.StockSchemaTests.test_dispatched_transfer_cannot_cancel) ... ok
+test_initialization_once (test_stock_schema.StockSchemaTests.test_initialization_once) ... ok
+test_location_scope (test_stock_schema.StockSchemaTests.test_location_scope) ... ok
+test_new_schema_preserves_old_supply (test_stock_schema.StockSchemaTests.test_new_schema_preserves_old_supply) ... ok
+test_old_receipt_path_cannot_duplicate_transfer_stock (test_stock_schema.StockSchemaTests.test_old_receipt_path_cannot_duplicate_transfer_stock) ... ok
+test_pending_cannot_be_taken_without_decision (test_stock_schema.StockSchemaTests.test_pending_cannot_be_taken_without_decision) ... ok
+test_pending_decision_releases_floor (test_stock_schema.StockSchemaTests.test_pending_decision_releases_floor) ... ok
+test_receipt_requires_dispatch (test_stock_schema.StockSchemaTests.test_receipt_requires_dispatch) ... ok
+test_risk_decision_over_limit (test_stock_schema.StockSchemaTests.test_risk_decision_over_limit) ... ok
+test_risk_immutable (test_stock_schema.StockSchemaTests.test_risk_immutable) ... ok
+test_risk_partial_decisions (test_stock_schema.StockSchemaTests.test_risk_partial_decisions) ... ok
+test_risk_scope (test_stock_schema.StockSchemaTests.test_risk_scope) ... ok
+test_stocktake_cannot_delete (test_stock_schema.StockSchemaTests.test_stocktake_cannot_delete) ... ok
+test_stocktake_closed_is_immutable (test_stock_schema.StockSchemaTests.test_stocktake_closed_is_immutable) ... ok
+test_stocktake_line_scope (test_stock_schema.StockSchemaTests.test_stocktake_line_scope) ... ok
+test_transfer_line_immutable (test_stock_schema.StockSchemaTests.test_transfer_line_immutable) ... ok
+test_transfer_must_be_accepted (test_stock_schema.StockSchemaTests.test_transfer_must_be_accepted) ... ok
+test_transfer_overreceipt (test_stock_schema.StockSchemaTests.test_transfer_overreceipt) ... ok
+test_transfer_partial_receipts (test_stock_schema.StockSchemaTests.test_transfer_partial_receipts) ... ok
+test_transfer_receipt_immutable (test_stock_schema.StockSchemaTests.test_transfer_receipt_immutable) ... ok
+test_transfer_receipt_path_matches_control (test_stock_schema.StockSchemaTests.test_transfer_receipt_path_matches_control) ... ok
+test_transfer_requires_different_stores (test_stock_schema.StockSchemaTests.test_transfer_requires_different_stores) ... ok
+test_transfer_revision_is_optimistic (test_stock_schema.StockSchemaTests.test_transfer_revision_is_optimistic) ... ok
+test_unassigned_receipt_pending_remains_usable (test_stock_schema.StockSchemaTests.test_unassigned_receipt_pending_remains_usable) ... ok
+
+----------------------------------------------------------------------
+Ran 47 tests in 43.802s
+
+OK

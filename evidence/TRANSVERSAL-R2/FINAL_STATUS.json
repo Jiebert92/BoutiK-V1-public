@@ -1,0 +1,30 @@
+{
+  "version": "0.5.1-TRANSVERSAL-R2",
+  "versionCode": 66,
+  "schema": 23,
+  "targeted_tests": 103,
+  "passed": 103,
+  "failed": 0,
+  "skipped": 0,
+  "parser_legacy_exceptions": [
+    "AccessScreens.kt",
+    "TestDatabaseFiles.kt"
+  ],
+  "android_build": "NOT_RUN",
+  "scope": "PARTIAL_TRANSVERSAL_IMPLEMENTATION",
+  "changed_client_files": [
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/CatalogScreens.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/CommerceQuery.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/CommercialCheckoutDialog.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/CommercialScreens.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/FloorServiceMoveDialog.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/FormSectionPolicy.java",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/InternationalFields.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/MainActivity.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/ProductQuickJourney.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/PurchaseWizard.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/PurchaseWorkspaceComponents.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/StructuredForms.kt",
+    "Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/TransferDraft.kt"
+  ]
+}

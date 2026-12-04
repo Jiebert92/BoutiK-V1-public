@@ -1,0 +1,865 @@
+--- a/android-client/app/build.gradle.kts
++++ b/android-client/app/build.gradle.kts
+@@ -6,8 +6,8 @@
+         applicationId = "cm.multicommerce.client.riskprototype"
+         minSdk = 26
+         targetSdk = 36
+-        versionCode = 4
+-        versionName = "0.0.4-CP-CONST04"
++        versionCode = 6
++        versionName = "0.0.6-CP-UX02"
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+     }
+     buildFeatures { compose = true }
+@@ -24,4 +24,7 @@
+     androidTestImplementation("androidx.test:runner:1.6.2")
+     androidTestImplementation("androidx.test.ext:junit:1.2.1")
+     androidTestImplementation("androidx.test:core:1.6.1")
++    androidTestImplementation(platform("androidx.compose:compose-bom:2025.08.01"))
++    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
++    debugImplementation("androidx.compose.ui:ui-test-manifest")
+ }
+--- a/android-client/app/src/androidTest/java/cm/multicommerce/client/OpalineDialogTest.kt
++++ b/android-client/app/src/androidTest/java/cm/multicommerce/client/OpalineDialogTest.kt
+@@ -0,0 +1,35 @@
++package cm.multicommerce.client
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.material3.Text
++import androidx.compose.material3.TextButton
++import androidx.compose.runtime.*
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.createComposeRule
++import org.junit.Rule
++import org.junit.Test
++class OpalineDialogTest {
++    @get:Rule val rule=createComposeRule()
++    @Test fun closeButtonDismissesWindow() {
++        rule.setContent {
++            var open by remember { mutableStateOf(true) }
++            MaterialTheme(colorScheme=opalineScheme(0,false)) {
++                if(open)OpalineDialog(onDismissRequest={open=false},title={Text("Fenêtre de test")},
++                    text={Text("Contenu")},confirmButton={TextButton(onClick={open=false}){Text("Terminer")}})
++            }
++        }
++        rule.onNodeWithTag("opaline-dialog").assertIsDisplayed()
++        rule.onNodeWithContentDescription("Fermer la fenêtre").performClick()
++        rule.onNodeWithTag("opaline-dialog").assertDoesNotExist()
++    }
++    @Test fun fieldAcceptsTextInThemedWindow() {
++        rule.setContent {
++            var value by remember { mutableStateOf("") }
++            MaterialTheme(colorScheme=opalineScheme(4,true)) {
++                OpalineDialog(onDismissRequest={},title={Text("Recherche")},
++                    text={OpalineField(value,{value=it},"Nom")},confirmButton={Text("Valider")})
++            }
++        }
++        rule.onNodeWithText("Nom").performTextInput("Produit test")
++        rule.onNodeWithText("Produit test").assertIsDisplayed()
++    }
++}
+--- a/android-client/app/src/androidTest/java/cm/multicommerce/client/OpalineVisualTest.kt
++++ b/android-client/app/src/androidTest/java/cm/multicommerce/client/OpalineVisualTest.kt
+@@ -0,0 +1,65 @@
++package cm.multicommerce.client
++
++import android.graphics.Bitmap
++import androidx.compose.foundation.layout.*
++import androidx.compose.foundation.rememberScrollState
++import androidx.compose.foundation.verticalScroll
++import androidx.compose.material3.MaterialTheme
++import androidx.compose.runtime.*
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.graphics.asAndroidBitmap
++import androidx.compose.ui.test.*
++import androidx.compose.ui.test.junit4.createComposeRule
++import androidx.compose.ui.unit.dp
++import androidx.test.platform.app.InstrumentationRegistry
++import org.junit.Rule
++import org.junit.Test
++import java.io.File
++
++// Run on a phone and on portrait/landscape tablet emulators. Not executed at delivery.
++class OpalineVisualTest {
++    @get:Rule val rule = createComposeRule()
++    private fun emptyState() = LocalSnapshot(products=emptyList(),stock=emptyList(),invoices=emptyList(),
++        audit=emptyList(),cash=null,expected=null,draft=null,customers=emptyList(),receivables=emptyList(),paymentReceipts=emptyList())
++
++    @Test fun actionsAreVisibleAndNavigate() {
++        var destination = -1
++        rule.setContent {
++            MaterialTheme(colorScheme=opalineScheme(0,false)) {
++                OpalineShell(0,0,false,"Magasin test",0,{destination=it}) {
++                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
++                        OpalineHome(emptyState(),"Herbert",0,0,false,{destination=it})
++                    }
++                }
++            }
++        }
++        listOf(1,8,2,7).forEach { page ->
++            rule.onNodeWithTag("quick-$page").assertIsDisplayed().performClick()
++            rule.runOnIdle { org.junit.Assert.assertEquals(page,destination) }
++        }
++    }
++
++    @Test fun captureSixAppearancesInBothModes() {
++        var appearance by mutableIntStateOf(0)
++        var dark by mutableStateOf(false)
++        rule.setContent {
++            MaterialTheme(colorScheme=opalineScheme(appearance,dark)) {
++                OpalineShell(0,appearance,dark,"Magasin test",0,{}) {
++                    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
++                        OpalineHome(emptyState(),"Herbert",0,appearance,dark,{})
++                    }
++                }
++            }
++        }
++        val context=InstrumentationRegistry.getInstrumentation().targetContext
++        val dir=File(context.filesDir,"opaline-visual").apply { mkdirs() }
++        for(i in 0..5) for(d in listOf(false,true)) {
++            rule.runOnIdle { appearance=i;dark=d }
++            rule.waitForIdle()
++            rule.onNodeWithTag("home-hero").assertIsDisplayed()
++            val config=context.resources.configuration
++            val output=File(dir,"${config.screenWidthDp}x${config.screenHeightDp}-$i-${if(d)"dark" else "light"}.png")
++            output.outputStream().use { rule.onRoot().captureToImage().asAndroidBitmap().compress(Bitmap.CompressFormat.PNG,100,it) }
++        }
++    }
++}
+--- a/android-client/app/src/main/java/cm/multicommerce/client/MainActivity.kt
++++ b/android-client/app/src/main/java/cm/multicommerce/client/MainActivity.kt
+@@ -22,6 +22,7 @@
+ import androidx.compose.ui.layout.ContentScale
+ import androidx.compose.ui.res.painterResource
+ import androidx.compose.ui.text.font.FontWeight
++import androidx.compose.ui.text.font.FontFamily
+ import androidx.compose.ui.text.input.KeyboardType
+ import androidx.compose.ui.unit.dp
+ import androidx.compose.ui.unit.sp
+@@ -31,7 +32,7 @@
+ 
+ val localPermissions=setOf("catalog.write","buy.write","receive.validate","sale.validate","sale.draft","stock.read","sale.read","audit.read","cash.open","cash.use","cash.read","cash.close","customers.write","accounts.read","credit.allow","payment.receive")
+ val sectorNames=listOf("Bar & Restaurant","Quincaillerie","Mode & Shopping","Téléphonie & High-Tech","Alimentation & Supérette")
+-val sectorImages=listOf(R.drawable.sector_0,R.drawable.sector_1,R.drawable.sector_2,R.drawable.sector_3,R.drawable.sector_4)
++val sectorImages=listOf(R.drawable.sector_1,R.drawable.sector_2,R.drawable.sector_3,R.drawable.sector_4,R.drawable.sector_0)
+ class MainActivity: ComponentActivity() {
+     private val worker=Executors.newSingleThreadExecutor()
+     private var repo: LocalCommerce?=null
+@@ -49,11 +50,15 @@
+     @Composable private fun Client() {
+         val prefs=remember { getSharedPreferences("native-risk-02",MODE_PRIVATE) }
+         var configured by remember { mutableStateOf(prefs.getBoolean("configured",false)) }
+-        var dark by rememberSaveable { mutableStateOf(false) }
+-        var appearance by rememberSaveable { mutableIntStateOf(0) }
++        var dark by rememberSaveable { mutableStateOf(prefs.getBoolean("opaline_dark",false)) }
++        var appearance by rememberSaveable { mutableIntStateOf(prefs.getInt("opaline_appearance",0).coerceIn(0,5)) }
+         var appearanceMenu by remember { mutableStateOf(false) }
+         val colors=opalineScheme(appearance,dark)
+-        MaterialTheme(colorScheme=colors) {
++        MaterialTheme(colorScheme=colors, typography=Typography(
++            headlineMedium=androidx.compose.ui.text.TextStyle(fontSize=28.sp,lineHeight=34.sp,fontWeight=FontWeight.Bold),
++            titleLarge=androidx.compose.ui.text.TextStyle(fontSize=19.sp,lineHeight=25.sp,fontWeight=FontWeight.SemiBold),
++            bodyLarge=androidx.compose.ui.text.TextStyle(fontSize=14.sp,lineHeight=21.sp),
++            bodyMedium=androidx.compose.ui.text.TextStyle(fontSize=13.sp,lineHeight=19.sp))) {
+             Surface(Modifier.fillMaxSize()) {
+                 if(!configured) {
+                     var shop by rememberSaveable { mutableStateOf("") };var owner by rememberSaveable { mutableStateOf("") };var sector by rememberSaveable { mutableIntStateOf(0) };var error by remember { mutableStateOf("") };var saving by remember { mutableStateOf(false) }
+@@ -61,8 +66,8 @@
+                         Text("CANOPÉE",fontSize=14.sp,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.primary)
+                         Text("Votre commerce,\nà portée de main.",fontSize=34.sp,lineHeight=39.sp,fontWeight=FontWeight.Bold)
+                         Text("Tranche native expérimentale. Utilisez uniquement des données de test. L’identité locale n’est pas encore authentifiée.")
+-                        OutlinedTextField(shop,{shop=it.take(100)},label={Text("Nom du magasin de test")},modifier=Modifier.fillMaxWidth(),singleLine=true)
+-                        OutlinedTextField(owner,{owner=it.take(100)},label={Text("Nom de l’opérateur de test")},modifier=Modifier.fillMaxWidth(),singleLine=true)
++                        OpalineField(shop,{shop=it.take(100)},"Nom du magasin de test")
++                        OpalineField(owner,{owner=it.take(100)},"Nom de l’opérateur de test")
+                         sectorNames.forEachIndexed { index,name -> FilterChip(selected=sector==index,onClick={sector=index},label={Text(name)}) }
+                         Image(painterResource(sectorImages[sector]),contentDescription=sectorNames[sector],modifier=Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(22.dp)),contentScale=ContentScale.Crop)
+                         Text("Le choix du métier personnalise l’accueil. Les fonctions métier avancées ne sont pas encore raccordées dans cette tranche.",style=MaterialTheme.typography.bodySmall)
+@@ -84,6 +89,8 @@
+                     var cart by remember { mutableStateOf<List<CartLine>>(emptyList()) };var draftOp by rememberSaveable { mutableStateOf(newId()) };var loaded by remember { mutableStateOf(false) }
+                     var selectedCustomer by rememberSaveable { mutableStateOf<String?>(null) }
+                     var chooseCustomer by remember { mutableStateOf(false) }
++                    var customerQuery by rememberSaveable { mutableStateOf("") }
++                    var productQuery by rememberSaveable { mutableStateOf("") }
+                     var accountView by remember { mutableStateOf<JSONObject?>(null) }
+                     var invoiceLive by remember { mutableStateOf<JSONObject?>(null) }
+                     var refreshNeeded by remember { mutableStateOf(false) }
+@@ -119,60 +126,48 @@
+                         })
+                     }
+                     val state=data
+-                    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+-                        Row(Modifier.fillMaxWidth().padding(horizontal=20.dp,vertical=12.dp),verticalAlignment=Alignment.CenterVertically) {
+-                            Column(Modifier.weight(1f)) { Text("CANOPÉE",color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold,letterSpacing=2.sp);Text(prefs.getString("shop","")!!,style=MaterialTheme.typography.titleLarge) }
+-                            Box {
+-                                TextButton(onClick={appearanceMenu=true}) { Text(opalineNames[appearance]) }
+-                                DropdownMenu(expanded=appearanceMenu,onDismissRequest={appearanceMenu=false}) {
+-                                    opalineNames.forEachIndexed { index,name -> DropdownMenuItem(text={Text(name)},onClick={appearance=index;appearanceMenu=false}) }
+-                                }
+-                            }
+-                            TextButton(onClick={dark=!dark}) { Text(if(dark)"Clair" else "Sombre") }
+-                        }
+-                        Text("Banc natif technique · non chiffré · sans synchronisation",Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.errorContainer).padding(horizontal=20.dp,vertical=7.dp),color=MaterialTheme.colorScheme.onErrorContainer,style=MaterialTheme.typography.labelSmall)
+-                        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal=12.dp),horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+-                            listOf("Accueil","Vendre","Stock","Caisse","Factures","Journal","Clients").forEachIndexed { i,label -> FilterChip(selected=page==i,onClick={page=i},label={Text(label)}) }
+-                        }
++                    OpalineShell(page=page,appearance=appearance,dark=dark,
++                        shop=prefs.getString("shop","") ?: "",cartCount=cart.size,
++                        onPage={page=it}) {
+                         if(refreshNeeded)TextButton(enabled=!busy,onClick={act({})}){Text("Actualiser sans répéter la commande")}
+                         if(busy)LinearProgressIndicator(Modifier.fillMaxWidth())
+                         if(message.isNotBlank())Text(message,Modifier.padding(horizontal=20.dp,vertical=8.dp),color=MaterialTheme.colorScheme.primary)
+-                        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
++                        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                             if(state==null) {
+                                 Text(if(busy)"Ouverture de votre espace…" else "L’espace n’a pas pu être ouvert.")
+                                 if(!busy)Button(onClick={act({}, {loaded=true})}){Text("Réessayer")}
+                             } else when(page) {
+-                                0 -> {
+-                                    Text("Bonjour ${prefs.getString("owner","")}",style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
+-                                    val sector=prefs.getInt("sector",0).coerceIn(0,4)
+-                                    Image(painterResource(sectorImages[sector]),sectorNames[sector],Modifier.fillMaxWidth().height(180.dp).clip(RoundedCornerShape(24.dp)),contentScale=ContentScale.Crop)
+-                                    Text(sectorNames[sector],style=MaterialTheme.typography.titleMedium)
+-                                    InfoCard("Votre caisse",if(state.cash==null)"Fermée. Ouvrez une session avant de vendre." else "Session ouverte sur cet appareil.",R.drawable.ic_wallet)
+-                                    InfoCard("Stock disponible","${state.stock.count { it.available>0 }} approvisionnements disponibles · ${state.stock.count { it.pending>0 }} à décider",R.drawable.ic_stock)
+-                                    Text("Priorités",style=MaterialTheme.typography.titleLarge)
+-                                    if(state.products.isEmpty())Button(onClick={page=2}){Text("Créer votre premier produit")}
+-                                    if(state.cash==null)Button(onClick={page=3}){Text("Ouvrir la caisse")}
+-                                    if(state.cash!=null && state.stock.any { it.available>0 })Button(onClick={page=1}){Text("Commencer une vente")}
+-                                    Text("Aucun chiffre d’affaires fictif. Les factures et le journal proviennent des opérations saisies ici.",style=MaterialTheme.typography.bodySmall)
+-                                }
++                                0 -> OpalineHome(state=state,owner=prefs.getString("owner","") ?: "",
++                                    sector=prefs.getInt("sector",0).coerceIn(0,4),appearance=appearance,dark=dark,onPage={page=it})
+                                 1 -> {
+                                     Text("Nouvelle vente",style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
+                                     Text("Client anonyme ou identifié · facture automatique",style=MaterialTheme.typography.bodySmall)
+                                     val selected=state.customers.firstOrNull { it["id"]==selectedCustomer }
+                                     InfoCard("Client de la vente",selected?.getValue("name") ?: "Client anonyme · paiement intégral requis",R.drawable.ic_clients)
+-                                    OutlinedButton(enabled=!busy && loaded,onClick={chooseCustomer=true}){Text("Choisir le client")}
++                                    OutlinedButton(enabled=!busy && loaded,onClick={customerQuery="";chooseCustomer=true}){Text("Choisir le client")}
+                                     selected?.let { c -> Text("Solde actuel : ${moneyText(c.getValue("balance")!!.toLong())} · Plafond : ${moneyText(c.getValue("credit_limit")!!.toLong())}",style=MaterialTheme.typography.bodySmall) }
+-                                    if(state.cash==null)Text("Ouvrez d’abord la caisse.",color=MaterialTheme.colorScheme.error)
+-                                    if(state.stock.isEmpty())Text("Aucun stock. Créez un produit, déclarez un approvisionnement puis validez sa réception.")
+-                                    state.stock.filter { it.available>0 }.forEach { item ->
+-                                        InfoCard(item.name,"${qtyText(item.available)} ${item.unit} disponibles · ${moneyText(item.price)}",R.drawable.ic_stock)
+-                                        OutlinedButton(enabled=!busy && loaded,onClick={
+-                                            dialog=FormSpec("Ajouter ${item.name}",listOf("Quantité (${item.unit})","Prix unitaire négocié (FCFA)"),listOf("1",item.price.toString())) { v ->
++                                    if(state.cash==null) OpalineCard(Modifier.fillMaxWidth()) {
++                                        Text("Préparez votre première vente",fontWeight=FontWeight.SemiBold)
++                                        Text("Ouvrez votre caisse avant d’encaisser.",fontSize=12.sp)
++                                        TextButton(onClick={page=3}){Text("Ouvrir la caisse →")}
++                                    }
++                                    if(state.stock.none { it.available>0 }) OpalineCard(Modifier.fillMaxWidth()) {
++                                        Text("Votre catalogue attend ses premiers articles",fontWeight=FontWeight.SemiBold)
++                                        Text("Créez un produit, puis enregistrez et réceptionnez son approvisionnement.",fontSize=12.sp)
++                                        TextButton(onClick={page=2}){Text("Préparer le stock →")}
++                                    }
++                                    OpalineField(productQuery,{productQuery=it},"Rechercher un article")
++                                    val availableProducts=state.stock.filter { it.available>0 }
++                                    val visibleProducts=availableProducts.filter { it.name.contains(productQuery.trim(),ignoreCase=true) }
++                                    if(availableProducts.isNotEmpty() && visibleProducts.isEmpty())InfoCard("Aucun résultat","Essayez un autre nom. Votre panier est conservé.",R.drawable.ic_search)
++                                    visibleProducts.forEach { item ->
++                                        OpalineProduct(item,enabled=!busy && loaded,onAdd={
++                                            dialog=FormSpec("Ajouter ${item.name}",listOf("Quantité (${item.unit})","Prix unitaire négocié (FCFA)"),listOf("1",item.price.toString()),keyboards=listOf(KeyboardType.Decimal,KeyboardType.Number)) { v ->
+                                                 val q=parseQty(v[0]);val price=parseMoney(v[1]);checkRule(cart.size<200,"CART_TOO_LARGE")
+                                                 val next=(cart+CartLine(item.id,item.name,item.unit,q,price)).groupBy { it.supply to it.price }.map { (_,ls) -> ls.first().copy(qty=bounded(ls.fold(0L){a,l->Math.addExact(a,l.qty)},true)) }
+                                                 saveCart(next)
+                                             }
+-                                        }){Text("Ajouter au panier")}
++                                        })
+                                     }
+                                     if(cart.isNotEmpty()) {
+                                         Text("Panier · ${cart.size} ligne(s)",style=MaterialTheme.typography.titleLarge)
+@@ -183,7 +178,7 @@
+                                         val total=runCatching { bounded(cart.fold(0L){a,l->Math.addExact(a,lineAmount(l.qty,l.price))}) }.getOrNull()
+                                         Text(total?.let { "Total : "+moneyText(it) } ?: "Montant trop élevé",style=MaterialTheme.typography.headlineSmall,fontWeight=FontWeight.Bold)
+                                         Button(enabled=!busy && total!=null && total>0 && state.cash!=null,onClick={
+-                                            dialog=FormSpec("Encaisser · ${moneyText(total!!)}",listOf("Espèces appliquées (FCFA)","Mobile Money déclaré (FCFA)","Carte déclarée (FCFA)"),listOf(total.toString(),"0","0")) { v ->
++                                            dialog=FormSpec("Encaisser · ${moneyText(total!!)}",listOf("Espèces appliquées (FCFA)","Mobile Money déclaré (FCFA)","Carte déclarée (FCFA)"),listOf(total.toString(),"0","0"),keyboards=List(3){KeyboardType.Number}) { v ->
+                                                 val payments=listOf("CASH","MOBILE_MONEY","CARD").zip(v.map(::parseMoney)).filter { it.second>0 }
+                                                 val lines=cart.toList();val op=draftOp
+                                                 val paid=payments.fold(0L){a,p->Math.addExact(a,p.second)}
+@@ -197,7 +192,9 @@
+                                     }
+                                 }
+                                 2 -> {
+-                                    Text("Stock & réceptions",style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
++                                    Text("Stock & réceptions",fontWeight=FontWeight.Bold,fontSize=28.sp)
++                                    if(state.products.isEmpty())InfoCard("Construisez votre catalogue","Commencez par un produit, puis son approvisionnement. Aucun article fictif n’est ajouté.",R.drawable.ic_stock)
++                                    Text("Consultation des lots et réceptions. L’inventaire compté n’est pas encore intégré.",style=MaterialTheme.typography.bodySmall)
+                                     Button(enabled=!busy,onClick={
+                                         val op=newId();val id=newId()
+                                         dialog=FormSpec("Nouveau produit",listOf("Nom du produit","Unité de base","Prix unitaire (FCFA)"),listOf("","","")){v -> nonblank(v[0]);nonblank(v[1]);val price=parseMoney(v[2]);act({repository.addProduct(op,id,v[0],v[1],price)},{message="Produit créé. Aucun stock ajouté."})}
+@@ -226,7 +223,7 @@
+                                 3 -> {
+                                     Text("Ma caisse",style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
+                                     if(state.cash==null) {
+-                                        Text("Aucune session ouverte pour cet opérateur, ce magasin et cet appareil.")
++                                        InfoCard("Votre caisse est fermée","Ouvrez une session pour enregistrer les encaissements de ce magasin et de cet appareil.",R.drawable.ic_wallet)
+                                         Button(enabled=!busy,onClick={val op=newId();dialog=FormSpec("Ouvrir la caisse",listOf("Fonds initial en espèces (FCFA)"),listOf("")){v -> val amount=parseMoney(v[0]);act({repository.openCash(op,amount)},{message="Session ouverte."})}}){Text("Ouvrir une session")}
+                                     } else {
+                                         Text("Session : ${state.cash.getString("id")}")
+@@ -240,7 +237,7 @@
+                                 4 -> {
+                                     Text("Factures",style=MaterialTheme.typography.headlineMedium,fontWeight=FontWeight.Bold)
+                                     Text("100 dernières factures commerciales, non fiscales.",style=MaterialTheme.typography.bodySmall)
+-                                    if(state.invoices.isEmpty())Text("Aucune vente validée pour le moment.")
++                                    if(state.invoices.isEmpty())InfoCard("Votre première facture apparaîtra ici","Chaque vente validée génère automatiquement sa facture commerciale.",R.drawable.ic_reports)
+                                     state.invoices.forEach { i ->
+                                         InfoCard(i.getString("invoice"),"${moneyText(i.getLong("total"))}\n${i.getString("at")}",R.drawable.ic_reports)
+                                         Row { TextButton(enabled=!busy,onClick={var live: JSONObject?=null;act({live=repository.invoiceStatus(i.getString("sale"))},{invoiceLive=live;invoice=i})}){Text("Consulter")};TextButton(onClick={startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply { type="text/plain";putExtra(Intent.EXTRA_TEXT,invoiceText(i)) },"Partager la facture"))}){Text("Partager")}}
+@@ -288,17 +285,60 @@
+                                         }){Text("Partager le reçu")}
+                                     }
+                                 }
++                                7 -> {
++                                    Text("Votre activité",fontWeight=FontWeight.Bold,fontSize=28.sp)
++                                    InfoCard("Factures récentes",state.invoices.size.toString(),R.drawable.ic_reports)
++                                    InfoCard("Total facturé · sélection récente",moneyText(state.invoices.sumOf { it.optLong("total") }),R.drawable.ic_sale)
++                                    InfoCard("Encaissements à la vente",moneyText(state.invoices.sumOf { it.optLong("paid") }),R.drawable.ic_wallet)
++                                    Text("Sélection limitée aux 100 dernières factures. Hors règlements ultérieurs ; ce n’est pas un rapport comptable exhaustif.",style=MaterialTheme.typography.bodySmall)
++                                    OutlinedButton(onClick={page=4}){Text("Consulter les factures")}
++                                }
++                                8 -> {
++                                    Text("Achats & réceptions",fontWeight=FontWeight.Bold,fontSize=28.sp)
++                                    InfoCard("Approvisionner votre commerce","Les commandes et réceptions sont actuellement regroupées dans Stock & réceptions.",R.drawable.ic_buy)
++                                    Button(onClick={page=2}){Text("Ouvrir les approvisionnements")}
++                                }
++                                9 -> {
++                                    Text("Vos alertes",fontWeight=FontWeight.Bold,fontSize=28.sp)
++                                    if(state.cash==null) {
++                                        InfoCard("Caisse fermée","Ouvrez une session pour encaisser une vente.",R.drawable.ic_wallet)
++                                        TextButton(onClick={page=3}){Text("Ouvrir la caisse")}
++                                    }
++                                    state.stock.filter { it.pending>0 }.forEach { lot ->
++                                        InfoCard(lot.name,"${qtyText(lot.pending)} ${lot.unit} à décider",R.drawable.ic_alerts)
++                                    }
++                                    if(state.stock.any { it.pending>0 })TextButton(onClick={page=2}){Text("Voir les réceptions")}
++                                    if(state.cash!=null && state.stock.none { it.pending>0 })Text("Aucune alerte issue des contrôles disponibles.")
++                                }
++                                10 -> {
++                                    Text("Votre espace",fontWeight=FontWeight.Bold,fontSize=28.sp)
++                                    InfoCard("Apparence",opalineNames[appearance]+if(dark)" · sombre" else " · clair",R.drawable.ic_settings)
++                                    Box {
++                                        OutlinedButton(onClick={appearanceMenu=true}){Text("Changer d’apparence")}
++                                        DropdownMenu(expanded=appearanceMenu,onDismissRequest={appearanceMenu=false}) {
++                                            opalineNames.forEachIndexed { index,name -> DropdownMenuItem(text={Text(name)},onClick={
++                                                appearance=index;appearanceMenu=false;prefs.edit().putInt("opaline_appearance",index).apply()
++                                            }) }
++                                        }
++                                    }
++                                    OutlinedButton(onClick={dark=!dark;prefs.edit().putBoolean("opaline_dark",dark).apply()}){Text(if(dark)"Passer en clair" else "Passer en sombre")}
++                                    InfoCard("État de cette version","Version de test. Données locales non chiffrées, identité locale non authentifiée et synchronisation inactive. Utilisez uniquement des données de test.",R.drawable.ic_alerts)
++                                    Text("Inventaire compté, sauvegarde et synchronisation : non disponibles dans cette tranche.",style=MaterialTheme.typography.bodySmall)
++                                }
+                             }
+                         }
+                     }
+-                    if(chooseCustomer && data!=null)AlertDialog(onDismissRequest={chooseCustomer=false},title={Text("Client de la vente")},text={
++                    if(chooseCustomer && data!=null)OpalineDialog(onDismissRequest={chooseCustomer=false},icon=R.drawable.ic_clients,title={Text("Client de la vente")},text={
+                         Column(Modifier.heightIn(max=380.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                             TextButton(onClick={chooseCustomer=false;saveCart(cart,null)}){Text("Client anonyme · paiement intégral")}
+-                            data!!.customers.forEach { c -> TextButton(onClick={chooseCustomer=false;saveCart(cart,c.getValue("id"))}){Text(c.getValue("name")!!)} }
++                            OpalineField(customerQuery,{customerQuery=it},"Rechercher un client")
++                            val matchingCustomers=data!!.customers.filter { it.getValue("name")!!.contains(customerQuery.trim(),ignoreCase=true) }
++                            if(matchingCustomers.isEmpty())Text("Aucun client correspondant.",style=MaterialTheme.typography.bodySmall)
++                            matchingCustomers.forEach { c -> TextButton(onClick={chooseCustomer=false;saveCart(cart,c.getValue("id"))}){Text(c.getValue("name")!!)} }
+                             TextButton(onClick={chooseCustomer=false;page=6}){Text("Créer un client dans Clients")}
+                         }
+                     },confirmButton={TextButton(onClick={chooseCustomer=false}){Text("Fermer")}})
+-                    accountView?.let { a -> AlertDialog(onDismissRequest={accountView=null},title={Text("Relevé de compte")},text={
++                    accountView?.let { a -> OpalineDialog(onDismissRequest={accountView=null},icon=R.drawable.ic_wallet,title={Text("Relevé de compte")},text={
+                         Column(Modifier.heightIn(max=430.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                             Text("Solde initial : ${moneyText(a.getLong("opening"))}")
+                             a.getJSONArray("entries").objects().forEach { e ->
+@@ -308,7 +348,7 @@
+                         }
+                     },confirmButton={TextButton(onClick={accountView=null}){Text("Fermer")}}) }
+                     dialog?.let { spec -> EntryDialog(spec,onDismiss={dialog=null},onSave={v -> spec.save(v);dialog=null}) }
+-                    invoice?.let { i -> AlertDialog(onDismissRequest={invoice=null},title={Text("Facture commerciale")},text={Column(Modifier.heightIn(max=450.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
++                    invoice?.let { i -> OpalineDialog(onDismissRequest={invoice=null},icon=R.drawable.ic_reports,title={Text("Facture commerciale")},text={Column(Modifier.heightIn(max=450.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                         Text("Document d’origine à l’émission",fontWeight=FontWeight.Bold)
+                         Text(invoiceText(i))
+                         invoiceLive?.let { live -> HorizontalDivider();Text("Situation actuelle, distincte du document : payé ${moneyText(live.getLong("paid"))} · reste ${moneyText(live.getLong("due"))}") }
+@@ -319,24 +359,40 @@
+     }
+ }
+ fun parseQtyZero(s: String): Long = bounded(java.math.BigDecimal(s.trim().replace(',','.')).movePointRight(3).longValueExact())
+-data class FormSpec(val title: String,val labels: List<String>,val defaults: List<String>,val save: (List<String>)->Unit)
++data class FormSpec(val title: String,val labels: List<String>,val defaults: List<String>,
++    val keyboards: List<KeyboardType> = emptyList(),val save: (List<String>)->Unit)
++fun formIcon(title: String): Int = when {
++    title.contains("client",ignoreCase=true) -> R.drawable.ic_clients
++    title.contains("caisse",ignoreCase=true) || title.contains("Encaisser",ignoreCase=true) || title.contains("règlement",ignoreCase=true) -> R.drawable.ic_wallet
++    title.contains("Réception",ignoreCase=true) || title.contains("produit",ignoreCase=true) -> R.drawable.ic_stock
++    title.contains("approvisionnement",ignoreCase=true) -> R.drawable.ic_buy
++    else -> R.drawable.ic_leaf
++}
+ @Composable fun EntryDialog(spec: FormSpec,onDismiss: ()->Unit,onSave: (List<String>)->Unit) {
+-    val values=remember(spec) { mutableStateListOf<String>().apply { addAll(spec.defaults) } };var error by remember { mutableStateOf("") }
+-    AlertDialog(onDismissRequest=onDismiss,title={Text(spec.title)},text={
+-        Column(Modifier.heightIn(max=440.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+-            spec.labels.forEachIndexed { index,label -> OutlinedTextField(values[index],{values[index]=it.take(500)},label={Text(label)},modifier=Modifier.fillMaxWidth(),singleLine=true) }
+-            if(error.isNotBlank())Text(error,color=MaterialTheme.colorScheme.error)
++    val values=remember(spec) { mutableStateListOf<String>().apply { addAll(spec.defaults) } }
++    var error by remember(spec) { mutableStateOf("") }
++    OpalineDialog(onDismissRequest=onDismiss,icon=formIcon(spec.title),title={Text(spec.title)},text={
++        Column(Modifier.heightIn(max=440.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
++            spec.labels.forEachIndexed { index,label ->
++                OpalineField(values[index],{values[index]=it;error=""},label,keyboard=spec.keyboards.getOrElse(index){KeyboardType.Text})
++            }
++            OpalineError(error)
+         }
+-    },confirmButton={TextButton(onClick={runCatching { onSave(values.toList()) }.onFailure { error=friendly(it) }}){Text("Valider")}},dismissButton={TextButton(onClick=onDismiss){Text("Annuler")}})
++    },confirmButton={Button(onClick={runCatching { onSave(values.toList()) }.onFailure { error=friendly(it) }},shape=RoundedCornerShape(16.dp)){Text("Valider")}},
++        dismissButton={TextButton(onClick=onDismiss){Text("Annuler")}})
+ }
+ @Composable fun InfoCard(title: String,body: String,icon: Int) {
+-    Surface(Modifier.fillMaxWidth(),shape=RoundedCornerShape(20.dp),border=androidx.compose.foundation.BorderStroke(1.dp,MaterialTheme.colorScheme.outlineVariant),tonalElevation=0.dp) {
+-        Row(Modifier.padding(16.dp),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+-            Image(painterResource(icon),contentDescription=null,modifier=Modifier.size(34.dp))
+-            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) { Text(title,fontWeight=FontWeight.SemiBold);Text(body,style=MaterialTheme.typography.bodyMedium) }
++    OpalineCard(Modifier.fillMaxWidth()) {
++        Row(horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically) {
++            Image(painterResource(icon),contentDescription=null,modifier=Modifier.size(30.dp))
++            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
++                Text(title,fontWeight=FontWeight.SemiBold,fontSize=15.sp)
++                Text(body,fontSize=12.sp,lineHeight=18.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
++            }
+         }
+     }
+ }
++
+ fun friendly(e: Throwable): String=when {
+     e.message?.contains("CASH_SESSION_REQUIRED")==true -> "Ouvrez une session de caisse avant de vendre."
+     e.message?.contains("INSUFFICIENT_AVAILABLE_STOCK")==true -> "Stock disponible insuffisant. Le panier est conservé."
+--- a/android-client/app/src/main/java/cm/multicommerce/client/OpalineComponents.kt
++++ b/android-client/app/src/main/java/cm/multicommerce/client/OpalineComponents.kt
+@@ -0,0 +1,271 @@
++package cm.multicommerce.client
++
++import androidx.compose.foundation.*
++import androidx.compose.foundation.layout.*
++import androidx.compose.foundation.shape.CircleShape
++import androidx.compose.foundation.shape.RoundedCornerShape
++import androidx.compose.material3.*
++import androidx.compose.runtime.*
++import androidx.compose.ui.Alignment
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.draw.clip
++import androidx.compose.ui.draw.shadow
++import androidx.compose.ui.graphics.Brush
++import androidx.compose.ui.graphics.Color
++import androidx.compose.ui.layout.ContentScale
++import androidx.compose.ui.res.painterResource
++import androidx.compose.ui.platform.LocalConfiguration
++import androidx.compose.ui.platform.testTag
++import androidx.compose.ui.text.font.FontFamily
++import androidx.compose.ui.text.font.FontWeight
++import androidx.compose.ui.text.style.TextOverflow
++import androidx.compose.ui.semantics.semantics
++import androidx.compose.ui.semantics.contentDescription
++import androidx.compose.ui.unit.dp
++import androidx.compose.ui.unit.sp
++
++// Native implementation only. Frozen HTML is a design reference, never a WebView.
++private data class OpalineDestination(val page: Int, val title: String, val icon: Int)
++private val destinations = listOf(
++    OpalineDestination(0,"Accueil",R.drawable.ic_home),
++    OpalineDestination(1,"Vendre",R.drawable.ic_sale),
++    OpalineDestination(2,"Stock",R.drawable.ic_stock),
++    OpalineDestination(6,"Comptes",R.drawable.ic_clients),
++    OpalineDestination(8,"Achats",R.drawable.ic_buy),
++    OpalineDestination(7,"Rapports",R.drawable.ic_reports),
++    OpalineDestination(10,"Réglages",R.drawable.ic_settings))
++
++@Composable fun OpalineCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
++    val c = MaterialTheme.colorScheme
++    val shape = RoundedCornerShape(24.dp)
++    Column(modifier.shadow(5.dp,shape,ambientColor=c.primary.copy(alpha=0.09f),spotColor=c.primary.copy(alpha=0.12f))
++        .clip(shape).background(Brush.linearGradient(listOf(c.surface,c.surfaceVariant.copy(alpha=0.72f))))
++        .border(1.dp,c.outline.copy(alpha=0.75f),shape).padding(16.dp),
++        verticalArrangement=Arrangement.spacedBy(10.dp),content=content)
++}
++
++@Composable private fun OpalineNavItem(item: OpalineDestination, selected: Boolean,
++    onClick: () -> Unit, modifier: Modifier = Modifier) {
++    val c=MaterialTheme.colorScheme
++    Column(modifier.clip(RoundedCornerShape(22.dp))
++        .background(if(selected)c.primaryContainer else Color.Transparent)
++        .clickable(onClick=onClick).padding(horizontal=3.dp,vertical=9.dp),
++        horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(5.dp)) {
++        Image(painterResource(item.icon),contentDescription=null,modifier=Modifier.size(24.dp))
++        Text(item.title,fontSize=10.sp,lineHeight=12.sp,maxLines=1,
++            color=if(selected)c.onPrimaryContainer else c.onSurfaceVariant,
++            fontWeight=if(selected)FontWeight.Bold else FontWeight.Medium)
++    }
++}
++
++@Composable fun OpalineShell(page: Int, appearance: Int, dark: Boolean, shop: String,
++    cartCount: Int, onPage: (Int)->Unit,
++    content: @Composable ColumnScope.() -> Unit) {
++    val c=MaterialTheme.colorScheme
++    var more by remember { mutableStateOf(false) }
++    BoxWithConstraints(Modifier.fillMaxSize().background(c.background).safeDrawingPadding()) {
++        val tablet=maxWidth>=600.dp
++        Row(Modifier.fillMaxSize()) {
++            if(tablet) {
++                Column(Modifier.testTag("tablet-rail").width(96.dp).fillMaxHeight()
++                    .shadow(4.dp,RoundedCornerShape(topEnd=25.dp,bottomEnd=25.dp))
++                    .background(c.surface,RoundedCornerShape(topEnd=25.dp,bottomEnd=25.dp))
++                    .border(1.dp,c.outline,RoundedCornerShape(topEnd=25.dp,bottomEnd=25.dp))
++                    .verticalScroll(rememberScrollState()).padding(horizontal=9.dp,vertical=18.dp),
++                    horizontalAlignment=Alignment.CenterHorizontally,
++                    verticalArrangement=Arrangement.spacedBy(12.dp)) {
++                    Image(painterResource(R.drawable.ic_leaf),null,Modifier.size(28.dp))
++                    destinations.forEach { item ->
++                        OpalineNavItem(item,page==item.page,{onPage(item.page)},Modifier.width(76.dp).heightIn(min=64.dp))
++                    }
++                    OpalineNavItem(OpalineDestination(11,"Plus",R.drawable.ic_settings),false,{more=true},Modifier.width(76.dp))
++                }
++            }
++            Column(Modifier.weight(1f).fillMaxHeight()) {
++                Row(Modifier.fillMaxWidth().background(c.surface).padding(horizontal=16.dp,vertical=8.dp).heightIn(min=44.dp),
++                    verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(9.dp)) {
++                    Box(Modifier.size(31.dp).clip(RoundedCornerShape(10.dp)).background(c.surfaceVariant)
++                        .border(1.dp,c.outline,RoundedCornerShape(10.dp)),contentAlignment=Alignment.Center) {
++                        Image(painterResource(R.drawable.ic_leaf),null,Modifier.size(23.dp))
++                    }
++                    Text("Canopée",fontSize=22.sp,fontWeight=FontWeight.Bold,color=c.onSurface,modifier=Modifier.weight(1f))
++                    Text(shop,fontSize=10.sp,color=c.onSurfaceVariant,maxLines=1,overflow=TextOverflow.Ellipsis,modifier=Modifier.widthIn(max=90.dp))
++                    IconButton(onClick={onPage(9)},modifier=Modifier.size(38.dp).border(1.dp,c.outline,CircleShape)) {
++                        Image(painterResource(R.drawable.ic_alerts),"Alertes",Modifier.size(23.dp))
++                    }
++                }
++                HorizontalDivider(color=c.outlineVariant,thickness=1.dp)
++                Box(Modifier.weight(1f).fillMaxWidth()) { Column(Modifier.fillMaxSize(),content=content) }
++                if(!tablet) {
++                    val shape=RoundedCornerShape(27.dp)
++                    Column(Modifier.testTag("phone-dock").padding(start=10.dp,end=10.dp,bottom=6.dp,top=4.dp)
++                        .shadow(8.dp,shape).clip(shape).background(c.surface)
++                        .border(1.dp,c.outline,shape)) {
++                        if(cartCount>0 && page!=1) {
++                            Row(Modifier.fillMaxWidth().clickable { onPage(1) }.background(c.surfaceVariant)
++                                .padding(horizontal=15.dp,vertical=7.dp),verticalAlignment=Alignment.CenterVertically) {
++                                Text("$cartCount ligne(s) en cours",fontSize=11.sp,modifier=Modifier.weight(1f))
++                                Text("Reprendre →",fontSize=11.sp,color=c.primary,fontWeight=FontWeight.Bold)
++                            }
++                        }
++                        Row(Modifier.fillMaxWidth().padding(4.dp),horizontalArrangement=Arrangement.spacedBy(2.dp)) {
++                            listOf(destinations[0],destinations[1],destinations[2],
++                                OpalineDestination(9,"Alertes",R.drawable.ic_alerts),
++                                OpalineDestination(11,"Plus",R.drawable.ic_settings)).forEach { item ->
++                                OpalineNavItem(item,page==item.page || (item.page==11 && page in listOf(3,4,5,6,7,8,10)),
++                                    {if(item.page==11)more=true else onPage(item.page)},Modifier.weight(1f))
++                            }
++                        }
++                    }
++                }
++            }
++        }
++    }
++    if(more) OpalineDialog(onDismissRequest={more=false},title={Text("Votre espace")},text={
++        Column(Modifier.heightIn(max=450.dp).verticalScroll(rememberScrollState())) {
++            (destinations.drop(3)+listOf(OpalineDestination(3,"Caisse",R.drawable.ic_wallet),
++                OpalineDestination(4,"Factures",R.drawable.ic_reports),OpalineDestination(5,"Journal",R.drawable.ic_reports))).forEach { item ->
++                TextButton(onClick={onPage(item.page);more=false},modifier=Modifier.fillMaxWidth()) {
++                    Image(painterResource(item.icon),null,Modifier.size(23.dp));Spacer(Modifier.width(12.dp));Text(item.title)
++                }
++            }
++        }
++    },confirmButton={TextButton(onClick={more=false}){Text("Fermer")}})
++}
++
++@Composable private fun OpalineHero(state: LocalSnapshot, sector: Int, p: OpalinePalette, compact: Boolean, onSale: ()->Unit) {
++    val shape=RoundedCornerShape(28.dp)
++    // Snapshot currently exposes the latest 100 invoices: do not label this as all-time turnover.
++    val paid=state.invoices.sumOf { it.optLong("paid",0L) }
++    Box(Modifier.testTag("home-hero").fillMaxWidth().height(if(compact && LocalConfiguration.current.screenHeightDp<660)146.dp else if(compact)190.dp else 265.dp)
++        .shadow(9.dp,shape).clip(shape).background(p.hero).border(1.dp,p.edge,shape)) {
++        Image(painterResource(sectorImages[sector]),null,Modifier.fillMaxHeight().fillMaxWidth(0.52f).align(Alignment.CenterEnd),contentScale=ContentScale.Crop)
++        Box(Modifier.matchParentSize().background(Brush.horizontalGradient(0f to p.hero,
++            0.36f to p.hero.copy(alpha=0.95f),0.65f to p.hero.copy(alpha=0.62f),1f to p.hero.copy(alpha=0.13f))))
++        Column(Modifier.fillMaxSize().padding(if(compact)18.dp else 27.dp),verticalArrangement=Arrangement.SpaceBetween) {
++            Text(sectorNames[sector].uppercase(),fontSize=9.sp,letterSpacing=1.sp,color=Color(0xfffff4d8),maxLines=1)
++            Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
++                Text("ENCAISSÉ À LA VENTE",fontSize=9.sp,letterSpacing=0.8.sp,color=Color(0xfffff9ed))
++                Row(verticalAlignment=Alignment.Bottom) {
++                    Text(java.text.NumberFormat.getIntegerInstance(java.util.Locale.FRANCE).format(paid),
++                        fontFamily=FontFamily.Serif,fontSize=if(compact)33.sp else 44.sp,color=Color(0xfffff8e9),maxLines=1,modifier=Modifier.weight(1f,false))
++                    Text(" FCFA",fontSize=10.sp,color=Color(0xfffff8e9),modifier=Modifier.padding(bottom=5.dp))
++                }
++            }
++            Row(verticalAlignment=Alignment.CenterVertically) {
++                Text("${state.invoices.size} facture(s) récente(s)\nHors règlements ultérieurs",fontSize=9.sp,lineHeight=13.sp,
++                    color=Color(0xfffff4d8),modifier=Modifier.weight(1f))
++                Surface(onClick=onSale,shape=RoundedCornerShape(13.dp),color=Color(0xfffffaf0),contentColor=p.hero) {
++                    Text("Vendre →",fontSize=11.sp,fontWeight=FontWeight.Bold,modifier=Modifier.padding(horizontal=13.dp,vertical=10.dp))
++                }
++            }
++        }
++    }
++}
++
++@Composable private fun OpalineActions(onPage: (Int)->Unit) {
++    val c=MaterialTheme.colorScheme
++    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
++        listOf(OpalineDestination(1,"Vendre",R.drawable.ic_sale),OpalineDestination(8,"Acheter",R.drawable.ic_buy),
++            OpalineDestination(2,"Inventorier",R.drawable.ic_stock),OpalineDestination(7,"Analyser",R.drawable.ic_reports)).forEach { item ->
++            BoxWithConstraints(Modifier.weight(1f),contentAlignment=Alignment.Center) {
++                val size=maxWidth.coerceAtMost(84.dp)
++                Column(Modifier.testTag("quick-${item.page}").size(size).shadow(4.dp,CircleShape).clip(CircleShape)
++                    .background(Brush.linearGradient(listOf(c.surface,c.surfaceVariant)))
++                    .border(1.dp,c.outline,CircleShape).clickable { onPage(item.page) }.padding(4.dp),
++                    verticalArrangement=Arrangement.spacedBy(5.dp,Alignment.CenterVertically),horizontalAlignment=Alignment.CenterHorizontally) {
++                    Image(painterResource(item.icon),null,Modifier.size(25.dp))
++                    Text(item.title,fontSize=9.sp,maxLines=1,color=c.onSurface,fontWeight=FontWeight.SemiBold)
++                }
++            }
++        }
++    }
++}
++
++@Composable private fun OpalineMetrics(state: LocalSnapshot) {
++    val values=listOf(Triple(state.invoices.size.toString(),"Factures récentes",R.drawable.ic_sale),
++        Triple(state.customers.size.toString(),"Clients",R.drawable.ic_clients),
++        Triple(state.stock.count { it.available>0 }.toString(),"Lots disponibles",R.drawable.ic_stock),
++        Triple(state.stock.count { it.pending>0 }.toString(),"Lots à décider",R.drawable.ic_alerts))
++    Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
++        values.chunked(2).forEach { row ->
++            Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
++                row.forEach { (value,label,icon) ->
++                    OpalineCard(Modifier.weight(1f)) {
++                        Image(painterResource(icon),null,Modifier.size(24.dp))
++                        Text(value,fontSize=25.sp,fontWeight=FontWeight.SemiBold)
++                        Text(label,fontSize=10.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
++                    }
++                }
++            }
++        }
++    }
++}
++
++@Composable fun OpalineHome(state: LocalSnapshot, owner: String, sector: Int, appearance: Int, dark: Boolean, onPage: (Int)->Unit) {
++    val p=opalinePalette(appearance,dark)
++    BoxWithConstraints(Modifier.fillMaxWidth()) {
++        val phone=LocalConfiguration.current.screenWidthDp<600
++        Column(verticalArrangement=Arrangement.spacedBy(if(phone)12.dp else 18.dp)) {
++            Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
++                Text("${sectorNames[sector]} / ESPACE LOCAL",fontSize=9.sp,letterSpacing=0.8.sp,color=p.muted)
++                Text("Bonjour, $owner.",fontWeight=FontWeight.Bold,fontSize=if(phone)26.sp else 34.sp,lineHeight=32.sp)
++                Text("Le commerce, sereinement.",fontSize=11.sp,color=p.muted)
++            }
++            if(phone) {
++                OpalineHero(state,sector,p,true,{onPage(1)})
++                OpalineActions(onPage)
++                OpalineMetrics(state)
++            } else {
++                Row(horizontalArrangement=Arrangement.spacedBy(16.dp)) {
++                    Box(Modifier.weight(1.15f)) { OpalineHero(state,sector,p,false,{onPage(1)}) }
++                    Box(Modifier.weight(1f)) { OpalineMetrics(state) }
++                }
++                OpalineActions(onPage)
++            }
++            OpalineCard(Modifier.fillMaxWidth()) {
++                Text("Vos priorités",fontSize=18.sp,fontWeight=FontWeight.SemiBold)
++                if(state.cash==null) TextButton(onClick={onPage(3)}) { Text("Ouvrir la caisse →") }
++                if(state.products.isEmpty()) TextButton(onClick={onPage(2)}) { Text("Créer votre premier produit →") }
++                if(state.stock.any { it.pending>0 }) TextButton(onClick={onPage(2)}) { Text("Décider des réceptions en attente →") }
++                if(state.receivables.isNotEmpty()) TextButton(onClick={onPage(6)}) { Text("Suivre les règlements clients →") }
++                if(state.cash!=null && state.products.isNotEmpty() && state.receivables.isEmpty() && state.stock.none { it.pending>0 })
++                    Text("Aucune priorité détectée par les contrôles disponibles.",fontSize=12.sp)
++            }
++            OpalineCard(Modifier.fillMaxWidth()) {
++                Text("Dernières opérations",fontSize=18.sp,fontWeight=FontWeight.SemiBold)
++                if(state.invoices.isEmpty()) Text("Votre première vente apparaîtra ici.",fontSize=12.sp,color=p.muted)
++                state.invoices.take(3).forEach { invoice ->
++                    Row(Modifier.fillMaxWidth().clickable { onPage(4) }.padding(vertical=7.dp)) {
++                        Column(Modifier.weight(1f)) {
++                            Text(invoice.optString("invoice").take(18),fontSize=12.sp,fontWeight=FontWeight.Bold)
++                            Text(invoice.optString("customer").take(45),fontSize=10.sp,color=p.muted)
++                        }
++                        Text(moneyText(invoice.optLong("total")),fontSize=12.sp)
++                    }
++                }
++            }
++            Text("Version de test • données locales non chiffrées • synchronisation inactive",fontSize=10.sp,color=p.muted)
++        }
++    }
++}
++
++
++@Composable fun OpalineProduct(item: StockItem, enabled: Boolean, onAdd: ()->Unit) {
++    OpalineCard(Modifier.fillMaxWidth()) {
++        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
++            Box(Modifier.size(48.dp).clip(RoundedCornerShape(15.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
++                contentAlignment=Alignment.Center) {
++                Image(painterResource(R.drawable.ic_stock),null,Modifier.size(28.dp))
++            }
++            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
++                Text(item.name,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
++                Text("${qtyText(item.available)} ${item.unit} disponibles",fontSize=11.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
++                Text(moneyText(item.price),fontSize=15.sp,color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold)
++            }
++            FilledTonalButton(onClick=onAdd,enabled=enabled,shape=CircleShape,contentPadding=PaddingValues(0.dp),modifier=Modifier.size(48.dp).semantics { contentDescription="Ajouter ${item.name} au panier" }) {
++                Text("+",fontSize=24.sp)
++            }
++        }
++    }
++}
+--- a/android-client/app/src/main/java/cm/multicommerce/client/OpalineDialogs.kt
++++ b/android-client/app/src/main/java/cm/multicommerce/client/OpalineDialogs.kt
+@@ -0,0 +1,95 @@
++package cm.multicommerce.client
++
++import androidx.compose.foundation.*
++import androidx.compose.foundation.layout.*
++import androidx.compose.foundation.shape.RoundedCornerShape
++import androidx.compose.foundation.text.KeyboardOptions
++import androidx.compose.material3.*
++import androidx.compose.runtime.*
++import androidx.compose.ui.Alignment
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.draw.clip
++import androidx.compose.ui.graphics.Brush
++import androidx.compose.ui.res.painterResource
++import androidx.compose.ui.platform.testTag
++import androidx.compose.ui.semantics.LiveRegionMode
++import androidx.compose.ui.semantics.liveRegion
++import androidx.compose.ui.semantics.semantics
++import androidx.compose.ui.text.font.FontWeight
++import androidx.compose.ui.text.input.KeyboardType
++import androidx.compose.ui.unit.dp
++import androidx.compose.ui.unit.sp
++import androidx.compose.ui.window.Dialog
++import androidx.compose.ui.window.DialogProperties
++
++/** Shared native dialog. It consumes the same Opaline palette as the application. */
++@Composable fun OpalineDialog(
++    onDismissRequest: () -> Unit,
++    title: @Composable () -> Unit,
++    text: @Composable () -> Unit,
++    confirmButton: @Composable () -> Unit,
++    dismissButton: (@Composable () -> Unit)? = null,
++    icon: Int = R.drawable.ic_leaf
++) {
++    val c=MaterialTheme.colorScheme
++    Dialog(onDismissRequest=onDismissRequest,properties=DialogProperties(usePlatformDefaultWidth=false)) {
++        BoxWithConstraints(Modifier.fillMaxWidth().imePadding().padding(16.dp),contentAlignment=Alignment.Center) {
++            val shape=RoundedCornerShape(28.dp)
++            Surface(Modifier.testTag("opaline-dialog").widthIn(max=560.dp).fillMaxWidth()
++                .heightIn(max=(maxHeight-16.dp).coerceAtLeast(120.dp)),
++                shape=shape,color=c.surface,contentColor=c.onSurface,
++                border=BorderStroke(1.dp,c.outline),shadowElevation=12.dp,tonalElevation=0.dp) {
++                Column {
++                    Row(Modifier.fillMaxWidth()
++                        .background(Brush.linearGradient(listOf(c.surfaceVariant,c.surface)))
++                        .padding(start=18.dp,end=8.dp,top=10.dp,bottom=10.dp),
++                        verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
++                        Box(Modifier.size(38.dp).clip(RoundedCornerShape(13.dp)).background(c.surface)
++                            .border(1.dp,c.outline,RoundedCornerShape(13.dp)),contentAlignment=Alignment.Center) {
++                            Image(painterResource(icon),null,Modifier.size(24.dp))
++                        }
++                        Box(Modifier.weight(1f)) {
++                            ProvideTextStyle(MaterialTheme.typography.titleLarge.copy(fontSize=18.sp,lineHeight=24.sp)) { title() }
++                        }
++                        IconButton(onClick=onDismissRequest) {
++                            Image(painterResource(R.drawable.ic_close),"Fermer la fenêtre",Modifier.size(22.dp))
++                        }
++                    }
++                    HorizontalDivider(color=c.outlineVariant)
++                    Box(Modifier.weight(1f,fill=false).fillMaxWidth().padding(18.dp)) {
++                        ProvideTextStyle(MaterialTheme.typography.bodyMedium) { text() }
++                    }
++                    HorizontalDivider(color=c.outlineVariant)
++                    Row(Modifier.fillMaxWidth().background(c.surfaceVariant.copy(alpha=0.35f))
++                        .padding(horizontal=14.dp,vertical=8.dp),
++                        horizontalArrangement=Arrangement.spacedBy(8.dp,Alignment.End),verticalAlignment=Alignment.CenterVertically) {
++                        dismissButton?.invoke()
++                        confirmButton()
++                    }
++                }
++            }
++        }
++    }
++}
++
++@Composable fun OpalineField(value: String,onValueChange: (String)->Unit,label: String,
++    modifier: Modifier=Modifier,keyboard: KeyboardType=KeyboardType.Text) {
++    val c=MaterialTheme.colorScheme
++    OutlinedTextField(value=value,onValueChange={onValueChange(it.take(500))},label={Text(label)},
++        modifier=modifier.fillMaxWidth(),singleLine=true,shape=RoundedCornerShape(16.dp),
++        keyboardOptions=KeyboardOptions(keyboardType=keyboard),
++        colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=c.primary,unfocusedBorderColor=c.outline,
++            focusedContainerColor=c.surface,unfocusedContainerColor=c.surfaceVariant.copy(alpha=0.28f)))
++}
++
++@Composable fun OpalineError(message: String) {
++    if(message.isNotBlank()) {
++        val c=MaterialTheme.colorScheme
++        Row(Modifier.fillMaxWidth().semantics { liveRegion=LiveRegionMode.Polite }
++            .clip(RoundedCornerShape(14.dp)).background(c.errorContainer).padding(12.dp),
++            horizontalArrangement=Arrangement.spacedBy(10.dp)) {
++            Image(painterResource(R.drawable.ic_alerts),null,Modifier.size(21.dp))
++            Text(message,fontSize=12.sp,lineHeight=18.sp,color=c.onErrorContainer)
++        }
++    }
++}
+--- a/android-client/app/src/main/java/cm/multicommerce/client/OpalineTokens.kt
++++ b/android-client/app/src/main/java/cm/multicommerce/client/OpalineTokens.kt
+@@ -1,24 +1,36 @@
+ package cm.multicommerce.client
++
+ import androidx.compose.material3.*
++import androidx.compose.runtime.Composable
+ import androidx.compose.ui.graphics.Color
+-// Colors extracted directly from frozen CP-OP11 CSS.
+-val opalineNames=listOf("Forêt","Lagon","Argile","Prune","Champagne","Graphite")
+-fun opalineScheme(index: Int,dark: Boolean): ColorScheme {
+- val t=when(index.coerceIn(0,5)*2+(if(dark)1 else 0)) {
+- 0 -> listOf(Color(0xff245d43),Color(0xfff4f6ef),Color(0xfffffef9),Color(0xff19392d),Color(0xff627367),Color(0xffe6eedf),Color(0xffd6edb8),Color(0xff193b25),Color(0xffdce5d8),Color(0xffb9cbb5))
+- 1 -> listOf(Color(0xffc0dfa3),Color(0xff111d17),Color(0xff1c2e24),Color(0xfff0f5e9),Color(0xffa9bfad),Color(0xff304832),Color(0xffd3f73b),Color(0xff172414),Color(0xff344b3b),Color(0xff4d6852))
+- 2 -> listOf(Color(0xff1c6b7b),Color(0xffeff5f5),Color(0xfffcffff),Color(0xff183d46),Color(0xff5e7780),Color(0xffe0eff0),Color(0xffbde8e3),Color(0xff17434b),Color(0xffd5e4e6),Color(0xffaacbd0))
+- 3 -> listOf(Color(0xffa7dce5),Color(0xff102028),Color(0xff1b333e),Color(0xffecf8fa),Color(0xffabc5cc),Color(0xff294c58),Color(0xffb4eee9),Color(0xff14353e),Color(0xff355461),Color(0xff507784))
+- 4 -> listOf(Color(0xffa8583e),Color(0xfff8f0ea),Color(0xfffffbf6),Color(0xff53382e),Color(0xff886e61),Color(0xfff4e3d6),Color(0xfff2d3b1),Color(0xff55321d),Color(0xffe7d5c9),Color(0xffd6b7a2))
+- 5 -> listOf(Color(0xffeab99b),Color(0xff281d18),Color(0xff3a2a23),Color(0xfffff0df),Color(0xffcdb4a1),Color(0xff563c2d),Color(0xffefc99b),Color(0xff432b19),Color(0xff5e4435),Color(0xff89654a))
+- 6 -> listOf(Color(0xff7c548e),Color(0xfff4f0f6),Color(0xfffefbff),Color(0xff45364f),Color(0xff7c6d88),Color(0xffeddfef),Color(0xffe3c9f0),Color(0xff462b54),Color(0xffe1d7e8),Color(0xffc9b3d3))
+- 7 -> listOf(Color(0xffdcb9eb),Color(0xff211b29),Color(0xff32273c),Color(0xfff9eefd),Color(0xffc7b0d1),Color(0xff4b3658),Color(0xffe3c4f6),Color(0xff3c234c),Color(0xff544160),Color(0xff80648d))
+- 8 -> listOf(Color(0xff7a7043),Color(0xfff5f2e8),Color(0xfffffdf6),Color(0xff49432c),Color(0xff82795e),Color(0xffeee8d2),Color(0xffeee0a5),Color(0xff4a4121),Color(0xffe3ddc8),Color(0xffcec39e))
+- 9 -> listOf(Color(0xffe3d39b),Color(0xff242217),Color(0xff353222),Color(0xfff9f2d9),Color(0xffc9c09e),Color(0xff4b442b),Color(0xffead995),Color(0xff332d17),Color(0xff585139),Color(0xff7d7149))
+- 10 -> listOf(Color(0xff3d5d4d),Color(0xfff0f2f1),Color(0xfffbfcfa),Color(0xff293b34),Color(0xff697a71),Color(0xffe5ebe3),Color(0xffd7e6bf),Color(0xff263d24),Color(0xffd9e1da),Color(0xffb3c2b1))
+- 11 -> listOf(Color(0xffdfd3a3),Color(0xff111715),Color(0xff202b24),Color(0xfff3f5e8),Color(0xffb3c1b0),Color(0xff39432d),Color(0xffe4d59a),Color(0xff2c2e18),Color(0xff3a493c),Color(0xff697655))
+- else -> error("PALETTE_INVALID")
+- }
+- val base=if(dark)darkColorScheme() else lightColorScheme()
+- return base.copy(primary=t[0],onPrimary=t[1],background=t[1],surface=t[2],onBackground=t[3],onSurface=t[3],onSurfaceVariant=t[4],surfaceVariant=t[5],primaryContainer=t[6],onPrimaryContainer=t[7],outline=t[8],outlineVariant=t[9])
++
++// CP-ALIGN01: values read from the frozen CP-OP11 CSS. No dynamic colors.
++val opalineNames = listOf("Forêt", "Lagon", "Argile", "Prune", "Champagne", "Graphite")
++data class OpalinePalette(val bg: Color, val surface: Color, val ink: Color, val muted: Color,
++    val line: Color, val accent: Color, val soft: Color, val hero: Color,
++    val edge: Color, val active: Color, val activeInk: Color)
++fun opalinePalette(index: Int, dark: Boolean): OpalinePalette = when(index.coerceIn(0,5)*2 + if(dark) 1 else 0) {
++    0 -> OpalinePalette(Color(0xfff4f6ef), Color(0xfffffef9), Color(0xff19392d), Color(0xff627367), Color(0xffdce5d8), Color(0xff245d43), Color(0xffe6eedf), Color(0xff20563f), Color(0xffb9cbb5), Color(0xffd6edb8), Color(0xff193b25))
++    1 -> OpalinePalette(Color(0xff111d17), Color(0xff1c2e24), Color(0xfff0f5e9), Color(0xffa9bfad), Color(0xff344b3b), Color(0xffc0dfa3), Color(0xff304832), Color(0xff214b34), Color(0xff4d6852), Color(0xffd3f73b), Color(0xff172414))
++    2 -> OpalinePalette(Color(0xffeff5f5), Color(0xfffcffff), Color(0xff183d46), Color(0xff5e7780), Color(0xffd5e4e6), Color(0xff1c6b7b), Color(0xffe0eff0), Color(0xff195565), Color(0xffaacbd0), Color(0xffbde8e3), Color(0xff17434b))
++    3 -> OpalinePalette(Color(0xff102028), Color(0xff1b333e), Color(0xffecf8fa), Color(0xffabc5cc), Color(0xff355461), Color(0xffa7dce5), Color(0xff294c58), Color(0xff1c4757), Color(0xff507784), Color(0xffb4eee9), Color(0xff14353e))
++    4 -> OpalinePalette(Color(0xfff8f0ea), Color(0xfffffbf6), Color(0xff53382e), Color(0xff886e61), Color(0xffe7d5c9), Color(0xffa8583e), Color(0xfff4e3d6), Color(0xff77442e), Color(0xffd6b7a2), Color(0xfff2d3b1), Color(0xff55321d))
++    5 -> OpalinePalette(Color(0xff281d18), Color(0xff3a2a23), Color(0xfffff0df), Color(0xffcdb4a1), Color(0xff5e4435), Color(0xffeab99b), Color(0xff563c2d), Color(0xff583722), Color(0xff89654a), Color(0xffefc99b), Color(0xff432b19))
++    6 -> OpalinePalette(Color(0xfff4f0f6), Color(0xfffefbff), Color(0xff45364f), Color(0xff7c6d88), Color(0xffe1d7e8), Color(0xff7c548e), Color(0xffeddfef), Color(0xff593b68), Color(0xffc9b3d3), Color(0xffe3c9f0), Color(0xff462b54))
++    7 -> OpalinePalette(Color(0xff211b29), Color(0xff32273c), Color(0xfff9eefd), Color(0xffc7b0d1), Color(0xff544160), Color(0xffdcb9eb), Color(0xff4b3658), Color(0xff483052), Color(0xff80648d), Color(0xffe3c4f6), Color(0xff3c234c))
++    8 -> OpalinePalette(Color(0xfff5f2e8), Color(0xfffffdf6), Color(0xff49432c), Color(0xff82795e), Color(0xffe3ddc8), Color(0xff7a7043), Color(0xffeee8d2), Color(0xff58502e), Color(0xffcec39e), Color(0xffeee0a5), Color(0xff4a4121))
++    9 -> OpalinePalette(Color(0xff242217), Color(0xff353222), Color(0xfff9f2d9), Color(0xffc9c09e), Color(0xff585139), Color(0xffe3d39b), Color(0xff4b442b), Color(0xff474025), Color(0xff7d7149), Color(0xffead995), Color(0xff332d17))
++    10 -> OpalinePalette(Color(0xfff0f2f1), Color(0xfffbfcfa), Color(0xff293b34), Color(0xff697a71), Color(0xffd9e1da), Color(0xff3d5d4d), Color(0xffe5ebe3), Color(0xff253e31), Color(0xffb3c2b1), Color(0xffd7e6bf), Color(0xff263d24))
++    11 -> OpalinePalette(Color(0xff111715), Color(0xff202b24), Color(0xfff3f5e8), Color(0xffb3c1b0), Color(0xff3a493c), Color(0xffdfd3a3), Color(0xff39432d), Color(0xff243728), Color(0xff697655), Color(0xffe4d59a), Color(0xff2c2e18))
++    else -> error("PALETTE_INVALID")
+ }
++fun opalineScheme(index: Int, dark: Boolean): ColorScheme {
++    val p = opalinePalette(index, dark)
++    val base = if(dark) darkColorScheme() else lightColorScheme()
++    return base.copy(primary=p.accent, onPrimary=p.bg, background=p.bg, surface=p.surface,
++        onBackground=p.ink, onSurface=p.ink, onSurfaceVariant=p.muted,
++        surfaceVariant=p.soft, primaryContainer=p.active, onPrimaryContainer=p.activeInk,
++        secondary=p.accent, onSecondary=p.bg, secondaryContainer=p.soft, onSecondaryContainer=p.ink,
++        tertiary=p.accent, onTertiary=p.bg, tertiaryContainer=p.soft, onTertiaryContainer=p.ink,
++        surfaceTint=p.accent, outline=p.edge, outlineVariant=p.line)
++}

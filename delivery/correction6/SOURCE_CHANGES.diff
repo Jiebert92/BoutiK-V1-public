@@ -1,0 +1,798 @@
+--- C5/Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/LocalCommerce.kt
++++ C6/Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/LocalCommerce.kt
+@@ -55,17 +55,17 @@
+     val thumbSlug: String="")
+ data class LocalSnapshot(val products: List<Map<String,String?>>,val stock: List<StockItem>,val invoices: List<JSONObject>,val audit: List<Map<String,String?>>,val cash: JSONObject?,val expected: JSONObject?,val draft: JSONObject?,val customers: List<Map<String,String?>>,val receivables: List<Map<String,String?>>,val paymentReceipts: List<JSONObject>)
+ 
+-class CommerceDb(private val ctx: Context,name: String="commerce-risk-02.db"): EncryptedOpenHelper(ctx,name,19) {
++class CommerceDb(private val ctx: Context,name: String="commerce-risk-02.db"): EncryptedOpenHelper(ctx,name,20) {
+     override fun onConfigure(db: SQLiteDatabase) {super.onConfigure(db)}
+     override fun onCreate(db: SQLiteDatabase) {
+         // Every schema statement, including each trigger, occupies exactly one line.
+-        listOf("schema.sql","cash_schema.sql","accounts_schema.sql","inventory_schema.sql","catalog_schema.sql","cost_schema.sql","stock_schema.sql","commercial_schema.sql","sector_schema.sql","alert_schema.sql","floor_schema.sql","mode_schema.sql","order_schema.sql","photo_schema.sql","reference_schema.sql","units_schema.sql","category_thumb_schema.sql","international_schema.sql","floor_zones_schema.sql","floor_service_schema.sql").forEach { file -> ctx.assets.open(file).bufferedReader().useLines { lines ->
++        listOf("schema.sql","cash_schema.sql","accounts_schema.sql","inventory_schema.sql","catalog_schema.sql","cost_schema.sql","stock_schema.sql","commercial_schema.sql","sector_schema.sql","alert_schema.sql","floor_schema.sql","mode_schema.sql","order_schema.sql","photo_schema.sql","reference_schema.sql","units_schema.sql","category_thumb_schema.sql","international_schema.sql","floor_zones_schema.sql","floor_service_schema.sql","preparation_schema.sql").forEach { file -> ctx.assets.open(file).bufferedReader().useLines { lines ->
+             lines.map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("--") && !it.startsWith("PRAGMA") }.forEach { db.execSQL(it) }
+         } }
+     }
+     override fun onUpgrade(db: SQLiteDatabase,oldVersion: Int,newVersion: Int) {
+-        checkRule(oldVersion in 1..18 && newVersion==19,"MIGRATION_REQUIRED_NO_DESTRUCTIVE_FALLBACK")
+-        val files=buildList { if(oldVersion<2)add("accounts_schema.sql");if(oldVersion<3)add("inventory_schema.sql");if(oldVersion<4) {add("catalog_schema.sql");add("catalog_backfill.sql")};if(oldVersion<5)add("cost_schema.sql");if(oldVersion<6)add("stock_schema.sql");if(oldVersion<7)add("commercial_schema.sql");if(oldVersion<8)add("sector_schema.sql");if(oldVersion<9)add("alert_schema.sql");if(oldVersion<10)add("floor_schema.sql");if(oldVersion<11)add("mode_schema.sql");if(oldVersion<12)add("order_schema.sql");if(oldVersion<13)add("photo_schema.sql");if(oldVersion<14)add("reference_schema.sql");if(oldVersion<15)add("units_schema.sql");if(oldVersion<16)add("category_thumb_schema.sql");if(oldVersion<17)add("international_schema.sql");if(oldVersion<18)add("floor_zones_schema.sql");if(oldVersion<19)add("floor_service_schema.sql") }
++        checkRule(oldVersion in 1..19 && newVersion==20,"MIGRATION_REQUIRED_NO_DESTRUCTIVE_FALLBACK")
++        val files=buildList { if(oldVersion<2)add("accounts_schema.sql");if(oldVersion<3)add("inventory_schema.sql");if(oldVersion<4) {add("catalog_schema.sql");add("catalog_backfill.sql")};if(oldVersion<5)add("cost_schema.sql");if(oldVersion<6)add("stock_schema.sql");if(oldVersion<7)add("commercial_schema.sql");if(oldVersion<8)add("sector_schema.sql");if(oldVersion<9)add("alert_schema.sql");if(oldVersion<10)add("floor_schema.sql");if(oldVersion<11)add("mode_schema.sql");if(oldVersion<12)add("order_schema.sql");if(oldVersion<13)add("photo_schema.sql");if(oldVersion<14)add("reference_schema.sql");if(oldVersion<15)add("units_schema.sql");if(oldVersion<16)add("category_thumb_schema.sql");if(oldVersion<17)add("international_schema.sql");if(oldVersion<18)add("floor_zones_schema.sql");if(oldVersion<19)add("floor_service_schema.sql");if(oldVersion<20)add("preparation_schema.sql") }
+         if(oldVersion<19)db.execSQL("PRAGMA defer_foreign_keys=ON")
+         files.forEach { file -> ctx.assets.open(file).bufferedReader().useLines { lines ->
+             lines.map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("--") && !it.startsWith("PRAGMA") }.forEach { db.execSQL(it) }
+@@ -447,11 +447,17 @@
+                     json("session" to id,"table" to table,"people" to p.getInt("people"))
+                 }
+                 "ORDER" -> {
+-                    val session=p.getString("session");sectorSession(session);val sid=p.getString("supply");val source=supply(sid);val qty=bounded(p.getLong("quantity"),true);val price=bounded(p.getLong("price"));val route=p.getString("route");checkRule(route in setOf("BAR","KITCHEN"),"SECTOR_ROUTE")
++                    val session=p.getString("session");sectorSession(session);val sid=p.getString("supply");val source=supply(sid);val qty=bounded(p.getLong("quantity"),true);val price=bounded(p.getLong("price"));val rule=one("SELECT * FROM product_preparation_rules WHERE store=? AND product=?",actor.store,source.getValue("product")!!) ?: error("PREPARATION_RULE_REQUIRED")
++                    val station=one("SELECT * FROM preparation_stations WHERE store=? AND id=?",actor.store,rule.getValue("station")!!) ?: error("PREPARATION_STATION_INVALID")
++                    val requiresPreparation=rule.getValue("requires_preparation")=="1"
++                    val route=PreparationPolicy.route(requiresPreparation,station.getValue("requires_preparation")=="1",station.getValue("active")=="1")
++                    if(p.has("ruleRevision"))PreparationPolicy.revision(p.getLong("ruleRevision"),rule.getValue("revision")!!.toLong())
++                    if(p.has("stationRevision"))PreparationPolicy.revision(p.getLong("stationRevision"),station.getValue("revision")!!.toLong())
++                    if(p.has("route"))checkRule(p.getString("route")==route,"PREPARATION_MANUAL_ROUTE_FORBIDDEN")
++                    val preparation=json("requiresPreparation" to requiresPreparation,"stationId" to station.getValue("id")!!,"stationLabel" to station.getValue("label")!!,"stationRevision" to station.getValue("revision")!!.toLong(),"ruleRevision" to rule.getValue("revision")!!.toLong())
+                     val config=one("SELECT data FROM sector_documents WHERE store=? AND id='restaurant' AND kind='CONFIG'",actor.store)?.let {JSONObject(it.getValue("data")!!)}
+                     if(config?.optString("granularity")=="TABLE")checkRule(p.optString("seat").isBlank(),"SECTOR_TABLE_GRANULARITY")
+                     if(config?.optString("granularity")=="SEAT")nonblank(p.optString("seat"))
+-                    if(config?.optString("mode")=="BAR")checkRule(route=="BAR","SECTOR_ROUTE")
+                     checkRule(source["expiry"]==null || !LocalDate.parse(source["expiry"]).isBefore(LocalDate.now()),"EXPIRED_NOT_SELLABLE")
+                     checkRule(one("SELECT supply FROM sector_unit_current WHERE supply=?",sid)==null || qty==1000L,"SECTOR_UNIT_QUANTITY")
+                     if(price!=source.getValue("price")!!.toLong())auth("sale.negotiate")
+@@ -459,7 +465,7 @@
+                     stockMove(op,actor.store,sid,"AVAILABLE",-qty,reason);stockMove(op,actor.store,sid,"RESERVED",qty,reason)
+                     val pieces=if(source["unit"] in setOf("piece","pièce","unite","unité","portion","portions") && qty%1000L==0L && qty<=100000L)(qty/1000).toInt() else 1
+                     val orderIds=(0 until pieces).map {index->if(index==0)p.getString("id") else p.getString("id")+"-"+index}
+-                    orderIds.forEach {id->write("INSERT INTO sector_orders VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",id,actor.store,session,sid,qty/pieces,price,p.optString("seat"),route,"ORDERED",0,at,null,json("orderedAt" to at,"group" to p.getString("id")).toString())}
++                    orderIds.forEach {id->write("INSERT INTO sector_orders VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",id,actor.store,session,sid,qty/pieces,price,p.optString("seat"),route,"ORDERED",0,at,null,json("orderedAt" to at,"group" to p.getString("id"),"preparation" to preparation).toString())}
+                     // A line for a real numbered seat feeds the seat's own
+                     // service record (order taken, possibly reopened after
+                     // service when the guest orders more).
+@@ -519,21 +525,12 @@
+                     json("session" to session,"seat" to seat)
+                 }
+                 "SEAT_SERVED" -> {
+-                    // "Servi" for the whole seat: every pending line walks
+-                    // its legal route steps (bar direct, kitchen via
+-                    // preparation/ready) to SERVED, with the same stock and
+-                    // cost effects as line-by-line service.
++                    // Serving is not a shortcut through preparation: every prep line must already be READY.
+                     val session=p.getString("session");sectorSession(session);val seat=nonblank(p.getString("seat"))
+                     val pending=rows("SELECT * FROM sector_orders WHERE store=? AND session=? AND seat=? AND status IN ('ORDERED','PREPARING','READY') ORDER BY rowid",actor.store,session,seat)
+                     checkRule(pending.isNotEmpty(),"SECTOR_SEAT_NO_ORDERS")
+-                    pending.forEach {initial->
+-                        var row=initial
+-                        while(row.getValue("status")!="SERVED"){
+-                            val next=when(row.getValue("status")!!){"ORDERED"->if(row.getValue("route")=="BAR")"SERVED" else "PREPARING";"PREPARING"->"READY";"READY"->"SERVED";else->error("SECTOR_ORDER_TRANSITION")}
+-                            applyOrderTransition(op,at,row,next,reason)
+-                            row=one("SELECT * FROM sector_orders WHERE store=? AND id=?",actor.store,row.getValue("id")!!)!!
+-                        }
+-                    }
++                    checkRule(pending.all {it["route"]=="BAR" && it["status"]=="ORDERED" || it["route"]=="KITCHEN" && it["status"]=="READY"},"PREPARATION_NOT_READY")
++                    pending.forEach {row ->applyOrderTransition(op,at,row,"SERVED",reason)}
+                     val seatRowNow=seatRow(session,seat)
+                     if(seatRowNow!=null && seatRowNow["status"]!="DONE")write("UPDATE sector_seats SET status='SERVED',served_at=?,revision=revision+1 WHERE session=? AND seat=?",at,session,seat)
+                     json("session" to session,"seat" to seat,"served" to pending.size)
+@@ -796,6 +793,51 @@
+         checkRule(hash==row["sha256"],"SECTOR_PHOTO_CORRUPT");return image
+     }
+     /** Permanent layout only. Live customer movements use the service commands, never these APIs. */
++    @Synchronized fun initializePreparationStations(op: String): JSONObject {
++        return command("catalog.write",op,json("kind" to "PREPARATION_DEFAULTS")) {at ->
++            val defaults=listOf(Triple("DIRECT","Comptoir / service direct",false),Triple("KITCHEN","Cuisine",true),Triple("BAR_PREP","Bar / cocktails",true),Triple("GRILL","Grill",true),Triple("PASTRY","Pâtisserie",true))
++            var added=0
++            defaults.forEach {(id,label,prep) ->
++                if(one("SELECT id FROM preparation_stations WHERE store=? AND id=?",actor.store,id)==null && one("SELECT id FROM preparation_stations WHERE store=? AND lower(trim(label))=lower(?)",actor.store,label)==null) {
++                    checkRule(scalar("SELECT COUNT(*) FROM preparation_stations WHERE store=?",actor.store)<32L,"PREPARATION_STATION_LIMIT")
++                    write("INSERT INTO preparation_stations VALUES(?,?,?,?,?,?)",actor.store,id,label,if(prep)1 else 0,1,0);added++
++                }
++            }
++            json("added" to added).also {log(op,at,"preparation","PREPARATION_DEFAULTS_CREATED","Initialisation des stations",json(),it)}
++        }
++    }
++    @Synchronized fun savePreparationStation(op: String,id: String,label: String,preparation: Boolean,active: Boolean,revision: Long,reason: String): JSONObject {
++        nonblank(id);val clean=PreparationPolicy.label(label);nonblank(reason)
++        return command("catalog.write",op,json("kind" to "PREPARATION_STATION","id" to id,"label" to clean,"preparation" to preparation,"active" to active,"revision" to revision,"reason" to reason)) {at ->
++            val old=one("SELECT * FROM preparation_stations WHERE store=? AND id=?",actor.store,id)
++            checkRule((old?.get("revision")?.toLong() ?: -1L)==revision,"SECTOR_REVISION")
++            checkRule(one("SELECT id FROM preparation_stations WHERE store=? AND lower(trim(label))=lower(?) AND id<>?",actor.store,clean,id)==null,"PREPARATION_STATION_DUPLICATE")
++            if(old==null)checkRule(scalar("SELECT COUNT(*) FROM preparation_stations WHERE store=?",actor.store)<32L,"PREPARATION_STATION_LIMIT")
++            if(old!=null && (!active || (old.getValue("requires_preparation")=="1")!=preparation)) {
++                checkRule(scalar("SELECT COUNT(*) FROM product_preparation_rules WHERE store=? AND station=?",actor.store,id)==0L,"PREPARATION_STATION_IN_USE")
++                val pending=rows("SELECT data FROM sector_orders WHERE store=? AND status NOT IN ('PAID','CANCELLED')",actor.store)
++                checkRule(pending.none {JSONObject(it.getValue("data")!!).optJSONObject("preparation")?.optString("stationId")==id},"PREPARATION_STATION_IN_USE")
++            }
++            if(old==null)write("INSERT INTO preparation_stations VALUES(?,?,?,?,?,?)",actor.store,id,clean,if(preparation)1 else 0,if(active)1 else 0,0)
++            else write("UPDATE preparation_stations SET label=?,requires_preparation=?,active=?,revision=revision+1 WHERE store=? AND id=?",clean,if(preparation)1 else 0,if(active)1 else 0,actor.store,id)
++            json("station" to id,"revision" to revision+1).also {log(op,at,id,"PREPARATION_STATION_SAVED",reason,old?.let {mapJson(it)} ?: json(),json("label" to clean,"preparation" to preparation,"active" to active))}
++        }
++    }
++    @Synchronized fun saveProductPreparation(op: String,product: String,preparation: Boolean,station: String,revision: Long,stationRevision: Long,reason: String): JSONObject {
++        nonblank(reason)
++        return command("catalog.write",op,json("kind" to "PRODUCT_PREPARATION","product" to product,"preparation" to preparation,"station" to station,"revision" to revision,"stationRevision" to stationRevision,"reason" to reason)) {at ->
++            sectorProduct(product)
++            val old=one("SELECT * FROM product_preparation_rules WHERE store=? AND product=?",actor.store,product)
++            checkRule((old?.get("revision")?.toLong() ?: -1L)==revision,"SECTOR_REVISION")
++            val target=one("SELECT * FROM preparation_stations WHERE store=? AND id=?",actor.store,station) ?: error("PREPARATION_STATION_INVALID")
++            PreparationPolicy.revision(stationRevision,target.getValue("revision")!!.toLong())
++            PreparationPolicy.route(preparation,target.getValue("requires_preparation")=="1",target.getValue("active")=="1")
++            if(old==null)write("INSERT INTO product_preparation_rules VALUES(?,?,?,?,?)",actor.store,product,if(preparation)1 else 0,station,0)
++            else write("UPDATE product_preparation_rules SET requires_preparation=?,station=?,revision=revision+1 WHERE store=? AND product=?",if(preparation)1 else 0,station,actor.store,product)
++            json("product" to product,"revision" to revision+1).also {log(op,at,product,"PRODUCT_PREPARATION_SAVED",reason,old?.let {mapJson(it)} ?: json(),json("preparation" to preparation,"station" to station))}
++        }
++    }
++
+     private fun floorSeatHasPerson(row: Map<String,String?>?): Boolean = row!=null && row["status"]!="DONE" && JSONObject(row.getValue("data")!!).optBoolean("personPresent",true)
+     private fun floorMoveOrders(session: String,seat: String)=rows("SELECT * FROM sector_orders WHERE store=? AND session=? AND seat=? AND status NOT IN ('PAID','CANCELLED') ORDER BY rowid",actor.store,session,seat)
+     private fun floorMoveExpected(array: JSONArray): Map<String,Long> {
+@@ -1016,7 +1058,7 @@
+             mapJson(g).put("members",JSONArray(groupMembers(g.getValue("id")!!).map {mapJson(it)}))
+                 .put("tableMembers",JSONArray(rows("SELECT session,table_id FROM floor_group_tables WHERE group_id=?",g.getValue("id")!!).map {mapJson(it)}))
+         }) else JSONArray()
+-        return json("floorLayouts" to layouts,"floorZones" to array("SELECT * FROM floor_zones WHERE store=? ORDER BY name"),"yieldCandidates" to array("SELECT l.session,l.supply,l.expected,l.counted,s.title,p.name FROM stocktake_lines l JOIN stocktake_sessions s ON s.id=l.session JOIN supplies q ON q.id=l.supply JOIN products p ON p.id=q.product WHERE s.store=? AND s.status='VALIDATED' AND l.bucket='AVAILABLE' AND l.expected>0 AND l.counted>0 ORDER BY s.rowid DESC"),"packaging" to array("SELECT * FROM catalog_packaging WHERE store=? AND archived=0"),"yields" to array("SELECT o.*,CASE WHEN d.observation IS NULL THEN 0 ELSE 1 END applied FROM sector_yield_observations o LEFT JOIN sector_yield_decisions d ON d.observation=o.id WHERE o.store=? ORDER BY o.rowid DESC"),"photos" to JSONArray(rows("SELECT id,store,product,supply,caption,sha256,at FROM sector_photos WHERE store=? ORDER BY rowid DESC",actor.store).map {mapJson(it)}+rows("SELECT id,entity_id product,sub_id supply,caption,sha256,at,path FROM attachments WHERE store=? AND entity='PRODUCT' ORDER BY rowid DESC",actor.store).map {mapJson(it).put("store",actor.store)}),"attachments" to array("SELECT id,entity,entity_id,sub_id,path,caption,sha256,at,actor FROM attachments WHERE store=? ORDER BY rowid"),"portionSummary" to JSONArray(portionSummary),"products" to array("SELECT i.product,f.name,f.base_unit unit,i.attributes FROM catalog_items i JOIN catalog_families f ON f.store=i.store AND f.id=i.family WHERE i.store=? AND i.archived=0 AND f.archived=0 ORDER BY f.name"),"supplies" to JSONArray(supplies),"details" to array("SELECT * FROM sector_details WHERE store=?"),"documents" to documents,"packs" to JSONArray(packs),"food" to array("SELECT * FROM sector_food WHERE store=?"),"checks" to array("SELECT * FROM sector_checks WHERE store=? ORDER BY rowid DESC"),"units" to array("SELECT * FROM sector_unit_current WHERE store=?"),"splits" to array("SELECT * FROM sector_splits WHERE store=? ORDER BY rowid DESC"),"sessions" to if(allowed("sale.read"))array("SELECT * FROM sector_sessions WHERE store=? ORDER BY opened DESC") else JSONArray(),"orders" to if(allowed("sale.read"))array("SELECT * FROM sector_orders WHERE store=? ORDER BY at DESC") else JSONArray(),"seats" to seatRows,"groups" to groupRows,"productions" to if(allowed("cost.read"))array("SELECT * FROM sector_productions WHERE store=? ORDER BY rowid DESC") else array("SELECT id,store,supply,recipe,quantity,op FROM sector_productions WHERE store=? ORDER BY rowid DESC"),"containers" to array("SELECT container,compartment,SUM(quantity) quantity FROM sector_container_moves WHERE store=? GROUP BY container,compartment"))
++        return json("preparationStations" to (if(allowed("sale.read") || allowed("catalog.write"))array("SELECT * FROM preparation_stations WHERE store=? ORDER BY label") else JSONArray()),"preparationRules" to (if(allowed("sale.read") || allowed("catalog.write"))array("SELECT * FROM product_preparation_rules WHERE store=?") else JSONArray()),"floorLayouts" to layouts,"floorZones" to array("SELECT * FROM floor_zones WHERE store=? ORDER BY name"),"yieldCandidates" to array("SELECT l.session,l.supply,l.expected,l.counted,s.title,p.name FROM stocktake_lines l JOIN stocktake_sessions s ON s.id=l.session JOIN supplies q ON q.id=l.supply JOIN products p ON p.id=q.product WHERE s.store=? AND s.status='VALIDATED' AND l.bucket='AVAILABLE' AND l.expected>0 AND l.counted>0 ORDER BY s.rowid DESC"),"packaging" to array("SELECT * FROM catalog_packaging WHERE store=? AND archived=0"),"yields" to array("SELECT o.*,CASE WHEN d.observation IS NULL THEN 0 ELSE 1 END applied FROM sector_yield_observations o LEFT JOIN sector_yield_decisions d ON d.observation=o.id WHERE o.store=? ORDER BY o.rowid DESC"),"photos" to JSONArray(rows("SELECT id,store,product,supply,caption,sha256,at FROM sector_photos WHERE store=? ORDER BY rowid DESC",actor.store).map {mapJson(it)}+rows("SELECT id,entity_id product,sub_id supply,caption,sha256,at,path FROM attachments WHERE store=? AND entity='PRODUCT' ORDER BY rowid DESC",actor.store).map {mapJson(it).put("store",actor.store)}),"attachments" to array("SELECT id,entity,entity_id,sub_id,path,caption,sha256,at,actor FROM attachments WHERE store=? ORDER BY rowid"),"portionSummary" to JSONArray(portionSummary),"products" to array("SELECT i.product,f.name,f.base_unit unit,i.attributes FROM catalog_items i JOIN catalog_families f ON f.store=i.store AND f.id=i.family WHERE i.store=? AND i.archived=0 AND f.archived=0 ORDER BY f.name"),"supplies" to JSONArray(supplies),"details" to array("SELECT * FROM sector_details WHERE store=?"),"documents" to documents,"packs" to JSONArray(packs),"food" to array("SELECT * FROM sector_food WHERE store=?"),"checks" to array("SELECT * FROM sector_checks WHERE store=? ORDER BY rowid DESC"),"units" to array("SELECT * FROM sector_unit_current WHERE store=?"),"splits" to array("SELECT * FROM sector_splits WHERE store=? ORDER BY rowid DESC"),"sessions" to if(allowed("sale.read"))array("SELECT * FROM sector_sessions WHERE store=? ORDER BY opened DESC") else JSONArray(),"orders" to if(allowed("sale.read"))array("SELECT * FROM sector_orders WHERE store=? ORDER BY at DESC") else JSONArray(),"seats" to seatRows,"groups" to groupRows,"productions" to if(allowed("cost.read"))array("SELECT * FROM sector_productions WHERE store=? ORDER BY rowid DESC") else array("SELECT id,store,supply,recipe,quantity,op FROM sector_productions WHERE store=? ORDER BY rowid DESC"),"containers" to array("SELECT container,compartment,SUM(quantity) quantity FROM sector_container_moves WHERE store=? GROUP BY container,compartment"))
+     }
+ 
+     private fun commercialSale(id: String)=one("SELECT * FROM sale_balances WHERE id=? AND store=?",id,actor.store) ?: error("SALE_UNKNOWN_OR_FORBIDDEN")
+--- C5/Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/SectorScreens.kt
++++ C6/Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/SectorScreens.kt
+@@ -61,6 +61,15 @@
+  fun clear(){label="";output="";quantity="";price="";selected="";componentQuantity="";lines.clear();error=""}
+ }
+ fun sectorError(t: Throwable): String=when(t.message){
++ "PREPARATION_NOT_READY"->"Une préparation n’est pas encore prête. Terminez ses étapes dans la file de préparation avant de servir la place."
++ "PREPARATION_RULE_REQUIRED"->"Configurez d’abord le service de ce produit dans les réglages de préparation."
++ "PREPARATION_STATION_INVALID"->"La station doit être active et compatible avec la préparation du produit."
++ "PREPARATION_RULE_CHANGED"->"La règle ou la station a changé. Actualisez puis vérifiez la destination."
++ "PREPARATION_MANUAL_ROUTE_FORBIDDEN"->"Le circuit ne peut pas remplacer la règle du produit. Actualisez la commande."
++ "PREPARATION_STATION_DUPLICATE"->"Ce nom de station existe déjà dans cet établissement."
++ "PREPARATION_STATION_LIMIT"->"La limite de 32 stations par établissement est atteinte."
++ "PREPARATION_STATION_IN_USE"->"Réaffectez les produits et terminez les commandes de cette station avant de changer son type ou de la désactiver."
++
+  "FLOOR_ACTIVE_CHAIR_TRANSFER"->"Terminez les séances des deux tables avant de transférer une chaise. Pour déplacer un client et ses consommations, utilisez le mode Service."
+  "FLOOR_CAPACITY_INVALID"->"La table de destination peut recevoir au maximum 24 chaises."
+  "FLOOR_NO_CHAIR_SPACE"->"Aucun emplacement libre autour de cette table. Réorganisez ses chaises."
+@@ -118,6 +127,17 @@
+  LaunchedEffect(busy){if(ui.view==null && !ui.attempted && !busy)refresh()}
+  val view=ui.view ?: JSONObject();val supplies=view.catalogRows("supplies");val products=view.catalogRows("products")
+  val docs=view.catalogRows("documents");val sessions=view.catalogRows("sessions");val orders=view.catalogRows("orders")
++ var automaticOrder by remember {mutableStateOf<Triple<String,String,Boolean>?>(null)}
++ var preparationProduct by remember {mutableStateOf<String?>(null)}
++ var preparationError by remember {mutableStateOf("")}
++ fun preparationWork(work: ()->Unit,done: ()->Unit) {
++     if(commerce.state.busy)return
++     ui.message="";preparationError=""
++     commerce.execute(work) {result ->
++         if(result.commandSucceeded){done();ui.message="Opération de service enregistrée.";refresh()}
++         else {preparationError=sectorError(result.commandError ?: IllegalStateException("PREPARATION_SAVE_FAILED"));ui.message=preparationError}
++     }
++ }
+  val today=LocalDate.now().toString()
+  fun field(label: String,value: String="",required: Boolean=true)=CatalogField(label,value,required=required)
+  fun choices(label: String,items: List<Pair<String,String>>,initial: String="",required: Boolean=true)=CatalogField(label,initial,items,required)
+@@ -126,7 +146,7 @@
+  fun reason()=field("Motif","Opération métier")
+  fun edit(title: String,action: String,fields: List<CatalogField>,help: String="",build: (List<String>)->JSONObject){val op=newId();ui.form=CatalogEditor(title,fields,help){values->val payload=build(values).toString();val work: ()->Unit={repo.sectorCommand(op,action,payload);Unit};work}}
+  val names=listOf("Bar & Restaurant","Quincaillerie","Mode & Shopping","Téléphonie & High-Tech","Alimentation & Supérette")
+- val tabs=when(sector){0->listOf("Salle","Cuisine","Emballages","Réglages");1->listOf("Découpes","Catalogue","Rendements");2->listOf("Variantes","Détails");3->listOf("Appareils","Packs");else->listOf("Lots fabricant","Contrôles")}
++ val tabs=when(sector){0->listOf("Salle","Préparation","Emballages","Réglages");1->listOf("Découpes","Catalogue","Rendements");2->listOf("Variantes","Détails");3->listOf("Appareils","Packs");else->listOf("Lots fabricant","Contrôles")}
+  Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+   OpalinePageHeader(names[sector.coerceIn(0,4)],"Des parcours adaptés, avec le même stock et le même historique.")
+   OpalineTabs(tabs,ui.tab.coerceIn(tabs.indices),{ui.tab=it;ui.selected=null;ui.chosen.clear()})
+@@ -146,7 +166,7 @@
+      supplyName={id->supplies.firstOrNull {it.getString("id")==id}?.getString("name") ?: "Article"},
+      onSelectSession={ui.selected=it;ui.chosen.clear()},
+      runSector={action,payload->if(!payload.has("reason"))payload.put("reason","Service en salle");submit {repo.sectorCommand(newId(),action,payload.toString());Unit}},
+-     openOrder={sessionId,seatLabel->val id=newId();edit(if(seatLabel.isBlank())"Commander pour la table" else "Commander · $seatLabel","ORDER",listOf(supplyField(),field("Quantité","1"),choices("Circuit",listOf("BAR" to "Bar / boisson","KITCHEN" to "Cuisine"),"BAR"),reason()),"Le prix courant est conservé. Les pièces et portions sont détaillées jusqu’à 100 unités pour permettre des payeurs différents. Une boisson ne passe pas par la cuisine."){v->val source=supplies.single {it.getString("id")==v[0]};json("id" to id,"session" to sessionId,"supply" to v[0],"quantity" to parseQty(v[1]),"price" to source.getLong("price"),"route" to v[2],"seat" to seatLabel,"reason" to v[3])}},
++     openOrder={sessionId,seatLabel->ui.message="";preparationError="";automaticOrder=Triple(sessionId,seatLabel,false)},
+      openPay={session,servedLines,payer->val total=servedLines.groupBy {it.getString("supply") to it.getLong("price")}.values.sumOf {group->lineAmount(group.sumOf {it.getLong("quantity")},group.first().getLong("price"))};val ids=servedLines.map {it.getString("id")};edit("Régler · $payer","PAY",listOf(field("Payeur",payer),moneyField("Espèces",total.toString()),moneyField("Mobile Money","0"),moneyField("Carte","0"),reason()),"Les lignes servies de la sélection sont réglées et la facture est créée. Le reste de la séance reste ouvert."){v->json("session" to session.getString("id"),"orders" to JSONArray(ids),"payer" to v[0],"payments" to JSONArray(listOf("CASH" to parseMoney(v[1]),"MOBILE_MONEY" to parseMoney(v[2]),"CARD" to parseMoney(v[3])).filter {it.second>0}.map {json("method" to it.first,"amount" to it.second)}),"reason" to v[4])}},
+      openGroupPay={group,servedLines->val total=servedLines.groupBy {it.getString("supply") to it.getLong("price")}.values.sumOf {g->lineAmount(g.sumOf {it.getLong("quantity")},g.first().getLong("price"))};edit("Facturer le groupe ${group.getString("label")}","GROUP_PAY",listOf(field("Payeur",group.getString("label")),moneyField("Espèces",total.toString()),moneyField("Mobile Money","0"),moneyField("Carte","0"),reason()),"Un seul règlement pour toutes les places du groupe : les lignes servies de chaque table sont facturées ensemble, une seule facture commune. Les commandes non servies restent en attente."){v->json("group" to group.getString("id"),"lines" to JSONArray(servedLines.map {json("id" to it.getString("id"))}),"payer" to v[0],"payments" to JSONArray(listOf("CASH" to parseMoney(v[1]),"MOBILE_MONEY" to parseMoney(v[2]),"CARD" to parseMoney(v[3])).filter {it.second>0}.map {json("method" to it.first,"amount" to it.second)}),"reason" to v[4])}},
+      openSessionFor={table->val id=newId();edit("Ouvrir une séance","OPEN",listOf(choices("Table",listOf("" to "Sans plan de salle")+tables.map {it.getString("id") to it.getString("label")},table.getString("id"),required=false),field("Nombre de personnes","1"),field("Serveur",repo.actor.id),reason())){v->json("id" to id,"table" to v[0],"people" to v[1].toInt(),"server" to v[2],"reason" to v[3])}},
+@@ -181,7 +201,7 @@
+      OpalineCard(Modifier.fillMaxWidth()) {
+       Text("Séance · ${session.getString("opened")}")
+       if(session.getString("status")=="OPEN" && "sale.validate" in rights){
+-       Button(enabled=!busy,onClick={val id=newId();edit("Prendre une commande","ORDER",listOf(supplyField(),field("Quantité","1"),choices("Circuit",listOf("BAR" to "Bar / boisson","KITCHEN" to "Cuisine"),"BAR"),field("Place / groupe","",false),reason()),"Le prix courant est conservé. Les pièces et portions sont détaillées jusqu’à 100 unités pour permettre des payeurs différents. Une boisson ne passe pas par la cuisine."){v->val source=supplies.single {it.getString("id")==v[0]};json("id" to id,"session" to sid,"supply" to v[0],"quantity" to parseQty(v[1]),"price" to source.getLong("price"),"route" to v[2],"seat" to v[3],"reason" to v[4])}}){Text("Ajouter une commande")}
++       Button(enabled=!busy,onClick={ui.message="";preparationError="";automaticOrder=Triple(sid,"",true)}){Text("Ajouter une commande")}
+        if(session.catalogText("table_id").isNotBlank())Text("Pour déplacer une personne ou des consommations, sélectionnez sa place sur le plan de salle.",style=MaterialTheme.typography.bodySmall)
+        TextButton(enabled=!busy && session.catalogText("table_id").isBlank(),onClick={edit("Déplacer une personne / des lignes","MOVE",listOf(choices("Séance destination",active.filter {it.getString("id")!=sid}.map {it.getString("id") to it.catalogText("table_id").ifBlank {it.getString("id").take(8)}}),field("Personnes déplacées","0"),field("Place à destination","",false),reason()),"Cochez les lignes à déplacer. Zéro ligne permet de déplacer seulement une personne."){v->json("session" to sid,"target" to v[0],"people" to v[1].toInt(),"seat" to v[2],"orders" to JSONArray(ui.chosen.toList()),"reason" to v[3])}}){Text("Déplacer la sélection")}
+        TextButton(enabled=!busy,onClick={val selected=lines.filter {it.getString("id") in ui.chosen && it.getString("status")=="SERVED"};val total=selected.groupBy {it.getString("supply") to it.getLong("price")}.values.sumOf {group->lineAmount(group.sumOf {it.getLong("quantity")},group.first().getLong("price"))};val ids=selected.map {it.getString("id")};edit("Régler la sélection","PAY",listOf(field("Payeur","Groupe"),moneyField("Espèces",total.toString()),moneyField("Mobile Money","0"),moneyField("Carte","0"),reason()),"Cochez les lignes servies : toutes, une place ou une sélection. Plusieurs règlements créent des factures liées à la séance."){v->json("session" to sid,"orders" to JSONArray(ids),"payer" to v[0],"payments" to JSONArray(listOf("CASH" to parseMoney(v[1]),"MOBILE_MONEY" to parseMoney(v[2]),"CARD" to parseMoney(v[3])).filter {it.second>0}.map {json("method" to it.first,"amount" to it.second)}),"reason" to v[4])}}){Text("Régler les lignes cochées")}
+@@ -190,8 +210,9 @@
+       OpalinePaged(lines){line->
+        val id=line.getString("id");val source=supplies.firstOrNull {it.getString("id")==line.getString("supply")};val status=line.getString("status")
+        Row {if(status !in setOf("PAID","CANCELLED"))Checkbox(id in ui.chosen,{checked->if(checked){if(id !in ui.chosen)ui.chosen.add(id)}else ui.chosen.remove(id)});Text("${source?.getString("name") ?: "Article"} · ${qtyText(line.getLong("quantity"))} · ${line.catalogText("seat").ifBlank {"Groupe"}} · ${sectorStatus(status)}")}
++       Text("Destination : "+preparationSnapshot(line).optString("stationLabel"),style=MaterialTheme.typography.bodySmall)
+        if("sale.validate" in rights && status !in setOf("PAID","CANCELLED"))Row {
+-        val next=when(status){"ORDERED"->if(line.getString("route")=="BAR")"SERVED" else "PREPARING";"PREPARING"->"READY";"READY"->"SERVED";else->null}
++        val next=PreparationPolicy.next(preparationSnapshot(line).optBoolean("requiresPreparation"),status)
+         if(next!=null)TextButton(enabled=!busy,onClick={edit("Changer l’état","ORDER_STATE",listOf(reason())){v->json("id" to id,"revision" to line.getLong("revision"),"status" to next,"reason" to v[0])}}){Text(sectorStatus(next))}
+         if(status=="ORDERED")TextButton(enabled=!busy,onClick={edit("Annuler la ligne","ORDER_STATE",listOf(reason())){v->json("id" to id,"revision" to line.getLong("revision"),"status" to "CANCELLED","reason" to v[0])}}){Text("Annuler")}
+        }
+@@ -200,6 +221,12 @@
+     }
+    }
+    1->{
++    PreparationQueue(view,busy,"sale.validate" in rights) {line,next ->
++        edit("Changer l’état de service","ORDER_STATE",listOf(reason())) {v ->json("id" to line.getString("id"),"revision" to line.getLong("revision"),"status" to next,"reason" to v[0])}
++    }
++    HorizontalDivider()
++    Text("Production de portions et recettes",style=MaterialTheme.typography.titleMedium)
++    Text("Cette section crée du stock préparé. Elle est distincte du suivi de préparation des commandes.",style=MaterialTheme.typography.bodySmall)
+     if("stock.hold" in rights)Button(enabled=!busy,onClick={val id=newId();edit("Déclarer une préparation","PRODUCE",listOf(productField(),field("Portions préparées","1"),choices("Recette",listOf("" to "Mode standard · sans détail ingrédients")+docs.filter {it.getString("kind")=="RECIPE"}.map {it.getString("id") to it.getString("label")},required=false),field("Date limite · facultative","",false),reason()),"Avec recette, les ingrédients disponibles sont consommés en FEFO. Sans recette, aucun coût n’est inventé."){v->json("supply" to id,"product" to v[0],"quantity" to parseQty(v[1]),"recipe" to v[2],"expiry" to v[3],"reason" to v[4])}}){Text("Préparer des portions")}
+     if("catalog.write" in rights)TextButton(enabled=!busy,onClick={ui.composition=SectorComposition("RECIPE")}){Text("Nouvelle recette")}
+     if("stock.hold" in rights && "sale.negotiate" in rights)TextButton(enabled=!busy,onClick={edit("Offrir des portions","OFFER",listOf(choices("Préparation",view.catalogRows("productions").map {it.getString("supply") to (supplies.firstOrNull {s->s.getString("id")==it.getString("supply")}?.getString("name") ?: "Préparation")}),field("Quantité offerte","1"),reason()),"Une portion offerte sort du stock sans encaissement ni vente fictive."){v->json("supply" to v[0],"quantity" to parseQty(v[1]),"reason" to v[2])}}){Text("Offrir des portions")}
+@@ -223,6 +250,7 @@
+      TextButton(enabled=!busy,onClick={val id=newId();edit("Ajouter une table","DOCUMENT",listOf(field("Nom de table"),field("Zone","Salle"),field("Capacité habituelle","4"),field("Colonne · 0 à 3","0"),field("Rangée · 0 à 2","0"),reason())){v->json("id" to id,"kind" to "TABLE","label" to v[0],"revision" to -1,"data" to json("zone" to v[1],"capacity" to v[2].toInt(),"x" to v[3].toInt(),"y" to v[4].toInt()),"reason" to v[5])}}){Text("Ajouter une table")}
+      // MOD-001: choosing and locking the trade's tracking granularity is an
+      // Expert capability — decided once, hidden from the Standard daily view.
++     PreparationSettings(commerce,view,preparationError,::preparationWork)
+      if(docs.none {it.getString("kind")=="CONFIG"} && ModePolicy.isExpertVisible(ModePolicy.SECTOR_CONFIG,LocalOpalineModeConfig.current))TextButton(enabled=!busy,onClick={edit("Verrouiller le fonctionnement","DOCUMENT",listOf(choices("Activité",listOf("BAR" to "Bar","RESTAURANT" to "Restaurant","MIXED" to "Bar-Restaurant","SNACK" to "Snack"),"MIXED"),choices("Détail fiable",listOf("TABLE" to "Table / groupe","SEAT" to "Par place","HYBRID" to "Hybride"),"TABLE"),reason())){v->json("id" to "restaurant","kind" to "CONFIG","label" to "Fonctionnement","revision" to -1,"data" to json("mode" to v[0],"granularity" to v[1]),"reason" to v[2])}}){Text("Configurer l’établissement")}
+     }
+     StockRows(docs.filter {it.getString("kind") in setOf("TABLE","CONFIG")},{it.getString("id")},{it.getString("label")}){ui.result=it}
+@@ -297,6 +325,20 @@
+    }
+    if(sector==2)OpalineHelp(text="Les variantes réelles sont créées au premier approvisionnement dans Catalogue. Une variante épuisée reste présente ; aucune combinaison taille/couleur n’est inventée.")
+   }
++ }
++ automaticOrder?.let {draft ->
++     AutomaticServiceOrderDialog(draft.first,draft.second,draft.third,view,busy,preparationError,"catalog.write" in rights,
++         onDismiss={automaticOrder=null},onConfigure={product ->ui.message="";preparationError="";preparationProduct=product},
++         onInitialize={preparationWork({repo.initializePreparationStations(newId());Unit},{})},
++         onReload={preparationError="";refresh()},onOrder={payload ->
++             val operation=payload.getString("id")
++             preparationWork({repo.sectorCommand(operation,"ORDER",payload.toString());Unit},{automaticOrder=null})
++         })
++ }
++ preparationProduct?.let {product ->
++     PreparationProductDialog(products,view.catalogRows("preparationRules"),view.catalogRows("preparationStations"),product,busy,preparationError,{preparationProduct=null}) {sku,prep,station,rev,srev ->
++         preparationWork({repo.saveProductPreparation(newId(),sku,prep,station,rev,srev,"Configuration depuis la commande");Unit},{preparationProduct=null})
++     }
+  }
+  ui.form?.let {form->SectorFormDialog(form,busy,{form.clear();if(ui.form===form)ui.form=null},{submit(it)})}
+  ui.composition?.let {draft->SectorCompositionDialog(draft,products,busy,{draft.clear();ui.composition=null}){data,label->val op=newId();val payload=json("id" to draft.id,"kind" to draft.kind,"label" to label,"revision" to -1,"data" to data,"reason" to "Création de composition métier").toString();submit {repo.sectorCommand(op,"DOCUMENT",payload);Unit}}}
+--- C5/Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/PreparationScreens.kt
++++ C6/Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/PreparationScreens.kt
+@@ -0,0 +1,165 @@
++package cm.multicommerce.client
++
++import androidx.compose.foundation.layout.*
++import androidx.compose.foundation.rememberScrollState
++import androidx.compose.foundation.verticalScroll
++import androidx.compose.material3.*
++import androidx.compose.runtime.*
++import androidx.compose.ui.Modifier
++import androidx.compose.ui.text.font.FontWeight
++import androidx.compose.ui.unit.dp
++import org.json.JSONObject
++
++/** Snapshots win over current configuration, including after a rename or product-rule edit. */
++fun preparationSnapshot(order: JSONObject): JSONObject = runCatching {
++    JSONObject(order.optString("data","{}")).optJSONObject("preparation")
++}.getOrNull() ?: JSONObject().put("requiresPreparation",order.optString("route")=="KITCHEN")
++    .put("stationId",if(order.optString("route")=="KITCHEN")"LEGACY_KITCHEN" else "LEGACY_DIRECT")
++    .put("stationLabel",if(order.optString("route")=="KITCHEN")"Cuisine · historique" else "Service direct · historique")
++
++@Composable fun PreparationSettings(commerce: CommerceViewModel,view: JSONObject,error: String,
++    onWork: (()->Unit,()->Unit)->Unit) {
++    val repo=commerce.repository;val busy=commerce.state.busy
++    val stations=view.catalogRows("preparationStations");val products=view.catalogRows("products");val rules=view.catalogRows("preparationRules")
++    var stationEdit by remember {mutableStateOf<JSONObject?>(null)}
++    var stationOpen by remember {mutableStateOf(false)}
++    var productOpen by remember {mutableStateOf(false)}
++    OpalineCard(Modifier.fillMaxWidth()) {
++        Text("Préparation et stations",style=MaterialTheme.typography.titleMedium)
++        Text("Définissez une fois le service de chaque produit. La commande sera ensuite orientée automatiquement. Aucun classement n’est déduit du nom du produit.")
++        Text("${rules.size} produit(s) configuré(s) · ${stations.count {it.optInt("active")==1}} station(s) active(s)",style=MaterialTheme.typography.bodySmall)
++        if("catalog.write" in repo.actor.permissions) {
++            if(stations.isEmpty())Button(enabled=!busy,onClick={onWork({repo.initializePreparationStations(newId());Unit},{})}){Text("Installer les stations proposées")}
++            else TextButton(enabled=!busy,onClick={onWork({repo.initializePreparationStations(newId());Unit},{})}){Text("Compléter les stations proposées manquantes")}
++            Text("Comptoir / service direct, Cuisine, Bar / cocktails, Grill et Pâtisserie sont proposés. Vous pouvez les renommer et en créer d’autres.",style=MaterialTheme.typography.bodySmall)
++            OutlinedButton(enabled=!busy && stations.isNotEmpty(),onClick={productOpen=true}){Text("Configurer le service d’un produit")}
++            TextButton(enabled=!busy && stations.size<32,onClick={stationEdit=null;stationOpen=true}){Text("+ Créer une station")}
++            stations.forEach {station ->
++                OutlinedButton(enabled=!busy,onClick={stationEdit=station;stationOpen=true},modifier=Modifier.fillMaxWidth()) {
++                    Text(station.optString("label")+" · "+if(station.optInt("active")==0)"Inactive" else if(station.optInt("requires_preparation")==1)"Préparation" else "Service direct")
++                }
++            }
++        } else Text("Demandez au propriétaire ou à un profil autorisé à modifier le catalogue de configurer les produits et les stations.")
++    }
++    if(stationOpen)PreparationStationDialog(stationEdit,busy,error,{stationOpen=false}) {id,label,prep,active,rev ->
++        onWork({repo.savePreparationStation(newId(),id,label,prep,active,rev,"Configuration des stations");Unit},{stationOpen=false})
++    }
++    if(productOpen)PreparationProductDialog(products,rules,stations,"",busy,error,{productOpen=false}) {product,prep,station,rev,srev ->
++        onWork({repo.saveProductPreparation(newId(),product,prep,station,rev,srev,"Configuration du service produit");Unit},{productOpen=false})
++    }
++}
++
++@Composable private fun PreparationStationDialog(old: JSONObject?,busy: Boolean,error: String,onDismiss: ()->Unit,
++    onSave: (String,String,Boolean,Boolean,Long)->Unit) {
++    val id=remember {old?.optString("id") ?: newId()}
++    var label by remember {mutableStateOf(old?.optString("label").orEmpty())}
++    var prep by remember {mutableStateOf(old?.optInt("requires_preparation")!=0)}
++    var active by remember {mutableStateOf(old?.optInt("active")!=0)}
++    OpalineDialog(onDismissRequest={if(!busy)onDismiss()},title={Text(if(old==null)"Créer une station" else "Modifier la station")},text={
++        Column(Modifier.heightIn(max=480.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
++            OpalineField(label,{label=it.take(80)},"Nom de la station")
++            Row {Text("Station de préparation",modifier=Modifier.weight(1f));Switch(prep,{prep=it},enabled=!busy)}
++            Text(if(prep)"Les commandes passent par À préparer → En préparation → Prêt → Servi." else "Les commandes vont directement du statut Commandé au statut Servi, sans étape de préparation.",style=MaterialTheme.typography.bodySmall)
++            Row {Text("Station active",modifier=Modifier.weight(1f));Switch(active,{active=it},enabled=!busy)}
++            Text("Pour changer le type ou désactiver une station, réaffectez d’abord ses produits et terminez ses commandes. Un renommage ne modifie pas les commandes déjà prises.",style=MaterialTheme.typography.bodySmall)
++            OpalineError(error)
++        }
++    },confirmButton={Button(enabled=!busy && label.isNotBlank(),onClick={onSave(id,label.trim(),prep,active,old?.optLong("revision") ?: -1L)}){Text("Enregistrer")}},dismissButton={TextButton(enabled=!busy,onClick=onDismiss){Text("Annuler")}})
++}
++
++@Composable fun PreparationProductDialog(products: List<JSONObject>,rules: List<JSONObject>,stations: List<JSONObject>,initial: String,
++    busy: Boolean,error: String,onDismiss: ()->Unit,onSave: (String,Boolean,String,Long,Long)->Unit) {
++    var product by remember {mutableStateOf(initial)}
++    val rule=rules.firstOrNull {it.optString("product")==product}
++    var prep by remember(product){mutableStateOf(rule?.optInt("requires_preparation")==1)}
++    var station by remember(product){mutableStateOf(rule?.optString("station").orEmpty())}
++    val choices=stations.filter {it.optInt("active")==1 && (it.optInt("requires_preparation")==1)==prep}
++    val selected=choices.firstOrNull {it.optString("id")==station}
++    val expectedRuleRevision=remember(product){rule?.optLong("revision") ?: -1L}
++    val expectedStationRevision=remember(product,station){selected?.optLong("revision") ?: -1L}
++    OpalineDialog(onDismissRequest={if(!busy)onDismiss()},title={Text("Service du produit")},text={
++        Column(Modifier.heightIn(max=500.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
++            CatalogChoice(CatalogField("Produit / variante",choices=products.map {it.optString("product") to it.optString("name")}),product,{product=it},!busy)
++            Row {Text("Nécessite une préparation",modifier=Modifier.weight(1f));Switch(prep,{prep=it;station=""},enabled=!busy)}
++            Text(if(prep)"Exemples : plat à dresser, cocktail, grillade. La station de préparation recevra la commande." else "Exemples : bouteille ou article prêt à remettre. Aucune étape de préparation n’est imposée.",style=MaterialTheme.typography.bodySmall)
++            CatalogChoice(CatalogField(if(prep)"Station de préparation" else "Point de service direct",choices=choices.map {it.optString("id") to it.optString("label")}),station,{station=it},!busy)
++            if(choices.isEmpty())Text("Aucune station compatible. Créez-en une dans les réglages de préparation.",color=MaterialTheme.colorScheme.error)
++            Text("Cette règle s’applique à ce produit/variante et à ses prochains achats de stock. Elle ne modifie pas les commandes déjà enregistrées ni les autres variantes.",style=MaterialTheme.typography.bodySmall)
++            OpalineError(error)
++        }
++    },confirmButton={Button(enabled=!busy && products.any {it.optString("product")==product} && selected!=null,onClick={onSave(product,prep,station,expectedRuleRevision,expectedStationRevision)}){Text("Enregistrer le service")}},dismissButton={TextButton(enabled=!busy,onClick=onDismiss){Text("Annuler")}})
++}
++
++@Composable fun AutomaticServiceOrderDialog(session: String,initialSeat: String,allowSeatEdit: Boolean,view: JSONObject,
++    busy: Boolean,error: String,canConfigure: Boolean,onDismiss: ()->Unit,onConfigure: (String)->Unit,onInitialize: ()->Unit,onReload: ()->Unit,onOrder: (JSONObject)->Unit) {
++    val supplies=view.catalogRows("supplies").filter {it.optLong("available")>0}
++    val rules=view.catalogRows("preparationRules");val stations=view.catalogRows("preparationStations")
++    var supply by remember {mutableStateOf("")};var quantity by remember {mutableStateOf("1")}
++    val granularity=view.catalogRows("documents").firstOrNull {it.optString("kind")=="CONFIG"}?.let {runCatching {JSONObject(it.optString("data")).optString("granularity")}.getOrDefault("")}.orEmpty()
++    var seat by remember {mutableStateOf(if(granularity=="TABLE")"" else initialSeat)};var reason by remember {mutableStateOf("Commande de service")}
++    var localError by remember {mutableStateOf("")}
++    val op=remember {newId()}
++    val source=supplies.firstOrNull {it.optString("id")==supply}
++    val rule=rules.firstOrNull {it.optString("product")==source?.optString("product")}
++    val station=stations.firstOrNull {it.optString("id")==rule?.optString("station") && it.optInt("active")==1}
++    val valid=(granularity!="SEAT" || seat.isNotBlank()) && source!=null && rule!=null && station!=null && (rule.optInt("requires_preparation")==station.optInt("requires_preparation"))
++    OpalineDialog(onDismissRequest={if(!busy)onDismiss()},title={Text(if(seat.isBlank())"Commander pour la table" else "Commander · $seat")},text={
++        Column(Modifier.heightIn(max=540.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(12.dp)) {
++            CatalogChoice(CatalogField("Article et approvisionnement",choices=supplies.map {it.optString("id") to "${it.optString("name")} · ${qtyText(it.optLong("available"))} ${it.optString("unit")}"}),supply,{supply=it;localError=""},!busy)
++            OpalineField(quantity,{quantity=it;localError=""},"Quantité")
++            if(allowSeatEdit && granularity!="TABLE")OpalineField(seat,{seat=it},"Place / groupe · facultatif")
++            if(granularity=="SEAT" && seat.isBlank())Text("Le service est configuré par place : sélectionnez une place sur le plan avant de commander.",color=MaterialTheme.colorScheme.error)
++            if(canConfigure && stations.isEmpty())OutlinedButton(enabled=!busy,onClick=onInitialize){Text("Installer les stations proposées")}
++            if(source!=null) {
++                if(rule!=null && station!=null) {
++                    Text("Destination automatique : ${station!!.optString("label")}",fontWeight=FontWeight.SemiBold)
++                    Text(if(rule!!.optInt("requires_preparation")==1)"Préparation requise avant service." else "Service direct : aucune étape de préparation.")
++                } else Text("Le service de ce produit n’est pas encore configuré. Aucun circuit n’est choisi au hasard.",color=MaterialTheme.colorScheme.error)
++                if(canConfigure)TextButton(enabled=!busy && stations.isNotEmpty(),onClick={onConfigure(source.getString("product"))}){Text(if(rule==null)"Configurer ce produit" else "Modifier sa règle de service")}
++                else if(!valid)Text("Demandez la configuration au propriétaire ou au gérant autorisé.")
++            }
++            OpalineField(reason,{reason=it.take(500)},"Motif / remarque")
++            Text("La destination est déterminée par le produit. Le prix courant et la règle appliquée sont conservés dans la commande.",style=MaterialTheme.typography.bodySmall)
++            TextButton(enabled=!busy,onClick={localError="";onReload()}){Text("Actualiser les règles et disponibilités")}
++            OpalineError(localError.ifBlank {error})
++        }
++    },confirmButton={Button(enabled=!busy && valid && quantity.isNotBlank() && reason.isNotBlank(),onClick={
++        runCatching {
++            val qty=parseQty(quantity)
++            onOrder(json("id" to op,"session" to session,"supply" to supply,"quantity" to qty,"price" to source!!.getLong("price"),"seat" to seat,"reason" to reason.trim(),"ruleRevision" to rule!!.getLong("revision"),"stationRevision" to station!!.getLong("revision")))
++        }.onFailure {localError=sectorError(it)}
++    }){Text("Enregistrer la commande")}},dismissButton={TextButton(enabled=!busy,onClick=onDismiss){Text("Annuler")}})
++}
++
++@Composable fun PreparationQueue(view: JSONObject,busy: Boolean,canServe: Boolean,onTransition: (JSONObject,String)->Unit) {
++    val orders=view.catalogRows("orders").filter {it.optString("status") in setOf("ORDERED","PREPARING","READY")}
++    val supplies=view.catalogRows("supplies");val sessions=view.catalogRows("sessions");val tables=view.catalogRows("documents")
++    var filter by remember {mutableStateOf("PREPARATION")}
++    val snapshots=orders.map {preparationSnapshot(it)}
++    val stations=snapshots.map {it.optString("stationId") to it.optString("stationLabel")}.distinctBy {it.first}
++    val options=listOf("PREPARATION" to "Toutes les préparations","DIRECT" to "Service direct","ALL" to "Toutes les commandes en cours")+stations.map {"STATION:"+it.first to it.second}
++    CatalogChoice(CatalogField("File de service",choices=options),filter,{filter=it},!busy)
++    val shown=orders.filter {order ->val meta=preparationSnapshot(order);when(filter){"PREPARATION"->meta.optBoolean("requiresPreparation");"DIRECT"->!meta.optBoolean("requiresPreparation");"ALL"->true;else->filter=="STATION:"+meta.optString("stationId")}}.sortedBy {it.optString("at")}
++    if(shown.isEmpty())Text("Aucune commande dans cette file.")
++    val columns=if(LocalOpalineWindowWidth.current>=900.dp)2 else 1
++    shown.chunked(columns).forEach {chunk ->
++      Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(12.dp)) {
++       chunk.forEach {line ->
++        Box(Modifier.weight(1f)) {
++        val meta=preparationSnapshot(line);val session=sessions.firstOrNull {it.optString("id")==line.optString("session")}
++        val table=tables.firstOrNull {it.optString("id")==session?.optString("table_id")}
++        OpalineCard(Modifier.fillMaxWidth()) {
++            Text(supplies.firstOrNull {it.optString("id")==line.optString("supply")}?.optString("name") ?: "Article",style=MaterialTheme.typography.titleSmall)
++            Text("${qtyText(line.optLong("quantity"))} · ${table?.optString("label") ?: "Séance"} · ${line.optString("seat").ifBlank {"Table"}}")
++            Text(meta.optString("stationLabel")+" · "+sectorStatus(line.optString("status")),style=MaterialTheme.typography.bodySmall)
++            if(canServe) {
++                val next=PreparationPolicy.next(meta.optBoolean("requiresPreparation"),line.optString("status"))
++                if(next!=null)Button(enabled=!busy,onClick={onTransition(line,next)}){Text(sectorStatus(next))}
++                if(line.optString("status")=="ORDERED")TextButton(enabled=!busy,onClick={onTransition(line,"CANCELLED")}){Text("Annuler la ligne")}
++            }
++        }
++        }
++       }
++      }
++    }
++}
+--- C5/Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/PreparationPolicy.java
++++ C6/Opaline_DEV/android-client/app/src/main/java/cm/multicommerce/client/PreparationPolicy.java
+@@ -0,0 +1,14 @@
++package cm.multicommerce.client;
++import java.util.*;
++/** Product rules determine routing; no heuristic based on the name or shop type. */
++public final class PreparationPolicy {
++ private PreparationPolicy(){}
++ private static void rule(boolean ok,String code){if(!ok)throw new IllegalArgumentException(code);}
++ public static String label(String value){rule(value!=null,"INVALID_TEXT");String clean=value.trim();rule(!clean.isEmpty()&&clean.length()<=80,"INVALID_TEXT");return clean;}
++ public static String route(boolean requiresPreparation,boolean stationPreparation,boolean active){rule(active&&requiresPreparation==stationPreparation,"PREPARATION_STATION_INVALID");return requiresPreparation?"KITCHEN":"BAR";}
++ public static void revision(long expected,long actual){rule(expected==actual,"PREPARATION_RULE_CHANGED");}
++ public static String next(boolean requiresPreparation,String status){
++  switch(status){case "ORDERED":return requiresPreparation?"PREPARING":"SERVED";case "PREPARING":rule(requiresPreparation,"SECTOR_ORDER_TRANSITION");return "READY";case "READY":rule(requiresPreparation,"SECTOR_ORDER_TRANSITION");return "SERVED";default:return null;}
++ }
++ public static boolean queue(boolean requiresPreparation,String status){return requiresPreparation&&Arrays.asList("ORDERED","PREPARING","READY").contains(status);}
++}
+--- C5/Opaline_DEV/android-client/app/src/main/assets/preparation_schema.sql
++++ C6/Opaline_DEV/android-client/app/src/main/assets/preparation_schema.sql
+@@ -0,0 +1,8 @@
++CREATE TABLE preparation_stations(store TEXT NOT NULL,id TEXT NOT NULL,label TEXT NOT NULL CHECK(length(trim(label)) BETWEEN 1 AND 80),requires_preparation INTEGER NOT NULL CHECK(requires_preparation IN (0,1)),active INTEGER NOT NULL CHECK(active IN (0,1)),revision INTEGER NOT NULL CHECK(revision>=0),PRIMARY KEY(store,id));
++CREATE UNIQUE INDEX preparation_station_label ON preparation_stations(store,lower(trim(label)));
++CREATE TABLE product_preparation_rules(store TEXT NOT NULL,product TEXT NOT NULL REFERENCES products(id),requires_preparation INTEGER NOT NULL CHECK(requires_preparation IN (0,1)),station TEXT NOT NULL,revision INTEGER NOT NULL CHECK(revision>=0),PRIMARY KEY(store,product),FOREIGN KEY(store,station) REFERENCES preparation_stations(store,id));
++CREATE TRIGGER preparation_station_revision BEFORE UPDATE ON preparation_stations BEGIN SELECT RAISE(ABORT,'SECTOR_REVISION') WHERE OLD.store<>NEW.store OR OLD.id<>NEW.id OR NEW.revision<>OLD.revision+1; END;
++CREATE TRIGGER product_preparation_revision BEFORE UPDATE ON product_preparation_rules BEGIN SELECT RAISE(ABORT,'SECTOR_REVISION') WHERE OLD.store<>NEW.store OR OLD.product<>NEW.product OR NEW.revision<>OLD.revision+1; END;
++CREATE TRIGGER product_preparation_scope_insert BEFORE INSERT ON product_preparation_rules BEGIN SELECT RAISE(ABORT,'PREPARATION_STATION_INVALID') WHERE NOT EXISTS(SELECT 1 FROM preparation_stations s WHERE s.store=NEW.store AND s.id=NEW.station AND s.active=1 AND s.requires_preparation=NEW.requires_preparation); END;
++CREATE TRIGGER product_preparation_scope_update BEFORE UPDATE ON product_preparation_rules BEGIN SELECT RAISE(ABORT,'PREPARATION_STATION_INVALID') WHERE NOT EXISTS(SELECT 1 FROM preparation_stations s WHERE s.store=NEW.store AND s.id=NEW.station AND s.active=1 AND s.requires_preparation=NEW.requires_preparation); END;
++CREATE TRIGGER preparation_station_in_use BEFORE UPDATE ON preparation_stations WHEN NEW.active=0 OR NEW.requires_preparation<>OLD.requires_preparation BEGIN SELECT RAISE(ABORT,'PREPARATION_STATION_IN_USE') WHERE EXISTS(SELECT 1 FROM product_preparation_rules r WHERE r.store=OLD.store AND r.station=OLD.id); END;
+--- C5/Opaline_DEV/android-client/app/build.gradle.kts
++++ C6/Opaline_DEV/android-client/app/build.gradle.kts
+@@ -6,8 +6,8 @@
+         applicationId = "cm.multicommerce.client.riskprototype"
+         minSdk = 26
+         targetSdk = 36
+-        versionCode = 57
+-        versionName = "0.3.5-SALLES-C5"
++        versionCode = 58
++        versionName = "0.3.6-SALLES-C6"
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+     }
+     buildFeatures { compose = true }
+--- C5/Opaline_DEV/tools/test_preparation_c6.py
++++ C6/Opaline_DEV/tools/test_preparation_c6.py
+@@ -0,0 +1,107 @@
++from pathlib import Path
++import unittest,sqlite3,json,subprocess,tempfile
++from tools.test_floor_corrections34 import old_database,migrate
++ROOT=Path(__file__).resolve().parents[1];A=ROOT/'android-client/app/src/main/assets';K=ROOT/'android-client/app/src/main/java/cm/multicommerce/client'
++class PreparationC6(unittest.TestCase):
++ template=None
++ def setUp(self):
++  if type(self).template is None:
++   db=old_database();migrate(db)
++   db.execute("INSERT INTO products VALUES('p','Produit','piece',1000)");db.commit()
++   db.executescript((A/'preparation_schema.sql').read_text())
++   type(self).template=db.serialize();db.close()
++  self.db=sqlite3.connect(':memory:');self.db.deserialize(type(self).template);self.db.execute('PRAGMA foreign_keys=ON')
++ def tearDown(self):self.db.close()
++ def station(self,id='k',store='shop',prep=1,active=1,label='Cuisine'):
++  self.db.execute('INSERT INTO preparation_stations VALUES(?,?,?,?,?,?)',(store,id,label,prep,active,0))
++ def rule(self,prep=1,station='k',store='shop'):
++  self.db.execute('INSERT INTO product_preparation_rules VALUES(?,?,?,?,?)',(store,'p',prep,station,0))
++ def test_actual_production_java_policy(self):
++  with tempfile.TemporaryDirectory() as d:
++   build=subprocess.run(['javac','--release','17','-d',d,str(K/'PreparationPolicy.java'),str(ROOT/'tests-jvm/PreparationPolicyChecks.java')],capture_output=True,text=True,timeout=25);self.assertEqual(0,build.returncode,build.stderr)
++   run=subprocess.run(['java','-cp',d,'PreparationPolicyChecks'],capture_output=True,text=True,timeout=15);self.assertEqual(0,run.returncode,run.stdout+run.stderr);print(run.stdout.strip())
++ def test_migration_does_not_infer_product_rule(self):self.assertEqual(0,self.db.execute('SELECT COUNT(*) FROM product_preparation_rules').fetchone()[0])
++ def test_rule_accepts_compatible_active_station(self):self.station();self.rule();self.assertEqual(('k',1),self.db.execute('SELECT station,requires_preparation FROM product_preparation_rules').fetchone())
++ def test_rule_rejects_incompatible_station(self):
++  self.station()
++  with self.assertRaises(sqlite3.IntegrityError):self.rule(prep=0)
++ def test_rule_rejects_inactive_station(self):
++  self.station(active=0)
++  with self.assertRaises(sqlite3.IntegrityError):self.rule()
++ def test_rule_rejects_other_store(self):
++  self.station(store='other')
++  with self.assertRaises(sqlite3.IntegrityError):self.rule()
++ def test_rule_rejects_unknown_product(self):
++  self.station()
++  with self.assertRaises(sqlite3.IntegrityError):self.db.execute("INSERT INTO product_preparation_rules VALUES('shop','unknown',1,'k',0)")
++ def test_same_station_id_independent_between_stores(self):
++  self.station();self.station(store='other',prep=0,label='Comptoir');self.assertEqual(2,self.db.execute('SELECT COUNT(*) FROM preparation_stations').fetchone()[0])
++ def test_duplicate_label_rejected_per_store(self):
++  self.station()
++  with self.assertRaises(sqlite3.IntegrityError):self.station(id='other',label=' cuisine ')
++ def test_station_revision_guard(self):
++  self.station()
++  with self.assertRaises(sqlite3.IntegrityError):self.db.execute("UPDATE preparation_stations SET label='Grill'")
++  self.db.execute("UPDATE preparation_stations SET label='Grill',revision=revision+1")
++ def test_rule_revision_guard(self):
++  self.station();self.rule()
++  with self.assertRaises(sqlite3.IntegrityError):self.db.execute("UPDATE product_preparation_rules SET revision=0")
++  self.db.execute("UPDATE product_preparation_rules SET revision=revision+1")
++ def test_station_cannot_disable_when_assigned(self):
++  self.station();self.rule()
++  with self.assertRaises(sqlite3.IntegrityError):self.db.execute("UPDATE preparation_stations SET active=0,revision=revision+1")
++ def test_station_cannot_change_type_when_assigned(self):
++  self.station();self.rule()
++  with self.assertRaises(sqlite3.IntegrityError):self.db.execute("UPDATE preparation_stations SET requires_preparation=0,revision=revision+1")
++ def test_station_rename_allowed_and_does_not_rewrite_orders(self):
++  self.station();self.rule();self.db.execute("UPDATE preparation_stations SET label='Cuisine chaude',revision=revision+1");self.assertEqual('k',self.db.execute('SELECT station FROM product_preparation_rules').fetchone()[0])
++ def test_rule_update_rechecks_station_type(self):
++  self.station();self.rule()
++  with self.assertRaises(sqlite3.IntegrityError):self.db.execute('UPDATE product_preparation_rules SET requires_preparation=0,revision=revision+1')
++ def test_failed_rule_change_rolls_back_station_creation(self):
++  self.db.commit()
++  with self.assertRaises(sqlite3.IntegrityError):
++   with self.db:self.station();self.rule(prep=0)
++  self.assertEqual(0,self.db.execute('SELECT COUNT(*) FROM preparation_stations').fetchone()[0])
++ def test_migration_preserves_existing_order_route_and_data(self):
++  # New schema only adds tables/triggers; it never rewrites sector_orders.
++  sql=(A/'preparation_schema.sql').read_text();self.assertNotIn('UPDATE sector_orders',sql);self.assertNotIn('DELETE',sql);self.assertNotIn('DROP TABLE',sql)
++ def test_order_route_resolved_in_repository_not_payload(self):
++  s=(K/'LocalCommerce.kt').read_text().split('"ORDER" -> {',1)[1].split('"ORDER_STATE" -> {',1)[0]
++  for token in ['product_preparation_rules','PreparationPolicy.route','PREPARATION_RULE_REQUIRED','ruleRevision','stationRevision','"preparation" to preparation']:self.assertIn(token,s)
++  self.assertNotIn('val route=p.getString',s);self.assertNotIn('optString("mode")=="BAR"',s)
++ def test_order_snapshot_contains_station_label_and_rule_revision(self):
++  s=(K/'LocalCommerce.kt').read_text().split('"ORDER" -> {',1)[1].split('"ORDER_STATE" -> {',1)[0]
++  for token in ['stationId','stationLabel','stationRevision','ruleRevision','requiresPreparation']:self.assertIn(token,s)
++ def test_whole_seat_service_cannot_fake_preparation(self):
++  s=(K/'LocalCommerce.kt').read_text().split('"SEAT_SERVED" -> {',1)[1].split('"GROUP_CREATE" -> {',1)[0]
++  self.assertIn('PREPARATION_NOT_READY',s);self.assertNotIn('while(',s);self.assertNotIn('"PREPARING";',s)
++ def test_mutations_authorized_and_audited(self):
++  s=(K/'LocalCommerce.kt').read_text()
++  for method,end in [('initializePreparationStations','savePreparationStation'),('savePreparationStation','saveProductPreparation'),('saveProductPreparation','floorSeatHasPerson')]:
++   block=s.split('fun '+method+'(',1)[1].split('fun '+end+'(',1)[0];self.assertIn('command("catalog.write"',block);self.assertIn('log(op,at,',block)
++ def test_old_orders_use_snapshot_or_legacy_route(self):
++  s=(K/'PreparationScreens.kt').read_text().split('@Composable fun PreparationSettings',1)[0];self.assertIn('optJSONObject("preparation")',s);self.assertIn('LEGACY_KITCHEN',s);self.assertIn('LEGACY_DIRECT',s)
++ def test_both_order_entries_use_automatic_dialog(self):
++  s=(K/'SectorScreens.kt').read_text();self.assertIn('automaticOrder=Triple(sessionId,seatLabel,false)',s);self.assertIn('automaticOrder=Triple(sid,"",true)',s);self.assertIn('AutomaticServiceOrderDialog(',s);self.assertNotIn('choices("Circuit"',s)
++ def test_settings_queue_and_product_editor_connected(self):
++  s=(K/'SectorScreens.kt').read_text()
++  for token in ['PreparationSettings(','PreparationQueue(','PreparationProductDialog(','repo.saveProductPreparation(']:self.assertIn(token,s)
++ def test_new_order_ui_has_no_manual_route_selector(self):
++  s=(K/'PreparationScreens.kt').read_text().split('@Composable fun AutomaticServiceOrderDialog',1)[1].split('@Composable fun PreparationQueue',1)[0];self.assertIn('Destination automatique',s);self.assertNotIn('"route" to',s)
++ def test_no_delete_station_api_and_pending_guard(self):
++  s=(K/'LocalCommerce.kt').read_text().split('fun savePreparationStation(',1)[1].split('fun saveProductPreparation(',1)[0];self.assertIn('PREPARATION_STATION_IN_USE',s);self.assertIn('sector_orders',s);self.assertNotIn('DELETE FROM',s)
++ def test_real_v19_order_survives_additive_migration(self):
++  db=old_database();migrate(db)
++  db.execute("INSERT INTO products VALUES('old','Plat','piece',1000)");db.execute("INSERT INTO lots VALUES('l','shop')")
++  db.execute("INSERT INTO supplies VALUES('s','l','old','F','F','1','piece',1000,NULL)")
++  db.execute("INSERT INTO sector_sessions VALUES('session','shop',NULL,1,'user','OPEN',0,'at',NULL,'{}')")
++  db.execute("INSERT INTO sector_orders VALUES('order','shop','session','s',1000,1000,'','KITCHEN','PREPARING',1,'at',NULL,'{\"old\":true}')")
++  before=db.execute('SELECT * FROM sector_orders').fetchall();db.commit();db.executescript((A/'preparation_schema.sql').read_text())
++  self.assertEqual(before,db.execute('SELECT * FROM sector_orders').fetchall());self.assertEqual([],db.execute('PRAGMA foreign_key_check').fetchall());db.close()
++ def test_inline_setup_and_reload_keep_order_accessible(self):
++  s=(K/'PreparationScreens.kt').read_text();self.assertIn('onInitialize',s);self.assertIn('onReload',s)
++  host=(K/'SectorScreens.kt').read_text();self.assertIn('onInitialize={preparationWork',host);self.assertIn('onReload={preparationError="";refresh()}',host)
++ def test_product_editor_freezes_revisions_while_editing(self):
++  s=(K/'PreparationScreens.kt').read_text();self.assertIn('expectedRuleRevision=remember(product)',s);self.assertIn('expectedStationRevision=remember(product,station)',s)
++if __name__=='__main__':unittest.main()
+--- C5/Opaline_DEV/tools/test_catalog_integration.py
++++ C6/Opaline_DEV/tools/test_catalog_integration.py
+@@ -4,13 +4,13 @@
+ K=ROOT/'android-client/app/src/main/java/cm/multicommerce/client'
+ A=ROOT/'android-client/app/src/main/assets'
+ class CatalogIntegrationTests(unittest.TestCase):
+- def test_schema_version_nineteen_and_explicit_upgrade(self):
+-  s=(K/'LocalCommerce.kt').read_text();self.assertIn('EncryptedOpenHelper(ctx,name,19)',s);self.assertIn('oldVersion in 1..18 && newVersion==19',s)
++ def test_schema_version_twenty_and_explicit_upgrade(self):
++  s=(K/'LocalCommerce.kt').read_text();self.assertIn('EncryptedOpenHelper(ctx,name,20)',s);self.assertIn('oldVersion in 1..19 && newVersion==20',s)
+   self.assertIn('add("catalog_schema.sql");add("catalog_backfill.sql")',s)
+  def test_every_literal_repository_sql_prepares(self):
+   db=sqlite3.connect(':memory:')
+   try:
+-   for name in ['schema.sql','cash_schema.sql','accounts_schema.sql','inventory_schema.sql','catalog_schema.sql','cost_schema.sql','stock_schema.sql','commercial_schema.sql','sector_schema.sql','alert_schema.sql','floor_schema.sql','mode_schema.sql','order_schema.sql','photo_schema.sql','reference_schema.sql','units_schema.sql','category_thumb_schema.sql','international_schema.sql','floor_zones_schema.sql','floor_service_schema.sql']:db.executescript((A/name).read_text())
++   for name in ['schema.sql','cash_schema.sql','accounts_schema.sql','inventory_schema.sql','catalog_schema.sql','cost_schema.sql','stock_schema.sql','commercial_schema.sql','sector_schema.sql','alert_schema.sql','floor_schema.sql','mode_schema.sql','order_schema.sql','photo_schema.sql','reference_schema.sql','units_schema.sql','category_thumb_schema.sql','international_schema.sql','floor_zones_schema.sql','floor_service_schema.sql','preparation_schema.sql']:db.executescript((A/name).read_text())
+    queries=re.findall(r'(?:rows|one|write|scalar|array)\("([^"\n]+)"',(K/'LocalCommerce.kt').read_text())
+    tested=0
+    for sql in queries:
+--- C5/Opaline_DEV/tools/test_sector_schema.py
++++ C6/Opaline_DEV/tools/test_sector_schema.py
+@@ -1,7 +1,7 @@
+ from pathlib import Path
+ import sqlite3,unittest,re
+ ROOT=Path(__file__).resolve().parents[1];A=ROOT/'android-client/app/src/main/assets';K=ROOT/'android-client/app/src/main/java/cm/multicommerce/client'
+-SCHEMAS=['schema','cash_schema','accounts_schema','inventory_schema','catalog_schema','cost_schema','stock_schema','commercial_schema','sector_schema','alert_schema','floor_schema','mode_schema','order_schema','photo_schema','reference_schema','units_schema','category_thumb_schema','international_schema','floor_zones_schema','floor_service_schema']
++SCHEMAS=['schema','cash_schema','accounts_schema','inventory_schema','catalog_schema','cost_schema','stock_schema','commercial_schema','sector_schema','alert_schema','floor_schema','mode_schema','order_schema','photo_schema','reference_schema','units_schema','category_thumb_schema','international_schema','floor_zones_schema','floor_service_schema','preparation_schema']
+ class SectorSchemaTests(unittest.TestCase):
+  def setUp(self):
+   self.db=sqlite3.connect(':memory:');self.db.execute('PRAGMA foreign_keys=ON')
+--- C5/Opaline_DEV/tools/test_floor_correction5.py
++++ C6/Opaline_DEV/tools/test_floor_correction5.py
+@@ -41,7 +41,7 @@
+  def test_new_dialog_is_connected_and_old_floor_path_blocked(self):
+   s=(K/'FloorPlanScreens.kt').read_text();self.assertIn('FloorServiceMoveDialog(',s);self.assertIn('runSector("FLOOR_MOVE",payload)',s);self.assertNotIn('private fun FloorMoveDialog(',s)
+   old=(K/'LocalCommerce.kt').read_text().split('"MOVE" -> {',1)[1].split('"PRODUCE" -> {',1)[0];self.assertIn('FLOOR_MOVE_USE_PLAN',old)
+- def test_schema_version_unchanged(self):self.assertIn('EncryptedOpenHelper(ctx,name,19)',(K/'LocalCommerce.kt').read_text())
++ def test_schema_version_twenty(self):self.assertIn('EncryptedOpenHelper(ctx,name,20)',(K/'LocalCommerce.kt').read_text())
+  def test_sql_transfer_preserves_stock_and_commercial_fields(self):
+   db=old_database();migrate(db)
+   db.execute("INSERT INTO sector_sessions VALUES('a','shop','ta',1,'u','OPEN',0,'at',NULL,'{}')");db.execute("INSERT INTO sector_sessions VALUES('b','shop','tb',0,'u','OPEN',0,'at',NULL,'{}')")
+--- C5/Opaline_DEV/tools/check_c6_delimiters.py
++++ C6/Opaline_DEV/tools/check_c6_delimiters.py
+@@ -0,0 +1,49 @@
++"""Lexical delimiter check only. This is not a Kotlin parser or compiler."""
++from pathlib import Path
++import sys,json
++
++def check(text):
++ n=len(text)
++ def string(i,quote):
++  raw=text.startswith('"""',i);end='"""' if raw else quote;i+=len(end)
++  while i<n:
++   if text.startswith(end,i):return i+len(end)
++   if not raw and text[i]=='\\':i+=2;continue
++   if quote=='"' and text.startswith('${',i):i=code(i+2,'}');continue
++   i+=1
++  raise ValueError('Unterminated string')
++ def code(i,until=None):
++  stack=[]
++  while i<n:
++   if text.startswith('//',i):
++    j=text.find('\n',i);i=n if j<0 else j+1;continue
++   if text.startswith('/*',i):
++    depth=1;i+=2
++    while i<n and depth:
++     if text.startswith('/*',i):depth+=1;i+=2
++     elif text.startswith('*/',i):depth-=1;i+=2
++     else:i+=1
++    if depth:raise ValueError('Unterminated comment')
++    continue
++   c=text[i]
++   if c in ('"',"'"):i=string(i,c);continue
++   if c=='`':
++    j=text.find('`',i+1)
++    if j<0:raise ValueError('Unterminated identifier')
++    i=j+1;continue
++   if c in '([{':stack.append((c,i))
++   elif c in ')]}':
++    if not stack and until==c:return i+1
++    if not stack or '([{'.index(stack[-1][0])!=')]}'.index(c):raise ValueError('Mismatched delimiter at '+str(i))
++    stack.pop()
++   i+=1
++  if stack or until:raise ValueError('Unclosed delimiter '+str(stack[-1:] or until))
++  return i
++ code(0);return True
++
++if __name__=='__main__':
++ results={}
++ for name in sys.argv[1:]:
++  try:check(Path(name).read_text());results[name]='PASS'
++  except Exception as e:results[name]=str(e)
++ print(json.dumps(results,indent=2));sys.exit(0 if all(x=='PASS' for x in results.values()) else 1)
+--- C5/Opaline_DEV/tests-jvm/PreparationPolicyChecks.java
++++ C6/Opaline_DEV/tests-jvm/PreparationPolicyChecks.java
+@@ -0,0 +1,21 @@
++import cm.multicommerce.client.PreparationPolicy;
++public class PreparationPolicyChecks {
++ static int checks;
++ static void ok(boolean b){checks++;if(!b)throw new AssertionError("check "+checks);}
++ static void reject(Runnable r,String code){checks++;try{r.run();throw new AssertionError("Expected "+code);}catch(IllegalArgumentException e){if(!code.equals(e.getMessage()))throw e;}}
++ public static void main(String[] args){
++  ok(PreparationPolicy.label("  Grill  ").equals("Grill"));reject(()->PreparationPolicy.label(" "),"INVALID_TEXT");reject(()->PreparationPolicy.label(null),"INVALID_TEXT");reject(()->PreparationPolicy.label("x".repeat(81)),"INVALID_TEXT");
++  for(int prep=0;prep<2;prep++)for(int station=0;station<2;station++)for(int active=0;active<2;active++){
++   final boolean p=prep==1,s=station==1,a=active==1;
++   if(a&&p==s)ok(PreparationPolicy.route(p,s,a).equals(p?"KITCHEN":"BAR"));else reject(()->PreparationPolicy.route(p,s,a),"PREPARATION_STATION_INVALID");
++  }
++  for(int i=0;i<30;i++){final long n=i;PreparationPolicy.revision(n,n);checks++;reject(()->PreparationPolicy.revision(n,n+1),"PREPARATION_RULE_CHANGED");}
++  ok(PreparationPolicy.next(false,"ORDERED").equals("SERVED"));ok(PreparationPolicy.next(true,"ORDERED").equals("PREPARING"));ok(PreparationPolicy.next(true,"PREPARING").equals("READY"));ok(PreparationPolicy.next(true,"READY").equals("SERVED"));
++  reject(()->PreparationPolicy.next(false,"PREPARING"),"SECTOR_ORDER_TRANSITION");reject(()->PreparationPolicy.next(false,"READY"),"SECTOR_ORDER_TRANSITION");
++  for(String state:new String[]{"ORDERED","PREPARING","READY","SERVED","PAID","CANCELLED"}){
++   ok(!PreparationPolicy.queue(false,state));ok(PreparationPolicy.queue(true,state)==java.util.Arrays.asList("ORDERED","PREPARING","READY").contains(state));
++  }
++  for(String state:new String[]{"SERVED","PAID","CANCELLED"}){ok(PreparationPolicy.next(true,state)==null);ok(PreparationPolicy.next(false,state)==null);}
++  System.out.println("PASS "+checks+" production preparation assertions");
++ }
++}
+--- C5/Opaline_DEV/android-client/app/src/androidTest/java/cm/multicommerce/client/PreparationRepositoryTest.kt
++++ C6/Opaline_DEV/android-client/app/src/androidTest/java/cm/multicommerce/client/PreparationRepositoryTest.kt
+@@ -0,0 +1,63 @@
++package cm.multicommerce.client
++
++import android.content.Context
++import androidx.test.core.app.ApplicationProvider
++import androidx.test.ext.junit.runners.AndroidJUnit4
++import org.junit.*
++import org.junit.Assert.*
++import org.junit.runner.RunWith
++import org.json.JSONObject
++
++/** Supplied for Android/SQLCipher execution; not executed by the local JVM checks. */
++@RunWith(AndroidJUnit4::class)
++class PreparationRepositoryTest {
++ private lateinit var context: Context
++ private lateinit var repo: LocalCommerce
++ private lateinit var name: String
++ @Before fun setup(){
++  context=ApplicationProvider.getApplicationContext();name="preparation-${newId()}.db"
++  repo=LocalCommerce(context,LocalActor("owner","OWNER","TEST","a",AccessPolicy.permissions),name)
++  repo.addProduct("p","p","Article","piece",1000)
++  repo.addSupply("s","s","lot","p","Fournisseur","F","20","piece",20000,null)
++  repo.receive("r","s",20000,20000,0,0,"Réception")
++  repo.initializePreparationStations(newId())
++  command("OPEN",json("id" to "session","people" to 1,"server" to "Serveur"))
++ }
++ @After fun cleanup(){repo.close();TestDatabaseFiles.delete(context,name)}
++ private fun command(action: String,p: JSONObject)=repo.sectorCommand(newId(),action,p.put("reason","Recette préparation").toString())
++ private fun station(id: String)=repo.sectorView().catalogRows("preparationStations").single {it.getString("id")==id}
++ private fun configure(prep: Boolean,id: String=if(prep)"KITCHEN" else "DIRECT"){
++  val old=repo.sectorView().catalogRows("preparationRules").firstOrNull {it.getString("product")=="p"}
++  repo.saveProductPreparation(newId(),"p",prep,id,old?.getLong("revision") ?: -1L,station(id).getLong("revision"),"Service produit")
++ }
++ private fun payload(id: String="o",session: String="session",seat: String=""): JSONObject {
++  val rule=repo.sectorView().catalogRows("preparationRules").firstOrNull {it.getString("product")=="p"}
++  val p=json("id" to id,"session" to session,"supply" to "s","quantity" to 1000,"price" to 1000,"seat" to seat)
++  if(rule!=null)p.put("ruleRevision",rule.getLong("revision")).put("stationRevision",station(rule.getString("station")).getLong("revision"))
++  return p
++ }
++ private fun order(id: String="o")=repo.sectorView().catalogRows("orders").single {it.getString("id")==id}
++ private fun meta(id: String="o")=JSONObject(order(id).getString("data")).getJSONObject("preparation")
++ private fun available()=repo.snapshot().stock.single {it.id=="s"}.available
++ private fun denied(code: String,work: ()->Unit){try{work();fail("Expected $code")}catch(e: Exception){assertTrue(e.message.orEmpty(),e.message.orEmpty().contains(code))}}
++ @Test fun missingRuleRefusesWithoutStockReservation(){val before=available();denied("PREPARATION_RULE_REQUIRED"){command("ORDER",payload())};assertEquals(before,available());assertTrue(repo.sectorView().catalogRows("orders").isEmpty())}
++ @Test fun directProductSkipsPreparation(){configure(false);command("ORDER",payload());assertEquals("BAR",order().getString("route"));assertFalse(meta().getBoolean("requiresPreparation"));command("ORDER_STATE",json("id" to "o","revision" to 0,"status" to "SERVED"));assertEquals("SERVED",order().getString("status"))}
++ @Test fun cocktailInBarUsesPreparation(){configure(true,"BAR_PREP");command("DOCUMENT",json("id" to "restaurant","kind" to "CONFIG","label" to "Bar","revision" to -1,"data" to json("mode" to "BAR","granularity" to "TABLE")));command("ORDER",payload());assertEquals("KITCHEN",order().getString("route"));assertEquals("BAR_PREP",meta().getString("stationId"));denied("SECTOR_ORDER_TRANSITION"){command("ORDER_STATE",json("id" to "o","revision" to 0,"status" to "SERVED"))}}
++ @Test fun renamePreservesOldSnapshot(){configure(true);command("ORDER",payload());val old=meta().getString("stationLabel");repo.savePreparationStation(newId(),"KITCHEN","Cuisine chaude",true,true,station("KITCHEN").getLong("revision"),"Renommage");command("ORDER",payload("o2"));assertEquals(old,meta().getString("stationLabel"));assertEquals("Cuisine chaude",meta("o2").getString("stationLabel"))}
++ @Test fun ruleChangeOnlyAffectsNewOrders(){configure(false);command("ORDER",payload());configure(true,"GRILL");command("ORDER",payload("o2"));assertEquals("BAR",order().getString("route"));assertEquals("KITCHEN",order("o2").getString("route"));assertEquals("GRILL",meta("o2").getString("stationId"))}
++ @Test fun staleRuleRefusesBeforeStockMove(){configure(false);val p=payload();configure(true);val before=available();denied("PREPARATION_RULE_CHANGED"){command("ORDER",p)};assertEquals(before,available())}
++ @Test fun staleStationRefusesBeforeStockMove(){configure(false);val p=payload();repo.savePreparationStation(newId(),"DIRECT","Comptoir principal",false,true,station("DIRECT").getLong("revision"),"Renommage");val before=available();denied("PREPARATION_RULE_CHANGED"){command("ORDER",p)};assertEquals(before,available())}
++ @Test fun incompatibleRuleRejected(){denied("PREPARATION_STATION_INVALID"){repo.saveProductPreparation(newId(),"p",false,"KITCHEN",-1,station("KITCHEN").getLong("revision"),"Test")}}
++ @Test fun assignedStationCannotBeDeactivated(){configure(true);denied("PREPARATION_STATION_IN_USE"){repo.savePreparationStation(newId(),"KITCHEN","Cuisine",true,false,station("KITCHEN").getLong("revision"),"Désactivation")}}
++ @Test fun pendingSnapshotPreventsDeactivation(){configure(true);command("ORDER",payload());configure(true,"GRILL");denied("PREPARATION_STATION_IN_USE"){repo.savePreparationStation(newId(),"KITCHEN","Cuisine",true,false,station("KITCHEN").getLong("revision"),"Désactivation")}}
++ @Test fun seatServiceRequiresPreparationReady(){
++  configure(true);command("DOCUMENT",json("id" to "t","kind" to "TABLE","label" to "A","revision" to -1,"data" to json("zone" to "Salle","capacity" to 4,"fx" to 0.3,"fy" to 0.3)))
++  command("SEAT_IN",json("id" to "floor","table" to "t","seatNo" to 1,"server" to "Serveur"));command("ORDER",payload(session="floor",seat="A1"))
++  denied("PREPARATION_NOT_READY"){command("SEAT_SERVED",json("session" to "floor","seat" to "A1"))};assertEquals("ORDERED",order().getString("status"))
++  command("ORDER_STATE",json("id" to "o","revision" to 0,"status" to "PREPARING"));command("ORDER_STATE",json("id" to "o","revision" to 1,"status" to "READY"));command("SEAT_SERVED",json("session" to "floor","seat" to "A1"));assertEquals("SERVED",order().getString("status"))
++ }
++ @Test fun defaultsAreRepeatable(){val before=repo.sectorView().catalogRows("preparationStations").size;repo.initializePreparationStations(newId());assertEquals(before,repo.sectorView().catalogRows("preparationStations").size)}
++ @Test fun manualRouteCannotOverrideProduct(){configure(false);denied("PREPARATION_MANUAL_ROUTE_FORBIDDEN"){command("ORDER",payload().put("route","KITCHEN"))}}
++ @Test fun anotherStoreCannotConfigureProduct(){val other=LocalCommerce(context,LocalActor("owner","OWNER","TEST","other",AccessPolicy.permissions),name);try{other.initializePreparationStations(newId());denied("PRODUCT_UNKNOWN_OR_FORBIDDEN"){other.saveProductPreparation(newId(),"p",false,"DIRECT",-1,0,"Test portée")}}finally{other.close()}}
++ @Test fun unauthorizedProfileCannotConfigure(){val seller=LocalCommerce(context,LocalActor("seller","SELLER","TEST","a",setOf("sale.read","sale.validate")),name);try{try{seller.initializePreparationStations(newId());fail("Expected permission refusal")}catch(e: Exception){assertTrue(e.message.orEmpty().isNotBlank())}}finally{seller.close()}}
++}
+--- C5/Opaline_DEV/android-client/app/src/androidTest/java/cm/multicommerce/client/FloorServiceMoveRepositoryTest.kt
++++ C6/Opaline_DEV/android-client/app/src/androidTest/java/cm/multicommerce/client/FloorServiceMoveRepositoryTest.kt
+@@ -21,6 +21,8 @@
+         repo.addProduct("p","p","Article","piece",1000)
+         repo.addSupply("s","s","lot","p","Fournisseur","F","20","piece",20000,null)
+         repo.receive("r","s",20000,20000,0,0,"Réception")
++        repo.initializePreparationStations(newId())
++        repo.saveProductPreparation(newId(),"p",false,"DIRECT",-1,0,"Fixture de service direct")
+         table("ta","A");table("tb","B");table("tc","C")
+         seatIn("ta","sa",1)
+     }
+--- C5/Opaline_DEV/android-client/app/src/androidTest/java/cm/multicommerce/client/SectorRepositoryTest.kt
++++ C6/Opaline_DEV/android-client/app/src/androidTest/java/cm/multicommerce/client/SectorRepositoryTest.kt
+@@ -14,7 +14,17 @@
+  private lateinit var context: Context;private lateinit var repo: LocalCommerce;private lateinit var name: String
+  @Before fun setup(){context=ApplicationProvider.getApplicationContext();name="sector-${newId()}.db";repo=LocalCommerce(context,LocalActor("owner","OWNER","TEST","a",AccessPolicy.permissions),name);repo.addProduct("p","p","Article","piece",1000);repo.addSupply("s","s","lot","p","Fournisseur","F","20","piece",20000,null);repo.receive("r","s",20000,20000,0,0,"Réception");repo.openCash("open",5000)}
+  @After fun cleanup(){repo.close();TestDatabaseFiles.delete(context,name)}
+- private fun command(action: String,p: JSONObject,op: String=newId())=repo.sectorCommand(op,action,p.put("reason","Test natif").toString())
++ private fun command(action: String,p: JSONObject,op: String=newId()): JSONObject {
++  // Historical scenarios explicitly configure fixtures; production never infers a product rule.
++  if(action=="ORDER") {
++   repo.initializePreparationStations(newId())
++   val view=repo.sectorView();val source=view.catalogRows("supplies").single {it.getString("id")==p.getString("supply")}
++   val product=source.getString("product");val prep=p.optString("route")=="KITCHEN";val station=if(prep)"KITCHEN" else "DIRECT"
++   val old=view.catalogRows("preparationRules").firstOrNull {it.getString("product")==product}
++   if(old==null || old.getString("station")!=station)repo.saveProductPreparation(newId(),product,prep,station,old?.getLong("revision") ?: -1L,view.catalogRows("preparationStations").single {it.getString("id")==station}.getLong("revision"),"Fixture historique explicite")
++  }
++  return repo.sectorCommand(op,action,p.put("reason","Test natif").toString())
++ }
+  private fun available(id: String)=repo.snapshot().stock.single {it.id==id}.available
+  private fun unit(imei: String="123456789012345",id: String="unit")=command("SPLIT",json("parent" to "s","child" to id,"kind" to "UNIT","quantity" to 1000,"data" to json("mode" to "IMEI","imei" to imei,"serial" to "","condition" to "NEW","physical" to "GOOD","warranty" to "STORE","days" to 30)))
+  private fun openSession(){command("OPEN",json("id" to "session","people" to 2,"server" to "Serveur"))}
+@@ -48,7 +58,7 @@
+  @Test fun seatInCreatesSessionAndStartsClock(){floorTable("tableA","A");val result=seatIn("tableA","floor-session",2);assertEquals("floor-session",result.getString("session"));val row=floorSeat("floor-session","A2");assertEquals("SEATED",row.getString("status"));assertTrue(row.getString("installed_at").isNotBlank());assertEquals(1,repo.sectorView().catalogRows("sessions").single().getInt("people"))}
+  @Test fun seatInTwiceIsRefused(){floorTable("tableA","A");seatIn("tableA","floor-session",2);denied("SECTOR_SEAT_OCCUPIED"){seatIn("tableA","other-session",2)}}
+  @Test fun seatLifecycleOrderServePayReleasesAndCloses(){floorTable("tableA","A");seatIn("tableA","floor-session",1);seatOrder("floor-order","floor-session","A1");var row=floorSeat("floor-session","A1");assertEquals("ORDERED",row.getString("status"));assertTrue(row.getString("taken_at").isNotBlank());command("SEAT_SERVED",json("session" to "floor-session","seat" to "A1"));row=floorSeat("floor-session","A1");assertEquals("SERVED",row.getString("status"));assertTrue(row.getString("served_at").isNotBlank());assertEquals(19000L,available("s"));command("PAY",json("session" to "floor-session","orders" to JSONArray(listOf("floor-order")),"payer" to "A1","payments" to JSONArray(listOf(json("method" to "CASH","amount" to 1000)))));row=floorSeat("floor-session","A1");assertEquals("DONE",row.getString("status"));assertTrue(row.getString("paid_at").isNotBlank());assertTrue(row.getString("sale").isNotBlank());assertEquals(1,repo.snapshot().invoices.size);val session=repo.sectorView().catalogRows("sessions").single();assertEquals("CLOSED",session.getString("status"));assertEquals(0,session.getInt("people"))}
+- @Test fun seatServedWalksKitchenRoute(){floorTable("tableA","A");seatIn("tableA","floor-session",3);seatOrder("k-order","floor-session","A3","KITCHEN");command("SEAT_SERVED",json("session" to "floor-session","seat" to "A3"));assertEquals("SERVED",repo.sectorView().catalogRows("orders").single().getString("status"));assertEquals("SERVED",floorSeat("floor-session","A3").getString("status"))}
++ @Test fun seatServedRequiresKitchenReady(){floorTable("tableA","A");seatIn("tableA","floor-session",3);seatOrder("k-order","floor-session","A3","KITCHEN");denied("PREPARATION_NOT_READY"){command("SEAT_SERVED",json("session" to "floor-session","seat" to "A3"))};command("ORDER_STATE",json("id" to "k-order","revision" to 0,"status" to "PREPARING"));command("ORDER_STATE",json("id" to "k-order","revision" to 1,"status" to "READY"));command("SEAT_SERVED",json("session" to "floor-session","seat" to "A3"));assertEquals("SERVED",repo.sectorView().catalogRows("orders").single().getString("status"))}
+  @Test fun seatOutRefusedWithOpenOrders(){floorTable("tableA","A");seatIn("tableA","floor-session",1);seatOrder("o1","floor-session","A1");denied("SECTOR_SEAT_HAS_ORDERS"){command("SEAT_OUT",json("session" to "floor-session","seat" to "A1"))}}
+  @Test fun seatOutReleasesAndKeepsSessionOpen(){floorTable("tableA","A");seatIn("tableA","floor-session",1);seatIn("tableA","floor-session",2);command("SEAT_OUT",json("session" to "floor-session","seat" to "A1"));assertEquals("DONE",floorSeat("floor-session","A1").getString("status"));val session=repo.sectorView().catalogRows("sessions").single();assertEquals("OPEN",session.getString("status"));assertEquals(1,session.getInt("people"))}
+  @Test fun groupBillsAcrossTwoTablesInOneGesture(){floorTable("tableA","A");floorTable("tableB","B",fx=0.1,fy=0.2);seatIn("tableA","sa",1);seatIn("tableB","sb",1);seatOrder("ga","sa","A1");seatOrder("gb","sb","B1");command("SEAT_SERVED",json("session" to "sa","seat" to "A1"));command("SEAT_SERVED",json("session" to "sb","seat" to "B1"));command("GROUP_CREATE",json("id" to "g1","label" to "Groupe 1","color" to 0,"members" to JSONArray(listOf(json("session" to "sa","seat" to "A1"),json("session" to "sb","seat" to "B1")))));assertEquals(1,repo.sectorView().catalogRows("groups").size);val result=command("GROUP_PAY",json("group" to "g1","payer" to "Groupe 1","payments" to JSONArray(listOf(json("method" to "CASH","amount" to 2000)))));assertEquals(2000L,result.getLong("total"));assertTrue(result.has("sale"));assertEquals(1,repo.snapshot().invoices.size);assertEquals("DONE",floorSeat("sa","A1").getString("status"));assertEquals("DONE",floorSeat("sb","B1").getString("status"));assertTrue(repo.sectorView().catalogRows("groups").isEmpty());assertTrue(repo.sectorView().catalogRows("sessions").all {it.getString("status")=="CLOSED"})}

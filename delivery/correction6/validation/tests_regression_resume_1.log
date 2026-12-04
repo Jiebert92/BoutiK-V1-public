@@ -1,0 +1,22 @@
+test_invoice_snapshot_has_group_and_per_order_allocation (tools.test_floor_corrections34.FloorCorrections34.test_invoice_snapshot_has_group_and_per_order_allocation) ... ok
+test_populated_migration_preserves_sessions_seats_groups_and_invoice_links (tools.test_floor_corrections34.FloorCorrections34.test_populated_migration_preserves_sessions_seats_groups_and_invoice_links) ... ok
+test_production_table_group_includes_future_seats_and_table_orders (tools.test_floor_corrections34.FloorCorrections34.test_production_table_group_includes_future_seats_and_table_orders) ... ok
+test_session_layout_revision_and_limits (tools.test_floor_corrections34.FloorCorrections34.test_session_layout_revision_and_limits) ... ok
+test_actual_production_java_geometry (tools.test_floor_corrections12.FloorCorrections12.test_actual_production_java_geometry) ... PASS 359 production geometry assertions
+ok
+test_revision_and_store_predicate_prevent_wrong_update (tools.test_floor_corrections12.FloorCorrections12.test_revision_and_store_predicate_prevent_wrong_update) ... ok
+test_sql_pair_rolls_back_on_second_write_failure (tools.test_floor_corrections12.FloorCorrections12.test_sql_pair_rolls_back_on_second_write_failure) ... ok
+test_zero_chair_table_is_not_drawn_with_phantom_chair (tools.test_floor_corrections12.FloorCorrections12.test_zero_chair_table_is_not_drawn_with_phantom_chair) ... ok
+test_serial_unique (tools.test_sector_schema.SectorSchemaTests.test_serial_unique) ... ok
+test_split_cannot_reference_itself (tools.test_sector_schema.SectorSchemaTests.test_split_cannot_reference_itself) ... ok
+test_unit_alias_cannot_replace_original (tools.test_sector_schema.SectorSchemaTests.test_unit_alias_cannot_replace_original) ... ok
+test_yield_observation_unique_per_count_and_pack (tools.test_sector_schema.SectorSchemaTests.test_yield_observation_unique_per_count_and_pack) ... ok
+test_estimate_never_accepted_as_exact_stock (tools.test_catalog_integration.CatalogIntegrationTests.test_estimate_never_accepted_as_exact_stock) ... ok
+test_legacy_command_change_allowlist_is_exact (tools.test_catalog_integration.CatalogIntegrationTests.test_legacy_command_change_allowlist_is_exact) ... ok
+test_schema_version_twenty_and_explicit_upgrade (tools.test_catalog_integration.CatalogIntegrationTests.test_schema_version_twenty_and_explicit_upgrade) ... ok
+test_state_is_session_owned_and_cleared (tools.test_catalog_integration.CatalogIntegrationTests.test_state_is_session_owned_and_cleared) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 76.593s
+
+OK

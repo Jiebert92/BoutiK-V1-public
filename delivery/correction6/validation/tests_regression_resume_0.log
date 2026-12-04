@@ -1,0 +1,22 @@
+test_invoice_links_still_immutable (tools.test_floor_corrections34.FloorCorrections34.test_invoice_links_still_immutable) ... ok
+test_one_sale_can_link_two_sessions_but_not_twice_same_pair (tools.test_floor_corrections34.FloorCorrections34.test_one_sale_can_link_two_sessions_but_not_twice_same_pair) ... ok
+test_production_common_bill_uses_one_sale_and_frozen_orders (tools.test_floor_corrections34.FloorCorrections34.test_production_common_bill_uses_one_sale_and_frozen_orders) ... ok
+test_session_layout_is_separate_from_permanent_table (tools.test_floor_corrections34.FloorCorrections34.test_session_layout_is_separate_from_permanent_table) ... ok
+test_transaction_rolls_back_both_temporary_layouts (tools.test_floor_corrections34.FloorCorrections34.test_transaction_rolls_back_both_temporary_layouts) ... ok
+test_physical_transfer_does_not_mutate_bills (tools.test_floor_corrections12.FloorCorrections12.test_physical_transfer_does_not_mutate_bills) ... ok
+test_same_geometry_for_render_and_drop (tools.test_floor_corrections12.FloorCorrections12.test_same_geometry_for_render_and_drop) ... ok
+test_ui_routes_rotation_and_transfer (tools.test_floor_corrections12.FloorCorrections12.test_ui_routes_rotation_and_transfer) ... ok
+test_portion_offer_is_not_sale (tools.test_sector_schema.SectorSchemaTests.test_portion_offer_is_not_sale) ... ok
+test_split_cannot_cross_store (tools.test_sector_schema.SectorSchemaTests.test_split_cannot_cross_store) ... ok
+test_transferred_unit_preserves_identity_without_duplicate_imei (tools.test_sector_schema.SectorSchemaTests.test_transferred_unit_preserves_identity_without_duplicate_imei) ... ok
+test_unit_cross_store_denied (tools.test_sector_schema.SectorSchemaTests.test_unit_cross_store_denied) ... ok
+test_direct_receipt_checks_extra_permission_and_shared_path (tools.test_catalog_integration.CatalogIntegrationTests.test_direct_receipt_checks_extra_permission_and_shared_path) ... ok
+test_initial_read_does_not_retry_forever (tools.test_catalog_integration.CatalogIntegrationTests.test_initial_read_does_not_retry_forever) ... ok
+test_receiving_only_navigation_is_authorized (tools.test_catalog_integration.CatalogIntegrationTests.test_receiving_only_navigation_is_authorized) ... ok
+test_source_has_no_unprotected_new_repository (tools.test_catalog_integration.CatalogIntegrationTests.test_source_has_no_unprotected_new_repository) ... ok
+test_wizard_freezes_native_inputs_before_worker (tools.test_catalog_integration.CatalogIntegrationTests.test_wizard_freezes_native_inputs_before_worker) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 70.796s
+
+OK

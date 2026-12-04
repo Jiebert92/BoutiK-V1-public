@@ -1,0 +1,10 @@
+{
+  "source_checks": "PASS_WITH_38_EXPLICIT_SKIPS",
+  "android_build": "BLOCKED",
+  "android_lint": "NOT_RUN",
+  "android_instrumentation": "NOT_RUN",
+  "manual_acceptance": "NOT_RUN",
+  "full_english_requirement": "OPEN",
+  "release_authorized": false,
+  "reason": "Android evidence and unresolved functional requirements are still required."
+}

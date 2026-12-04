@@ -1,0 +1,265 @@
+test_audit_actor (test_browse.BrowseTests.test_audit_actor) ... ERROR
+test_audit_dates (test_browse.BrowseTests.test_audit_dates) ... ERROR
+test_audit_event (test_browse.BrowseTests.test_audit_event) ... ERROR
+test_audit_operation (test_browse.BrowseTests.test_audit_operation) ... ERROR
+test_audit_paging_reaches_all (test_browse.BrowseTests.test_audit_paging_reaches_all) ... ERROR
+test_audit_reason (test_browse.BrowseTests.test_audit_reason) ... ERROR
+test_cursor_stable_on_insert (test_browse.BrowseTests.test_cursor_stable_on_insert) ... ERROR
+test_due_excludes_paid (test_browse.BrowseTests.test_due_excludes_paid) ... ERROR
+test_injection_is_literal (test_browse.BrowseTests.test_injection_is_literal) ... ERROR
+test_invoice_dates (test_browse.BrowseTests.test_invoice_dates) ... ERROR
+test_invoice_paging_reaches_all (test_browse.BrowseTests.test_invoice_paging_reaches_all) ... ERROR
+test_invoice_reference (test_browse.BrowseTests.test_invoice_reference) ... ERROR
+test_literal_percent (test_browse.BrowseTests.test_literal_percent) ... ERROR
+test_paid (test_browse.BrowseTests.test_paid) ... ERROR
+test_partial_due (test_browse.BrowseTests.test_partial_due) ... ERROR
+test_payment_does_not_change_payload (test_browse.BrowseTests.test_payment_does_not_change_payload) ... ERROR
+test_reads_no_writes (test_browse.BrowseTests.test_reads_no_writes) ... ERROR
+test_sale_reference (test_browse.BrowseTests.test_sale_reference) ... ERROR
+test_scope_audit (test_browse.BrowseTests.test_scope_audit) ... ERROR
+test_scope_invoices (test_browse.BrowseTests.test_scope_invoices) ... ERROR
+
+======================================================================
+ERROR: test_audit_actor (test_browse.BrowseTests.test_audit_actor)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 51, in test_audit_actor
+    def test_audit_actor(self):self.assertEqual(30,len(self.audit(q='actor')))
+                                                       ^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 20, in audit
+    return [dict(x) for x in self.db.execute(Q['audit'],(store,before,q,q,q,q,q,q,start,start,end,end,limit))]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: a.entity
+
+======================================================================
+ERROR: test_audit_dates (test_browse.BrowseTests.test_audit_dates)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 48, in test_audit_dates
+    def test_audit_dates(self):self.assertEqual([],self.audit(end='2026-11-19'));self.assertEqual(30,len(self.audit(start='2026-11-20',end='2026-11-20')))
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 20, in audit
+    return [dict(x) for x in self.db.execute(Q['audit'],(store,before,q,q,q,q,q,q,start,start,end,end,limit))]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: a.entity
+
+======================================================================
+ERROR: test_audit_event (test_browse.BrowseTests.test_audit_event)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 50, in test_audit_event
+    def test_audit_event(self):self.assertEqual(30,len(self.audit(q='sale_validated')))
+                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 20, in audit
+    return [dict(x) for x in self.db.execute(Q['audit'],(store,before,q,q,q,q,q,q,start,start,end,end,limit))]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: a.entity
+
+======================================================================
+ERROR: test_audit_operation (test_browse.BrowseTests.test_audit_operation)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 52, in test_audit_operation
+    def test_audit_operation(self):self.assertEqual('a124',self.audit(q='o124')[0]['id'])
+                                                           ^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 20, in audit
+    return [dict(x) for x in self.db.execute(Q['audit'],(store,before,q,q,q,q,q,q,start,start,end,end,limit))]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: a.entity
+
+======================================================================
+ERROR: test_audit_paging_reaches_all (test_browse.BrowseTests.test_audit_paging_reaches_all)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 34, in test_audit_paging_reaches_all
+    rows=self.audit(before=cursor)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 20, in audit
+    return [dict(x) for x in self.db.execute(Q['audit'],(store,before,q,q,q,q,q,q,start,start,end,end,limit))]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: a.entity
+
+======================================================================
+ERROR: test_audit_reason (test_browse.BrowseTests.test_audit_reason)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 49, in test_audit_reason
+    def test_audit_reason(self):self.assertEqual('a124',self.audit(q='Controle 124')[0]['id'])
+                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 20, in audit
+    return [dict(x) for x in self.db.execute(Q['audit'],(store,before,q,q,q,q,q,q,start,start,end,end,limit))]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: a.entity
+
+======================================================================
+ERROR: test_cursor_stable_on_insert (test_browse.BrowseTests.test_cursor_stable_on_insert)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 56, in test_cursor_stable_on_insert
+    page=self.invoices(limit=30);self.sale(125);older=self.invoices(before=page[-1]['cursor'],limit=200)
+         ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 18, in invoices
+    return [dict(x) for x in self.db.execute(Q['invoices'],(store,before,q,q,q,start,start,end,end,status,status,status,limit))]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: i.payload
+
+======================================================================
+ERROR: test_due_excludes_paid (test_browse.BrowseTests.test_due_excludes_paid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 43, in test_due_excludes_paid
+    def test_due_excludes_paid(self):self.pay();self.assertNotIn('INV-0',[x['invoice'] for x in self.invoices(status='DUE',limit=200)])
+                                                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 18, in invoices
+    return [dict(x) for x in self.db.execute(Q['invoices'],(store,before,q,q,q,start,start,end,end,status,status,status,limit))]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: i.payload
+
+======================================================================
+ERROR: test_injection_is_literal (test_browse.BrowseTests.test_injection_is_literal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 54, in test_injection_is_literal
+    def test_injection_is_literal(self):self.assertEqual([],self.invoices(q="' OR 1=1 --"));self.assertEqual([],self.audit(q="' OR 1=1 --"))
+                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 18, in invoices
+    return [dict(x) for x in self.db.execute(Q['invoices'],(store,before,q,q,q,start,start,end,end,status,status,status,limit))]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: i.payload
+
+======================================================================
+ERROR: test_invoice_dates (test_browse.BrowseTests.test_invoice_dates)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 47, in test_invoice_dates
+    def test_invoice_dates(self):self.assertEqual([],self.invoices(start='2026-11-21'));self.assertEqual(30,len(self.invoices(start='2026-11-20',end='2026-11-20')))
+                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 18, in invoices
+    return [dict(x) for x in self.db.execute(Q['invoices'],(store,before,q,q,q,start,start,end,end,status,status,status,limit))]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: i.payload
+
+======================================================================
+ERROR: test_invoice_paging_reaches_all (test_browse.BrowseTests.test_invoice_paging_reaches_all)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 27, in test_invoice_paging_reaches_all
+    rows=self.invoices(before=cursor)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 18, in invoices
+    return [dict(x) for x in self.db.execute(Q['invoices'],(store,before,q,q,q,start,start,end,end,status,status,status,limit))]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: i.payload
+
+======================================================================
+ERROR: test_invoice_reference (test_browse.BrowseTests.test_invoice_reference)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 38, in test_invoice_reference
+    def test_invoice_reference(self):self.assertEqual('INV-124',self.invoices(q='inv-124')[0]['invoice'])
+                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 18, in invoices
+    return [dict(x) for x in self.db.execute(Q['invoices'],(store,before,q,q,q,start,start,end,end,status,status,status,limit))]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: i.payload
+
+======================================================================
+ERROR: test_literal_percent (test_browse.BrowseTests.test_literal_percent)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 53, in test_literal_percent
+    def test_literal_percent(self):self.assertEqual([],self.invoices(q='%'));self.assertEqual([],self.audit(q='%'))
+                                                       ^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 18, in invoices
+    return [dict(x) for x in self.db.execute(Q['invoices'],(store,before,q,q,q,start,start,end,end,status,status,status,limit))]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: i.payload
+
+======================================================================
+ERROR: test_paid (test_browse.BrowseTests.test_paid)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 42, in test_paid
+    def test_paid(self):self.pay();self.assertEqual(['INV-0'],[x['invoice'] for x in self.invoices(status='PAID')])
+                                                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 18, in invoices
+    return [dict(x) for x in self.db.execute(Q['invoices'],(store,before,q,q,q,start,start,end,end,status,status,status,limit))]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: i.payload
+
+======================================================================
+ERROR: test_partial_due (test_browse.BrowseTests.test_partial_due)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 44, in test_partial_due
+    def test_partial_due(self):self.pay(amount=400);row=self.invoices(q='INV-0',status='DUE')[0];self.assertEqual(400,row['paid']);self.assertEqual(1000,row['total'])
+                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 18, in invoices
+    return [dict(x) for x in self.db.execute(Q['invoices'],(store,before,q,q,q,start,start,end,end,status,status,status,limit))]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: i.payload
+
+======================================================================
+ERROR: test_payment_does_not_change_payload (test_browse.BrowseTests.test_payment_does_not_change_payload)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 46, in test_payment_does_not_change_payload
+    before=self.invoices(q='INV-0')[0]['payload'];self.pay();self.assertEqual(before,self.invoices(q='INV-0')[0]['payload'])
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 18, in invoices
+    return [dict(x) for x in self.db.execute(Q['invoices'],(store,before,q,q,q,start,start,end,end,status,status,status,limit))]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: i.payload
+
+======================================================================
+ERROR: test_reads_no_writes (test_browse.BrowseTests.test_reads_no_writes)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 59, in test_reads_no_writes
+    before=list(self.db.iterdump());self.invoices();self.audit();self.assertEqual(before,list(self.db.iterdump()))
+                                    ^^^^^^^^^^^^^^^
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 18, in invoices
+    return [dict(x) for x in self.db.execute(Q['invoices'],(store,before,q,q,q,start,start,end,end,status,status,status,limit))]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: i.payload
+
+======================================================================
+ERROR: test_sale_reference (test_browse.BrowseTests.test_sale_reference)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 39, in test_sale_reference
+    def test_sale_reference(self):self.assertEqual('s124',self.invoices(q='s124')[0]['sale'])
+                                                          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 18, in invoices
+    return [dict(x) for x in self.db.execute(Q['invoices'],(store,before,q,q,q,start,start,end,end,status,status,status,limit))]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: i.payload
+
+======================================================================
+ERROR: test_scope_audit (test_browse.BrowseTests.test_scope_audit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 41, in test_scope_audit
+    def test_scope_audit(self):self.assertEqual([],self.audit(store='OTHER'))
+                                                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 20, in audit
+    return [dict(x) for x in self.db.execute(Q['audit'],(store,before,q,q,q,q,q,q,start,start,end,end,limit))]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: a.entity
+
+======================================================================
+ERROR: test_scope_invoices (test_browse.BrowseTests.test_scope_invoices)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 40, in test_scope_invoices
+    def test_scope_invoices(self):self.assertEqual([],self.invoices(store='OTHER'))
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/work/CP-FUNC09/risk-prototype/test_browse.py", line 18, in invoices
+    return [dict(x) for x in self.db.execute(Q['invoices'],(store,before,q,q,q,start,start,end,end,status,status,status,limit))]
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.OperationalError: no such column: i.payload
+
+----------------------------------------------------------------------
+Ran 20 tests in 2.698s
+
+FAILED (errors=20)

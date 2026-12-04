@@ -1,0 +1,43 @@
+test_batch_expiry_cannot_be_extended (test_sector_integration.SectorIntegrationTests.test_batch_expiry_cannot_be_extended) ... ok
+test_bulk_tracking_never_erases_known_expiry (test_sector_integration.SectorIntegrationTests.test_bulk_tracking_never_erases_known_expiry) ... ok
+test_commands_permission_transaction_and_audit (test_sector_integration.SectorIntegrationTests.test_commands_permission_transaction_and_audit) ... ok
+test_explicit_v8_migration (test_sector_integration.SectorIntegrationTests.test_explicit_v8_migration) ... ok
+test_fefo_uses_whole_basket_and_excludes_expired (test_sector_integration.SectorIntegrationTests.test_fefo_uses_whole_basket_and_excludes_expired) ... ok
+test_forms_paginated_four_fields (test_sector_integration.SectorIntegrationTests.test_forms_paginated_four_fields) ... ok
+test_fresh_no_date_not_destroyed (test_sector_integration.SectorIntegrationTests.test_fresh_no_date_not_destroyed) ... ok
+test_gift_has_no_fake_sale (test_sector_integration.SectorIntegrationTests.test_gift_has_no_fake_sale) ... ok
+test_internal_supply_cannot_be_received_twice (test_sector_integration.SectorIntegrationTests.test_internal_supply_cannot_be_received_twice) ... ok
+test_native_sector_navigation (test_sector_integration.SectorIntegrationTests.test_native_sector_navigation) ... ok
+test_no_direct_db_from_ui (test_sector_integration.SectorIntegrationTests.test_no_direct_db_from_ui) ... ok
+test_no_fake_pack_stock (test_sector_integration.SectorIntegrationTests.test_no_fake_pack_stock) ... ok
+test_old_commands_unchanged_unless_explicitly_reviewed (test_sector_integration.SectorIntegrationTests.test_old_commands_unchanged_unless_explicitly_reviewed) ... ok
+test_paid_served_lines_do_not_consume_twice (test_sector_integration.SectorIntegrationTests.test_paid_served_lines_do_not_consume_twice) ... ok
+test_photo_data_is_in_encrypted_database (test_sector_integration.SectorIntegrationTests.test_photo_data_is_in_encrypted_database) ... ok
+test_photo_import_is_bounded_and_normalised (test_sector_integration.SectorIntegrationTests.test_photo_import_is_bounded_and_normalised) ... ok
+test_photo_payload_not_in_audit (test_sector_integration.SectorIntegrationTests.test_photo_payload_not_in_audit) ... ok
+test_photo_state_clears_at_lock (test_sector_integration.SectorIntegrationTests.test_photo_state_clears_at_lock) ... ok
+test_piece_orders_can_be_paid_separately (test_sector_integration.SectorIntegrationTests.test_piece_orders_can_be_paid_separately) ... ok
+test_production_cost_permission_redaction (test_sector_integration.SectorIntegrationTests.test_production_cost_permission_redaction) ... ok
+test_production_no_unknown_cost_invention (test_sector_integration.SectorIntegrationTests.test_production_no_unknown_cost_invention) ... ok
+test_recipe_exact_scaling (test_sector_integration.SectorIntegrationTests.test_recipe_exact_scaling) ... ok
+test_serial_quantity_guard_in_reservation (test_sector_integration.SectorIntegrationTests.test_serial_quantity_guard_in_reservation) ... ok
+test_serial_quantity_guard_in_return (test_sector_integration.SectorIntegrationTests.test_serial_quantity_guard_in_return) ... ok
+test_serial_quantity_guard_in_sale (test_sector_integration.SectorIntegrationTests.test_serial_quantity_guard_in_sale) ... ok
+test_served_lines_marked_paid_atomically (test_sector_integration.SectorIntegrationTests.test_served_lines_marked_paid_atomically) ... ok
+test_served_sale_requires_matching_lines (test_sector_integration.SectorIntegrationTests.test_served_sale_requires_matching_lines) ... ok
+test_serving_consumes_stock_before_payment (test_sector_integration.SectorIntegrationTests.test_serving_consumes_stock_before_payment) ... ok
+test_specific_unit_cost_saved (test_sector_integration.SectorIntegrationTests.test_specific_unit_cost_saved) ... ok
+test_specific_unit_price_requires_catalogue_permission (test_sector_integration.SectorIntegrationTests.test_specific_unit_price_requires_catalogue_permission) ... ok
+test_state_session_owned (test_sector_integration.SectorIntegrationTests.test_state_session_owned) ... ok
+test_transfer_keeps_identity_and_batch (test_sector_integration.SectorIntegrationTests.test_transfer_keeps_identity_and_batch) ... ok
+test_unit_identity_and_warranty_in_original_invoice (test_sector_integration.SectorIntegrationTests.test_unit_identity_and_warranty_in_original_invoice) ... ok
+test_unit_price_does_not_rewrite_catalogue (test_sector_integration.SectorIntegrationTests.test_unit_price_does_not_rewrite_catalogue) ... ok
+test_variants_use_only_existing_supplies (test_sector_integration.SectorIntegrationTests.test_variants_use_only_existing_supplies) ... ok
+test_yield_application_checks_revision_and_one_use (test_sector_integration.SectorIntegrationTests.test_yield_application_checks_revision_and_one_use) ... ok
+test_yield_observation_requires_stock_read (test_sector_integration.SectorIntegrationTests.test_yield_observation_requires_stock_read) ... ok
+test_yield_proposal_never_applies_implicitly (test_sector_integration.SectorIntegrationTests.test_yield_proposal_never_applies_implicitly) ... ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 5.990s
+
+OK

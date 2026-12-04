@@ -1,0 +1,8 @@
+{
+  "phase": "build",
+  "source_sha256": "01a18458ece3eb392df1aa8c07d85225d4c0c93b317d878d4eb5bc0057a1b915",
+  "timestamp_utc": "2026-11-20T19:39:27.100556+00:00",
+  "status": "BLOCKED",
+  "commands": [],
+  "reason": "GRADLE_9_1_0_NOT_AVAILABLE"
+}

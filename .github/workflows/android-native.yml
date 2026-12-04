@@ -1,0 +1,59 @@
+name: Android native verification (non-production)
+on:
+  workflow_dispatch:
+  push:
+    paths: ['android-client/**', 'tools/**', 'tests-jvm/**', '.github/workflows/android-native.yml']
+  pull_request:
+    paths: ['android-client/**', 'tools/**', 'tests-jvm/**', '.github/workflows/android-native.yml']
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.1.0'
+      - uses: android-actions/setup-android@v3
+      - name: Install SDK for compilation
+        run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0' 'platform-tools'
+      - name: JVM security core checks
+        run: python3 tools/run_access_core.py
+      - name: Install Linux encryption test dependency
+        run: python3 -m pip install -r tools/requirements-encryption-tests.txt
+      - name: Source and SQLite checks
+        run: python3 -m unittest discover -s tools -p 'test*.py' -v
+      - name: Build, unit tests and lint
+        run: python3 tools/native_gate.py --phase build
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Native SQLite tests on Android
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: python3 tools/native_gate.py --phase connected
+      - name: Retain evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-evidence-non-production
+          if-no-files-found: warn
+          path: |
+            evidence/native/
+            evidence/CP-BLOC02B/
+            android-client/app/build/reports/
+            android-client/app/build/test-results/
+            android-client/app/build/outputs/androidTest-results/
+            android-client/app/build/outputs/apk/

@@ -1,0 +1,52 @@
+{
+  "package": "baseline-active-v6.2",
+  "date": "2026-11-20",
+  "decision_count": 69,
+  "files": [
+    {
+      "path": "00_LIRE_EN_PREMIER.md",
+      "size": 2543,
+      "sha256": "8a40949ff7ed150bfd6fec54602279ceb0f6e99f6d02557193d21e674177c262"
+    },
+    {
+      "path": "ARBITRAGE_UX_REQUIS.md",
+      "size": 1218,
+      "sha256": "d7215243292cc6e4feba2af8c6b83ff5a645241c9a3667d3cb81e34e48362539"
+    },
+    {
+      "path": "DECISIONS_ACTIVES_v6.2.csv",
+      "size": 15222,
+      "sha256": "f9b94599f5a05f6a60c054d7d2bb81c6dd048fbff0fd2302667063290cef9663"
+    },
+    {
+      "path": "DECISIONS_ACTIVES_v6.2.json",
+      "size": 24045,
+      "sha256": "bca82c3d7072bfd9690b6d13efb6a45ccba75acb40b057195e733f648e0bce52"
+    },
+    {
+      "path": "DECISIONS_ACTIVES_v6.2.md",
+      "size": 16279,
+      "sha256": "a3a3602d5110b26bbab140194489db2ef17362046150a42aba462e52a41bf0a1"
+    },
+    {
+      "path": "DOSSIER_TECHNIQUE_CADRAGE_v1.2.md",
+      "size": 12153,
+      "sha256": "ad33130413ba54568eec43442e27c27fc850968d5f5c4ad7883ae40b03132a5b"
+    },
+    {
+      "path": "PROJECT_MASTER_v6.2_ACTIF.md",
+      "size": 46988,
+      "sha256": "27ecdde6932c9b990c7061ed710728c3672bf8aa720c64d59485ab3bce2efe44"
+    },
+    {
+      "path": "PROMPT_MAITRE_v2.2_ACTIF.md",
+      "size": 31431,
+      "sha256": "423b72b4bd556aa65a429964e1c2f15e51611202de6c303d300c744b8eeac020"
+    },
+    {
+      "path": "SPEC_MOTEUR_COUTS_v1.1.md",
+      "size": 5626,
+      "sha256": "ecfd79e291a07d083acf8540c4e88a227110f051669c58f866a1a0f1aa26fbcc"
+    }
+  ]
+}

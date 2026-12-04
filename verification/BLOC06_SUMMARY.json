@@ -1,0 +1,21 @@
+{
+  "version": "0.0.23-BLOC06",
+  "database_version": 7,
+  "full_suite": {
+    "executed": 337,
+    "passed_initially": 336,
+    "failed_initially": 1,
+    "log": "verification/bloc6_full_suite.txt"
+  },
+  "targeted_final": {
+    "executed": 30,
+    "passed": 30,
+    "log": "verification/bloc6_final_regressions.txt"
+  },
+  "distinct_checks_passed_across_runs": 340,
+  "note": "337 initial checks; the failing invoiceStatus protection check passed on targeted rerun, which also includes 3 new checks. No claim of a final all-in-one green run.",
+  "kotlin_grammar_files": 47,
+  "kotlin_grammar_errors": [],
+  "android_build": "NOT_EXECUTED",
+  "apk": "NOT_PRODUCED"
+}

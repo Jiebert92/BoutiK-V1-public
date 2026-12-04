@@ -1,0 +1,11 @@
+test_v1_to_v7 (test_commercial_encrypted_migration.CommercialEncryptedMigrationTests.test_v1_to_v7) ... ok
+test_v2_to_v7 (test_commercial_encrypted_migration.CommercialEncryptedMigrationTests.test_v2_to_v7) ... ok
+test_v3_to_v7 (test_commercial_encrypted_migration.CommercialEncryptedMigrationTests.test_v3_to_v7) ... ok
+test_v4_to_v7 (test_commercial_encrypted_migration.CommercialEncryptedMigrationTests.test_v4_to_v7) ... ok
+test_v5_to_v7 (test_commercial_encrypted_migration.CommercialEncryptedMigrationTests.test_v5_to_v7) ... ok
+test_v6_to_v7 (test_commercial_encrypted_migration.CommercialEncryptedMigrationTests.test_v6_to_v7) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 19.926s
+
+OK

@@ -1,0 +1,27 @@
+{
+  "source_tests": "PASS",
+  "lexical": "PASS",
+  "xml": "PASS",
+  "kotlin_ast": "BLOCKED_ENV_TREE_SITTER_MISSING",
+  "android_build": "BLOCKED_BEFORE_COMPILATION_GRADLE_DNS",
+  "android_lint": "NOT_RUN_BUILD_BLOCKED",
+  "android_instrumentation": "NOT_RUN_NO_DEVICE_SDK",
+  "device_visual_accessibility_performance": "NOT_RUN",
+  "environment": {
+    "java": "/usr/bin/java",
+    "javac": "/usr/bin/javac",
+    "gradle": null,
+    "kotlinc": null,
+    "adb": null
+  },
+  "release_status": "NOT_CERTIFIED_ANDROID",
+  "note": "Unit tests, lexical balance and XML validity are not Android compilation or device certification.",
+  "tests_run": 620,
+  "tests_passed": 582,
+  "tests_skipped": 38,
+  "tests_failed": 0,
+  "tests_errors": 0,
+  "native_encryption_checks_skipped": 36,
+  "ast_checks_skipped": 2,
+  "android_build_evidence": "evidence/AUDIT-B56/android-build.log"
+}

@@ -1,0 +1,13 @@
+{
+  "checkpoint": "CP-CONST03",
+  "checked_at": "2026-11-20T18:46:37.699966+00:00",
+  "android_compiled": false,
+  "apk_generated": false,
+  "native_tests_executed": false,
+  "build_attempted": false,
+  "blockers": [
+    "GRADLE_EXECUTABLE_NOT_FOUND_WRAPPER_JAR_NOT_BUNDLED",
+    "ANDROID_SDK_PLATFORM_36_NOT_FOUND"
+  ],
+  "status": "BLOCKED_BEFORE_COMPILATION"
+}

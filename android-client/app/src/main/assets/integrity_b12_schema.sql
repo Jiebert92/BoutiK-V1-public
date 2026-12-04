@@ -1,0 +1,9 @@
+-- Additive migration: historical rows are never rewritten.
+CREATE TABLE IF NOT EXISTS treasury_entries(id TEXT PRIMARY KEY,store TEXT NOT NULL,session TEXT NOT NULL REFERENCES cash_sessions(id),method TEXT NOT NULL CHECK(method IN ('CASH','MOBILE_MONEY','CARD','BANK')),amount INTEGER NOT NULL CHECK(amount<>0 AND amount BETWEEN -1000000000000 AND 1000000000000),kind TEXT NOT NULL,reference TEXT NOT NULL,actor TEXT NOT NULL,at TEXT NOT NULL,reason TEXT NOT NULL CHECK(length(trim(reason))>0),op TEXT NOT NULL REFERENCES operations(id) DEFERRABLE INITIALLY DEFERRED,UNIQUE(store,kind,reference));
+CREATE INDEX IF NOT EXISTS treasury_session ON treasury_entries(session,method);
+CREATE TRIGGER IF NOT EXISTS treasury_update BEFORE UPDATE ON treasury_entries BEGIN SELECT RAISE(ABORT,'IMMUTABLE_VALIDATED_DATA'); END;
+CREATE TRIGGER IF NOT EXISTS treasury_delete BEFORE DELETE ON treasury_entries BEGIN SELECT RAISE(ABORT,'IMMUTABLE_VALIDATED_DATA'); END;
+CREATE TRIGGER IF NOT EXISTS treasury_scope BEFORE INSERT ON treasury_entries BEGIN SELECT RAISE(ABORT,'COMMERCIAL_CASH_SCOPE') WHERE NOT EXISTS(SELECT 1 FROM cash_sessions s WHERE s.id=NEW.session AND s.store=NEW.store AND s.actor=NEW.actor AND NOT EXISTS(SELECT 1 FROM cash_closures c WHERE c.session=s.id)); END;
+CREATE VIEW IF NOT EXISTS all_commercial_cash AS SELECT * FROM commercial_cash UNION ALL SELECT id,store,session,method,amount,kind,reference,actor,at,reason,op FROM treasury_entries;
+CREATE TABLE IF NOT EXISTS supply_journey_drafts(store TEXT NOT NULL,actor TEXT NOT NULL,kind TEXT NOT NULL CHECK(kind IN ('DIRECT','ORDER')),operation TEXT NOT NULL,payload TEXT NOT NULL CHECK(length(payload)<=250000),updated_at TEXT NOT NULL,PRIMARY KEY(store,actor,kind));
+CREATE TABLE IF NOT EXISTS retired_supply_drafts(store TEXT NOT NULL,actor TEXT NOT NULL,operation TEXT NOT NULL,PRIMARY KEY(store,actor,operation));

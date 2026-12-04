@@ -1,0 +1,1031 @@
+[
+  {
+    "file": "AccessScreens.kt",
+    "line": 42,
+    "component": "OpalineDialog",
+    "title": "(dynamique)",
+    "preview": "OpalineDialog(onDismissRequest={show=false},title={Text(androidx.compose.ui.res.stringResource(R.string.ui_79a44c26e0c1))},text={\n        Column(Modifier.heightIn(max=320.dp).verticalScroll(rememberSc"
+  },
+  {
+    "file": "BackupScreens.kt",
+    "line": 346,
+    "component": "OpalineDialog",
+    "title": "Entreprise : ${archive.company}",
+    "preview": "OpalineDialog(\n            onDismissRequest = { archive.discard(); verified = null },\n            icon = R.drawable.ic_backup,\n            title = { Text(androidx.compose.ui.res.stringResource(R.strin"
+  },
+  {
+    "file": "BackupScreens.kt",
+    "line": 381,
+    "component": "OpalineDialog",
+    "title": "« ${point.label} » (${backupDateText(point.at)}). Vos données actuelles seront remplacées ; un point de restauration automatique de vos données actuelles sera créé avant, et l'application redémarrera.",
+    "preview": "OpalineDialog(\n            onDismissRequest = { pointToRestore = null },\n            icon = R.drawable.ic_backup,\n            title = { Text(androidx.compose.ui.res.stringResource(R.string.ui_30c00b19"
+  },
+  {
+    "file": "BackupScreens.kt",
+    "line": 411,
+    "component": "OpalineDialog",
+    "title": "« ${point.label} » (${backupDateText(point.at)}) sera définitivement supprimé de cet appareil.",
+    "preview": "OpalineDialog(\n            onDismissRequest = { pointToDelete = null },\n            icon = R.drawable.ic_backup,\n            title = { Text(androidx.compose.ui.res.stringResource(R.string.ui_c8a135378"
+  },
+  {
+    "file": "BackupScreens.kt",
+    "line": 510,
+    "component": "OpalineDialog",
+    "title": "",
+    "preview": "OpalineDialog(\n        onDismissRequest = onDismiss,\n        icon = R.drawable.ic_backup,\n        title = { Text(title) },\n        text = {\n            Column(verticalArrangement = Arrangement.spacedB"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "line": 148,
+    "component": "OpalineDialog",
+    "title": "Nom",
+    "preview": "OpalineDialog(onDismissRequest={expanded=false},title={Text(field.label)},text={\n            Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {\n                if(creating) {\n                   "
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "line": 212,
+    "component": "OpalineDialog",
+    "title": "",
+    "preview": "OpalineDialog(onDismissRequest=onDismiss,title={Text(androidx.compose.ui.res.stringResource(R.string.ui_2f0b7227c11c))},text={\n        Column(Modifier.heightIn(max=460.dp).verticalScroll(rememberScrol"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "line": 347,
+    "component": "OpalineDialog",
+    "title": "Étape ${editor.page+1} sur $pages",
+    "preview": "OpalineDialog(onDismissRequest={if(!busy)onDismiss()},title={Text(editor.title)},text={\n        Column(Modifier.heightIn(max=if(deployed)560.dp else 420.dp).verticalScroll(rememberScrollState()),verti"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "line": 691,
+    "component": "CatalogEditor",
+    "title": "Réactiver",
+    "preview": "CatalogEditor(if(old)\"Réactiver\" else \"Archiver\",listOf(CatalogField(\"Motif\",required=true)),\"L’historique et les quantités existantes sont conservés.\")"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "line": 698,
+    "component": "CatalogEditor",
+    "title": "Nouveau produit",
+    "preview": "CatalogEditor(if(f==null)\"Nouveau produit\" else \"Modifier le produit\",listOf(\n            CatalogField(\"Nom\",f?.catalogText(\"name\").orEmpty(),required=true),\n            unitField,\n            Catalog"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "line": 731,
+    "component": "CatalogEditor",
+    "title": "Ajouter un conditionnement",
+    "preview": "CatalogEditor(if(p==null)\"Ajouter un conditionnement\" else \"Modifier l’équivalence\",listOf(\n            CatalogField(\"Conditionnement\",preset?.label ?: currentLabel,labelChoices,required=true,createLa"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "line": 745,
+    "component": "CatalogEditor",
+    "title": "Modèle de conditionnement",
+    "preview": "CatalogEditor(\"Modèle de conditionnement\",listOf(\n            CatalogField(\"Modèle\",choices=presets.map {it.label to \"${it.label} · ${it.numerator} pour ${it.denominator}\"},required=true)\n        ),\"L"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "line": 764,
+    "component": "CatalogEditor",
+    "title": "Nouvelle catégorie",
+    "preview": "CatalogEditor(\"Nouvelle catégorie\",listOf(CatalogField(\"Nom\",required=true),CatalogField(\"Catégorie parente\",\"\",listOf(\"\" to \"Aucune\")+categories.filter {it.optInt(\"archived\")==0}.map {it.getString(\"i"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "line": 768,
+    "component": "CatalogEditor",
+    "title": "Modifier la catégorie",
+    "preview": "CatalogEditor(\"Modifier la catégorie\",listOf(CatalogField(\"Nom\",c.getString(\"name\"),required=true),CatalogField(\"Catégorie parente\",c.catalogText(\"parent\"),listOf(\"\" to \"Aucune\")+categories.filter {it"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "line": 888,
+    "component": "CatalogEditor",
+    "title": "Prix de cette variante",
+    "preview": "CatalogEditor(\"Prix de cette variante\",listOf(moneyField(\"Prix propre à cette variante · vide = prix du produit\",selected.catalogText(\"price_override\"),required=false),CatalogField(\"Motif\",required=tr"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "line": 918,
+    "component": "CatalogEditor",
+    "title": "Variante et premier achat",
+    "preview": "CatalogEditor(\"Variante et premier achat\",listOf(attributeField,valueField,CatalogField(\"Deuxième attribut · facultatif\",clearsOnChange=listOf(3)),secondValueField,moneyField(\"Prix propre à la variant"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "line": 938,
+    "component": "CatalogEditor",
+    "title": "Archiver / réactiver un conditionnement",
+    "preview": "CatalogEditor(\"Archiver / réactiver un conditionnement\",listOf(CatalogField(\"Conditionnement\",choices=options,required=true),CatalogField(\"Motif\",required=true)))"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "line": 946,
+    "component": "CatalogEditor",
+    "title": "Autre nom du produit",
+    "preview": "CatalogEditor(\"Autre nom du produit\",listOf(CatalogField(\"Autre nom utilisé par vos clients\",required=true)))"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "line": 949,
+    "component": "CatalogEditor",
+    "title": "Retirer cet autre nom ?",
+    "preview": "CatalogEditor(\"Retirer cet autre nom ?\",listOf(CatalogField(\"Confirmation\",\"KEEP\",listOf(\"KEEP\" to \"Conserver\",\"REMOVE\" to \"Retirer\"))))"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "line": 977,
+    "component": "OpalineDialog",
+    "title": "id",
+    "preview": "OpalineDialog(onDismissRequest={ui.categoryPick=false},title={Text(androidx.compose.ui.res.stringResource(R.string.ui_a4ff921cdc78))},text={\n                    Column(Modifier.heightIn(max=400.dp).ve"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "line": 1003,
+    "component": "OpalineDialog",
+    "title": "id",
+    "preview": "OpalineDialog(onDismissRequest={ui.categoryManage=false},title={Text(androidx.compose.ui.res.stringResource(R.string.ui_afec23922fe9))},text={\n                    Column(Modifier.heightIn(max=400.dp)."
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "line": 1077,
+    "component": "OpalineDialog",
+    "title": "« $name » est créé. Une photo aide votre équipe et vos clients à le reconnaître — dans le catalogue et à la vente.",
+    "preview": "OpalineDialog(onDismissRequest={ui.photoPromptSku=null},title={Text(androidx.compose.ui.res.stringResource(R.string.ui_1051fbfd2d7a))},text={\n        Column(verticalArrangement=Arrangement.spacedBy(10"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "line": 1122,
+    "component": "CatalogEditor",
+    "title": "Rattacher cet achat historique",
+    "preview": "CatalogEditor(\"Rattacher cet achat historique\",listOf(CatalogField(\"Fournisseur\",choices=suppliers.filter {it.optInt(\"archived\")==0}.map {it.getString(\"id\") to it.getString(\"name\")},required=true,crea"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "line": 1143,
+    "component": "CatalogEditor",
+    "title": "Réception · $unit",
+    "preview": "CatalogEditor(\"Réception · $unit\",listOf(CatalogField(\"Reçu cette fois\",qtyText(reste),required=true),CatalogField(\"Accepté\",qtyText(reste),required=true),CatalogField(\"Refusé\",\"0\",required=true),Cata"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "line": 1157,
+    "component": "CatalogEditor",
+    "title": "Décider pour le stock en attente",
+    "preview": "CatalogEditor(\"Décider pour le stock en attente\",listOf(CatalogField(\"Accepté\",\"0\",required=true),CatalogField(\"Refusé\",\"0\",required=true),CatalogField(\"Motif\",required=true)))"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "line": 1236,
+    "component": "CatalogEditor",
+    "title": "Motif",
+    "preview": "CatalogEditor(label,listOf(CatalogField(\"Motif\",required=true)))"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "line": 1241,
+    "component": "CatalogEditor",
+    "title": "Annuler le reste non reçu",
+    "preview": "CatalogEditor(\"Annuler le reste non reçu\",listOf(CatalogField(\"Motif\",required=true)),\"Ce qui a déjà été reçu reste en stock. Le reste ne viendra plus : la commande se clôt sur les quantités reçues.\")"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "line": 1245,
+    "component": "CatalogEditor",
+    "title": "Lever le litige",
+    "preview": "CatalogEditor(if(disputed)\"Lever le litige\" else \"Signaler un litige\",listOf(CatalogField(\"Motif\",required=true)))"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "line": 1249,
+    "component": "CatalogEditor",
+    "title": "Attente et facture de la commande",
+    "preview": "CatalogEditor(\"Attente et facture de la commande\",listOf(dateField(\"Date d'arrivée attendue · vide = aucune\",order.catalogText(\"expected_at\"),required=false),CatalogField(\"N° de facture fournisseur\",o"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "line": 1255,
+    "component": "CatalogEditor",
+    "title": "Verser un acompte pour cette commande",
+    "preview": "CatalogEditor(\"Verser un acompte pour cette commande\",listOf(moneyField(\"Montant\"),CatalogField(\"Référence unique du document\",required=true),CatalogField(\"Moyen\",\"CASH\",listOf(\"CASH\" to \"Espèces\",\"MO"
+  },
+  {
+    "file": "CatalogScreens.kt",
+    "line": 1508,
+    "component": "CatalogEditor",
+    "title": "Note du lot",
+    "preview": "CatalogEditor(\"Note du lot\",listOf(CatalogField(\"Note\",lot.catalogText(\"notes\")),CatalogField(\"Motif\",required=true)))"
+  },
+  {
+    "file": "CommercialCheckoutDialog.kt",
+    "line": 91,
+    "component": "OpalineDialog",
+    "title": "Encaisser · ${moneyText(total)}",
+    "preview": "OpalineDialog(onDismissRequest={if(!busy)onDismiss()},title={Text(\"Encaisser · ${moneyText(total)}\")},text={\n        Column(Modifier.heightIn(max=450.dp).verticalScroll(rememberScrollState()),vertical"
+  },
+  {
+    "file": "CommercialCheckoutDialog.kt",
+    "line": 110,
+    "component": "CatalogEditor",
+    "title": "Prix de cette ligne",
+    "preview": "CatalogEditor(\"Prix de cette ligne\",listOf(CatalogField(\"Mode\",\"TOTAL\",listOf(\"TOTAL\" to \"Total de ligne\",\"UNIT\" to \"Prix unitaire\")),moneyField(\"Montant\")),\"La négociation ne change jamais le catalog"
+  },
+  {
+    "file": "CommercialCheckoutDialog.kt",
+    "line": 116,
+    "component": "CatalogEditor",
+    "title": "Total d’un groupe ou du panier",
+    "preview": "CatalogEditor(\"Total d’un groupe ou du panier\",draft.lines.map {CatalogField(it.name,\"YES\",listOf(\"YES\" to \"Inclure\",\"NO\" to \"Exclure\"))}+moneyField(\"Total décidé pour ce groupe\"),\"Le total est répart"
+  },
+  {
+    "file": "CommercialScreens.kt",
+    "line": 73,
+    "component": "OpalineDialog",
+    "title": "Identité du fournisseur",
+    "preview": "OpalineDialog(onDismissRequest=onDismiss,title={Text(title)},text={\n        Column(Modifier.heightIn(max=if(extended)540.dp else 430.dp).verticalScroll(rememberScrollState()),verticalArrangement=Arran"
+  },
+  {
+    "file": "CommercialScreens.kt",
+    "line": 173,
+    "component": "CatalogEditor",
+    "title": "Recevoir un règlement",
+    "preview": "CatalogEditor(\"Recevoir un règlement\",listOf(moneyField(\"Montant\"),method(),reason()))"
+  },
+  {
+    "file": "CommercialScreens.kt",
+    "line": 174,
+    "component": "CatalogEditor",
+    "title": "Utiliser l’avance disponible",
+    "preview": "CatalogEditor(\"Utiliser l’avance disponible\",listOf(moneyField(\"Montant\"),reason()),\"Aucun nouvel encaissement n’est créé.\")"
+  },
+  {
+    "file": "CommercialScreens.kt",
+    "line": 175,
+    "component": "CatalogEditor",
+    "title": "Retour client",
+    "preview": "CatalogEditor(\"Retour client\",listOf(CatalogField(\"Ligne d’origine\",choices=lines.map {it.getString(\"id\") to \"${it.getString(\"name\")} · reste ${qtyText(it.getLong(\"qty\")-it.getLong(\"returned\"))} ${it."
+  },
+  {
+    "file": "CommercialScreens.kt",
+    "line": 177,
+    "component": "CatalogEditor",
+    "title": "Avoir commercial sans retour",
+    "preview": "CatalogEditor(\"Avoir commercial sans retour\",listOf(moneyField(\"Montant\"),reason()),\"La facture d’origine reste intacte. Aucun stock n’est ajouté.\")"
+  },
+  {
+    "file": "CommercialScreens.kt",
+    "line": 178,
+    "component": "CatalogEditor",
+    "title": "Rembourser après avoir",
+    "preview": "CatalogEditor(\"Rembourser après avoir\",listOf(moneyField(\"Montant\",sale.getLong(\"refundable\").toString()),method(!sale.isNull(\"customer\")),reason()),\"Le montant est pré-rempli avec le remboursable act"
+  },
+  {
+    "file": "CommercialScreens.kt",
+    "line": 203,
+    "component": "CatalogEditor",
+    "title": "Avance client",
+    "preview": "CatalogEditor(\"Avance client\",listOf(moneyField(\"Montant\"),method(),CatalogField(\"Action\",\"DEPOSIT\",listOf(\"DEPOSIT\" to \"Recevoir une avance\",\"REFUND\" to \"Rembourser l’avance disponible\")),reason()),\""
+  },
+  {
+    "file": "CommercialScreens.kt",
+    "line": 227,
+    "component": "CatalogEditor",
+    "title": "Fiche client",
+    "preview": "CatalogEditor(\"Fiche client\",listOf(field(\"Nom\",c.getString(\"name\")),CatalogField(\"Type\",c.catalogText(\"kind\").ifBlank {\"INDIVIDUAL\"},listOf(\"INDIVIDUAL\" to \"Particulier\",\"BUSINESS\" to \"Entreprise\")),"
+  },
+  {
+    "file": "CommercialScreens.kt",
+    "line": 229,
+    "component": "CatalogEditor",
+    "title": "Demander un dépassement exceptionnel",
+    "preview": "CatalogEditor(\"Demander un dépassement exceptionnel\",listOf(moneyField(\"Plafond supplémentaire\"),dateField(\"Valable jusqu’au\",today),reason()),\"Une demande n’autorise rien tant qu’elle n’est pas appro"
+  },
+  {
+    "file": "CommercialScreens.kt",
+    "line": 236,
+    "component": "CatalogEditor",
+    "title": "Décision du propriétaire",
+    "preview": "CatalogEditor(\"Décision du propriétaire\",listOf(CatalogField(\"Décision\",\"APPROVE\",listOf(\"APPROVE\" to \"Approuver\",\"REJECT\" to \"Refuser\")),reason()))"
+  },
+  {
+    "file": "CommercialScreens.kt",
+    "line": 267,
+    "component": "CatalogEditor",
+    "title": "Réserver le panier",
+    "preview": "CatalogEditor(\"Réserver le panier\",listOf(CatalogField(\"Client\",choices=customers.map {it.getString(\"id\") to it.getString(\"name\")},required=true),dateField(\"Retrait prévu\",today),moneyField(\"Acompte r"
+  },
+  {
+    "file": "CommercialScreens.kt",
+    "line": 274,
+    "component": "CatalogEditor",
+    "title": "État de la réservation",
+    "preview": "CatalogEditor(\"État de la réservation\",listOf(CatalogField(\"Décision\",\"CONFIRMED\",listOf(\"CONFIRMED\" to \"Confirmée\",\"READY\" to \"À retirer\",\"CANCELLED\" to \"Annuler et libérer\",\"EXPIRED\" to \"Déclarer ex"
+  },
+  {
+    "file": "CommercialScreens.kt",
+    "line": 277,
+    "component": "CatalogEditor",
+    "title": "Rembourser l’acompte en espèces",
+    "preview": "CatalogEditor(\"Rembourser l’acompte en espèces\",listOf(reason()),\"Le remboursement utilise l’avance encore disponible et la caisse ouverte. Il n’est pas automatique à l’annulation.\")"
+  },
+  {
+    "file": "CommercialScreens.kt",
+    "line": 342,
+    "component": "CatalogEditor",
+    "title": "Réactiver",
+    "preview": "CatalogEditor(if(old)\"Réactiver\" else \"Archiver\",listOf(field(\"Motif\")),\"L’historique et les quantités existantes sont conservés.\")"
+  },
+  {
+    "file": "CommercialScreens.kt",
+    "line": 352,
+    "component": "CatalogEditor",
+    "title": "Verser une avance au fournisseur",
+    "preview": "CatalogEditor(\"Verser une avance au fournisseur\",listOf(moneyField(\"Montant\"),field(\"Référence unique du document\"),method(),reason()),\"L’avance est un paiement versé avant la livraison. Le solde du f"
+  },
+  {
+    "file": "CommercialScreens.kt",
+    "line": 373,
+    "component": "CatalogEditor",
+    "title": "Compte fournisseur",
+    "preview": "CatalogEditor(\"Compte fournisseur\",listOf(CatalogField(\"Mouvement\",\"PAYMENT\",listOf(\"PAYMENT\" to \"Paiement sortant · aussi pour verser une avance\",\"CREDIT\" to \"Avoir fournisseur reçu\",\"REFUND\" to \"Rem"
+  },
+  {
+    "file": "CommercialScreens.kt",
+    "line": 374,
+    "component": "CatalogEditor",
+    "title": "Verser une avance au fournisseur",
+    "preview": "CatalogEditor(\"Verser une avance au fournisseur\",listOf(moneyField(\"Montant\"),field(\"Référence unique du document\"),method(),reason()),\"L’avance est un paiement versé avant la livraison. Le solde du f"
+  },
+  {
+    "file": "CommercialScreens.kt",
+    "line": 380,
+    "component": "CatalogEditor",
+    "title": "Rapprocher ce paiement avec la caisse actuelle",
+    "preview": "CatalogEditor(\"Rapprocher ce paiement avec la caisse actuelle\",listOf(reason()),\"Après contrôle uniquement : ce paiement fournisseur ancien n’a pas de mouvement de caisse lié. La sortie sera inscrite "
+  },
+  {
+    "file": "CostScreens.kt",
+    "line": 64,
+    "component": "CatalogEditor",
+    "title": "DIRECT",
+    "preview": "CatalogEditor(if(kind==\"DIRECT\")\"Frais d’achat\" else \"Charge de la boutique\",listOf(\n            CatalogField(\"Type\",choices=types.map {it to it},required=true,createLabel=\"+ Autre type…\",onCreate={it"
+  },
+  {
+    "file": "CostScreens.kt",
+    "line": 94,
+    "component": "CatalogEditor",
+    "title": "Partager ce frais entre des achats",
+    "preview": "CatalogEditor(\"Partager ce frais entre des achats\",listOf(CatalogField(\"Frais\",choices=available.map {it.getString(\"id\") to \"${it.getString(\"label\")} · ${moneyText(it.getLong(\"amount\"))}\"},required=tr"
+  },
+  {
+    "file": "CostScreens.kt",
+    "line": 96,
+    "component": "CatalogEditor",
+    "title": "Achats concernés",
+    "preview": "CatalogEditor(\"Achats concernés\",supplies.map {required(\"${it.getString(\"name\")} · lot ${it.getString(\"lot\")}\",\"0\")}+reason(),\"0 = exclure. Pour prix d’achat/quantités, mettez 1 pour inclure : la base"
+  },
+  {
+    "file": "CostScreens.kt",
+    "line": 104,
+    "component": "CatalogEditor",
+    "title": "Annuler ce frais pour les prochains calculs",
+    "preview": "CatalogEditor(\"Annuler ce frais pour les prochains calculs\",listOf(reason()),\"Les anciennes versions de coût restent reproductibles. Recréez une dépense corrigée.\")"
+  },
+  {
+    "file": "CostScreens.kt",
+    "line": 109,
+    "component": "CatalogEditor",
+    "title": "Figer un coût rendu",
+    "preview": "CatalogEditor(\"Figer un coût rendu\",listOf(CatalogField(\"Ligne d’achat\",choices=supplies.map {it.getString(\"id\") to \"${it.getString(\"name\")} · ${it.getString(\"lot\")}\"},required=true),moneyField(\"Achat"
+  },
+  {
+    "file": "CostScreens.kt",
+    "line": 124,
+    "component": "CatalogEditor",
+    "title": "Valoriser une quantité en stock",
+    "preview": "CatalogEditor(\"Valoriser une quantité en stock\",listOf(CatalogField(\"Article\",choices=products.map {it.getString(\"product\") to it.getString(\"name\")},required=true),required(\"Quantité · unité de base\")"
+  },
+  {
+    "file": "CostScreens.kt",
+    "line": 130,
+    "component": "CatalogEditor",
+    "title": "Conserver cette valorisation",
+    "preview": "CatalogEditor(\"Conserver cette valorisation\",listOf(reason()))"
+  },
+  {
+    "file": "CostScreens.kt",
+    "line": 134,
+    "component": "CatalogEditor",
+    "title": "Clôturer une période",
+    "preview": "CatalogEditor(\"Clôturer une période\",listOf(dateField(\"Début\"),dateField(\"Fin\"),CatalogField(\"Coefficient K applicable\",choices=refs.map {it.getString(\"id\") to \"${it.getString(\"effective\")} · ${it.get"
+  },
+  {
+    "file": "CostScreens.kt",
+    "line": 158,
+    "component": "CatalogEditor",
+    "title": "Simuler un coefficient K",
+    "preview": "CatalogEditor(\"Simuler un coefficient K\",listOf(CatalogField(\"Méthode\",\"BUDGET_ANNUAL\",listOf(\"BUDGET_ANNUAL\" to \"Budget annuel de démarrage\",\"ROLLING_ACTUAL\" to \"Historique glissant · cible 12 mois\")"
+  },
+  {
+    "file": "CostScreens.kt",
+    "line": 168,
+    "component": "CatalogEditor",
+    "title": "Publier cette nouvelle version K",
+    "preview": "CatalogEditor(\"Publier cette nouvelle version K\",listOf(reason()),\"Les anciens K et prix restent inchangés. Cette publication ne modifie aucun prix.\")"
+  },
+  {
+    "file": "CostScreens.kt",
+    "line": 171,
+    "component": "CatalogEditor",
+    "title": "Comparer K observé et K de référence",
+    "preview": "CatalogEditor(\"Comparer K observé et K de référence\",listOf(CatalogField(\"Référence\",choices=refs.map {it.getString(\"id\") to \"${it.getString(\"effective\")} · ${it.getString(\"method\")}\"},required=true),"
+  },
+  {
+    "file": "CostScreens.kt",
+    "line": 178,
+    "component": "CatalogEditor",
+    "title": "Charge commune",
+    "preview": "CatalogEditor(\"Charge commune\",listOf(required(\"Libellé\"),moneyField(\"Montant total\"),monthField(\"Premier mois\"),monthField(\"Dernier mois\"),CatalogField(\"Justificatif\"),CatalogField(\"Nature\",\"ACTUAL\","
+  },
+  {
+    "file": "CostScreens.kt",
+    "line": 180,
+    "component": "CatalogEditor",
+    "title": "Répartition entre établissements",
+    "preview": "CatalogEditor(\"Répartition entre établissements\",authorized.map {required(\"Poids · ${it.name}\",\"0\")}+reason(),\"0 = non concerné. Les parts totalisent exactement la dépense. Aucune part ne crée de paie"
+  },
+  {
+    "file": "CostScreens.kt",
+    "line": 189,
+    "component": "CatalogEditor",
+    "title": "Annuler cette charge pour le futur",
+    "preview": "CatalogEditor(\"Annuler cette charge pour le futur\",listOf(reason()),\"Les références publiées et périodes closes restent immuables.\")"
+  },
+  {
+    "file": "CostScreens.kt",
+    "line": 194,
+    "component": "CatalogEditor",
+    "title": "Simuler un prix",
+    "preview": "CatalogEditor(\"Simuler un prix\",listOf(CatalogField(\"Version du coût rendu\",choices=landed.map {it.getString(\"id\") to \"${it.getString(\"name\")} · ${it.getString(\"at\").take(10)}\"},required=true),Catalog"
+  },
+  {
+    "file": "CostScreens.kt",
+    "line": 207,
+    "component": "CatalogEditor",
+    "title": "Appliquer le prix décidé",
+    "preview": "CatalogEditor(\"Appliquer le prix décidé\",listOf(reason()),\"Seul cet article du magasin courant change de prix. Les factures et calculs antérieurs restent inchangés.\")"
+  },
+  {
+    "file": "CostScreens.kt",
+    "line": 213,
+    "component": "CatalogEditor",
+    "title": "Palier gros / semi-gros",
+    "preview": "CatalogEditor(\"Palier gros / semi-gros\",listOf(CatalogField(\"Article\",choices=tierProducts.map {it.getString(\"product\") to it.getString(\"name\")},required=true),required(\"Quantité minimale · unité de b"
+  },
+  {
+    "file": "ExchangeScreens.kt",
+    "line": 131,
+    "component": "OpalineDialog",
+    "title": "text/*",
+    "preview": "OpalineDialog(onDismissRequest = { ui.chooseImportKind = false }, title = { Text(androidx.compose.ui.res.stringResource(R.string.ui_3bf502e3d281)) },\n            text = {\n                Column(vertic"
+  },
+  {
+    "file": "ExchangeScreens.kt",
+    "line": 149,
+    "component": "OpalineDialog",
+    "title": "Aperçu de l'import — ${plan.kind.title}",
+    "preview": "OpalineDialog(onDismissRequest = { if (!busy) { ui.importPlan = null; ui.importView = null } },\n            title = { Text(\"Aperçu de l'import — ${plan.kind.title}\") },\n            text = {\n          "
+  },
+  {
+    "file": "FloorPlanScreens.kt",
+    "line": 165,
+    "component": "OpalineDialog",
+    "title": "Zone",
+    "preview": "OpalineDialog(onDismissRequest={if(!busy)zoneCreate=false},title={Text(androidx.compose.ui.res.stringResource(R.string.ui_48811e4defc2))},text={\n        Column(verticalArrangement=Arrangement.spacedBy"
+  },
+  {
+    "file": "FloorPlanScreens.kt",
+    "line": 347,
+    "component": "OpalineDialog",
+    "title": "label",
+    "preview": "OpalineDialog(\n                    onDismissRequest = { ui.floorTableOpen = false },\n                    title = { Text(androidx.compose.ui.res.stringResource(R.string.ui_4757c4a31593) + focused.optSt"
+  },
+  {
+    "file": "FloorPlanScreens.kt",
+    "line": 381,
+    "component": "OpalineDialog",
+    "title": "Chaise ${source.second} de la table ${source.first.optString(",
+    "preview": "OpalineDialog(onDismissRequest={if(!busy)manualChair=null},title={Text(androidx.compose.ui.res.stringResource(R.string.ui_d43338f17387))},text={\n            Column(verticalArrangement=Arrangement.spac"
+  },
+  {
+    "file": "FloorPlanScreens.kt",
+    "line": 398,
+    "component": "OpalineDialog",
+    "title": "Chaise ${drop.seatNo} : ${drop.source.optString(",
+    "preview": "OpalineDialog(onDismissRequest={if(!busy)pendingChairTransfer=null},title={Text(androidx.compose.ui.res.stringResource(R.string.ui_6011ddbd4e91))},text={\n            Column(verticalArrangement=Arrange"
+  },
+  {
+    "file": "FloorPlanScreens.kt",
+    "line": 429,
+    "component": "OpalineDialog",
+    "title": "${counts[name] ?: 0} table(s)",
+    "preview": "OpalineDialog(\n        onDismissRequest = onDismiss,\n        title = { Text(androidx.compose.ui.res.stringResource(R.string.ui_3d0bc7f7afa8)) },\n        text = {\n            Column(Modifier.fillMaxWid"
+  },
+  {
+    "file": "FloorPlanScreens.kt",
+    "line": 987,
+    "component": "OpalineDialog",
+    "title": "Place $seat",
+    "preview": "OpalineDialog(\n        onDismissRequest = { ui.floorSeat = null },\n        title = { Text(\"Place $seat\") },\n        text = {\n            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollSta"
+  },
+  {
+    "file": "FloorPlanScreens.kt",
+    "line": 1101,
+    "component": "OpalineDialog",
+    "title": "(dynamique)",
+    "preview": "OpalineDialog(\n        onDismissRequest = onDismiss,\n        title = { Text(androidx.compose.ui.res.stringResource(R.string.ui_fb20468f5526)) },\n        text = {\n            Column(Modifier.fillMaxWid"
+  },
+  {
+    "file": "FloorPlanScreens.kt",
+    "line": 1143,
+    "component": "OpalineDialog",
+    "title": "color",
+    "preview": "OpalineDialog(\n        onDismissRequest = { ui.floorGroup = null },\n        title = {\n            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)"
+  },
+  {
+    "file": "FloorServiceMoveDialog.kt",
+    "line": 64,
+    "component": "OpalineDialog",
+    "title": "Déplacer depuis $sourceSeat",
+    "preview": "OpalineDialog(onDismissRequest={if(!busy)onDismiss()},title={Text(if(review==null)\"Déplacer depuis $sourceSeat\" else \"Vérifier le déplacement\")},text={\n        Column(Modifier.fillMaxWidth().heightIn("
+  },
+  {
+    "file": "FloorTemporaryCapacityDialog.kt",
+    "line": 22,
+    "component": "OpalineDialog",
+    "title": "Places pour cette séance · ${table.optString(",
+    "preview": "OpalineDialog(onDismissRequest={if(!busy)onDismiss()},title={Text(\"Places pour cette séance · ${table.optString(\"label\")}\")},text={\n        Column(Modifier.heightIn(max=560.dp).verticalScroll(remember"
+  },
+  {
+    "file": "GlobalSearch.kt",
+    "line": 51,
+    "component": "OpalineDialog",
+    "title": "Produit, client, fournisseur, n° de facture",
+    "preview": "OpalineDialog(onDismissRequest=onDismiss,icon=R.drawable.ic_search,\n        title={Text(androidx.compose.ui.res.stringResource(R.string.ui_3b4c2bcb8c87))},\n        text={\n            Column(Modifier.h"
+  },
+  {
+    "file": "GovernanceScreens.kt",
+    "line": 58,
+    "component": "CatalogEditor",
+    "title": "Configurer une charge",
+    "preview": "CatalogEditor(if(old==null)\"Configurer une charge\" else \"Modifier la charge prévue\",listOf(\n            field(\"Libellé · ex. loyer\",old?.optString(\"label\").orEmpty()),\n            CatalogField(\"Catégo"
+  },
+  {
+    "file": "GovernanceScreens.kt",
+    "line": 73,
+    "component": "CatalogEditor",
+    "title": "Enregistrer une dépense réelle",
+    "preview": "CatalogEditor(\"Enregistrer une dépense réelle\",listOf(\n            field(\"Libellé\",occurrence?.optString(\"label\").orEmpty()),money(\"Montant réel\",occurrence?.optString(\"amount\").orEmpty()),\n          "
+  },
+  {
+    "file": "GovernanceScreens.kt",
+    "line": 112,
+    "component": "CatalogEditor",
+    "title": "Payer cette dépense",
+    "preview": "CatalogEditor(\"Payer cette dépense\",listOf(money(\"Montant\",remaining.toString()),method(),date(\"Date du paiement\",LocalDate.now().toString()),field(\"Motif\",\"Règlement de dépense\")),\"La dépense ne sera"
+  },
+  {
+    "file": "GovernanceScreens.kt",
+    "line": 115,
+    "component": "CatalogEditor",
+    "title": "Annuler et constater le remboursement",
+    "preview": "CatalogEditor(\"Annuler et constater le remboursement\",listOf(field(\"Motif obligatoire\")),\"À utiliser uniquement si les paiements sont réellement remboursés. La charge est annulée et les sommes revienn"
+  },
+  {
+    "file": "InternationalFields.kt",
+    "line": 41,
+    "component": "OpalineDialog",
+    "title": "Client",
+    "preview": "OpalineDialog(onDismissRequest={if(!busy)onDismiss()},title={Text(androidx.compose.ui.res.stringResource(R.string.ui_162e128fe79e))},text={\n        Column(Modifier.heightIn(max=480.dp).verticalScroll("
+  },
+  {
+    "file": "MainActivity.kt",
+    "line": 608,
+    "component": "FormSpec",
+    "title": "Quantité · ${l.name}",
+    "preview": "FormSpec(\"Quantité · ${l.name}\",listOf(\"Quantité (${l.unit})\"),listOf(qtyText(l.qty)),keyboards=listOf(KeyboardType.Decimal),kinds=listOf(FieldKind.TEXT))"
+  },
+  {
+    "file": "MainActivity.kt",
+    "line": 618,
+    "component": "FormSpec",
+    "title": "Prix négocié · ${l.name}",
+    "preview": "FormSpec(\"Prix négocié · ${l.name}\",listOf(\"Prix unitaire négocié\"),listOf(l.price.toString()),kinds=listOf(FieldKind.MONEY))"
+  },
+  {
+    "file": "MainActivity.kt",
+    "line": 676,
+    "component": "FormSpec",
+    "title": "Ouvrir la caisse",
+    "preview": "FormSpec(\"Ouvrir la caisse\",listOf(\"Fonds initial en espèces\"),listOf(\"\"),kinds=listOf(FieldKind.MONEY))"
+  },
+  {
+    "file": "MainActivity.kt",
+    "line": 681,
+    "component": "FormSpec",
+    "title": "Clôturer la caisse",
+    "preview": "FormSpec(\"Clôturer la caisse\",listOf(\"Espèces comptées\",\"Mobile Money rapproché\",\"Carte rapprochée\",\"Virements rapprochés\",\"Motif obligatoire si écart\"),List(5){\"\"},kinds=listOf(FieldKind.MONEY,FieldK"
+  },
+  {
+    "file": "MainActivity.kt",
+    "line": 714,
+    "component": "FormSpec",
+    "title": "Période des factures",
+    "preview": "FormSpec(\"Période des factures\",listOf(\"Début · facultatif\",\"Fin · facultative\"),listOf(invoiceStart,invoiceEnd),kinds=listOf(FieldKind.DATE,FieldKind.DATE))"
+  },
+  {
+    "file": "MainActivity.kt",
+    "line": 783,
+    "component": "FormSpec",
+    "title": "Période du journal",
+    "preview": "FormSpec(\"Période du journal\",listOf(\"Début · facultatif\",\"Fin · facultative\"),listOf(auditStart,auditEnd),kinds=listOf(FieldKind.DATE,FieldKind.DATE))"
+  },
+  {
+    "file": "MainActivity.kt",
+    "line": 817,
+    "component": "FormSpec",
+    "title": "Période du rapport",
+    "preview": "FormSpec(\"Période du rapport\",listOf(\"Début · facultatif\",\"Fin · facultative\"),listOf(reportStart,reportEnd),kinds=listOf(FieldKind.DATE,FieldKind.DATE))"
+  },
+  {
+    "file": "MainActivity.kt",
+    "line": 975,
+    "component": "OpalineDialog",
+    "title": "Nom ou téléphone du client",
+    "preview": "OpalineDialog(onDismissRequest={chooseCustomer=false},icon=R.drawable.ic_clients,title={Text(androidx.compose.ui.res.stringResource(R.string.ui_e0f9f2a97d1a))},text={\n                        Column(Mo"
+  },
+  {
+    "file": "MainActivity.kt",
+    "line": 1014,
+    "component": "OpalineDialog",
+    "title": "Facture ${i.getString(",
+    "preview": "OpalineDialog(onDismissRequest={invoice=null},icon=R.drawable.ic_invoice,title={Text(\"Facture ${i.getString(\"invoice\")}\")},text={Column(Modifier.heightIn(max=450.dp).verticalScroll(rememberScrollState"
+  },
+  {
+    "file": "MainActivity.kt",
+    "line": 1037,
+    "component": "FormSpec",
+    "title": "Encaisser le solde · ${i.getString(",
+    "preview": "FormSpec(\"Encaisser le solde · ${i.getString(\"invoice\")}\",listOf(\"Montant\",\"Moyen\",\"Motif ou référence\"),listOf(dueNow.toString(),\"CASH\",\"\"),kinds=listOf(FieldKind.MONEY,FieldKind.TEXT,FieldKind.TEXT)"
+  },
+  {
+    "file": "MainActivity.kt",
+    "line": 1050,
+    "component": "FormSpec",
+    "title": "Utiliser l’avance du client · ${i.getString(",
+    "preview": "FormSpec(\"Utiliser l’avance du client · ${i.getString(\"invoice\")}\",listOf(\"Montant\",\"Motif ou référence\"),listOf(\"\",\"\"),kinds=listOf(FieldKind.MONEY,FieldKind.TEXT))"
+  },
+  {
+    "file": "MainActivity.kt",
+    "line": 1128,
+    "component": "OpalineDialog",
+    "title": "",
+    "preview": "OpalineDialog(onDismissRequest={saleSheetItem=null},title={Text(item.name)},text={\n                            Column(Modifier.heightIn(max=520.dp).verticalScroll(rememberScrollState()),verticalArrang"
+  },
+  {
+    "file": "MainActivity.kt",
+    "line": 1205,
+    "component": "OpalineDialog",
+    "title": "",
+    "preview": "OpalineDialog(onDismissRequest=onDismiss,icon=formIcon(spec.title),title={Text(spec.title)},text={\n        Column(Modifier.heightIn(max=440.dp).verticalScroll(rememberScrollState()),verticalArrangemen"
+  },
+  {
+    "file": "ModeScreens.kt",
+    "line": 133,
+    "component": "OpalineDialog",
+    "title": "Verrouiller la configuration ?",
+    "preview": "OpalineDialog(onDismissRequest = { confirmLock = null },\n            title = { Text(if (locking) \"Verrouiller la configuration ?\" else \"Déverrouiller la configuration ?\") },\n            text = { Text("
+  },
+  {
+    "file": "PhotoComponents.kt",
+    "line": 361,
+    "component": "OpalineDialog",
+    "title": "Cette photo est absente de cet appareil : elle ne peut pas être partagée.",
+    "preview": "OpalineDialog(onDismissRequest={viewing=null},title={Text(caption)},text={\n            if(bitmap!=null)Image(bitmap.asImageBitmap(),caption,Modifier.fillMaxWidth().heightIn(max=420.dp),contentScale=Co"
+  },
+  {
+    "file": "PreparationScreens.kt",
+    "line": 58,
+    "component": "OpalineDialog",
+    "title": "Créer une station",
+    "preview": "OpalineDialog(onDismissRequest={if(!busy)onDismiss()},title={Text(if(old==null)\"Créer une station\" else \"Modifier la station\")},text={\n        Column(Modifier.heightIn(max=480.dp).verticalScroll(remem"
+  },
+  {
+    "file": "PreparationScreens.kt",
+    "line": 80,
+    "component": "OpalineDialog",
+    "title": "Produit / variante",
+    "preview": "OpalineDialog(onDismissRequest={if(!busy)onDismiss()},title={Text(androidx.compose.ui.res.stringResource(R.string.ui_ea39e73a9835))},text={\n        Column(Modifier.heightIn(max=500.dp).verticalScroll("
+  },
+  {
+    "file": "PreparationScreens.kt",
+    "line": 106,
+    "component": "OpalineDialog",
+    "title": "Commander pour la table",
+    "preview": "OpalineDialog(onDismissRequest={if(!busy)onDismiss()},title={Text(if(seat.isBlank())\"Commander pour la table\" else \"Commander · $seat\")},text={\n        Column(Modifier.heightIn(max=540.dp).verticalScr"
+  },
+  {
+    "file": "PriceDecision.kt",
+    "line": 104,
+    "component": "OpalineDialog",
+    "title": "Coût total de l'achat (achat + frais) : ${q.optJSONObject(",
+    "preview": "OpalineDialog(onDismissRequest={if(!busy)onDismiss()},title={Text(androidx.compose.ui.res.stringResource(R.string.ui_ca177d6be965))},text={\n        Column(Modifier.heightIn(max=460.dp).verticalScroll("
+  },
+  {
+    "file": "ProductQuickJourney.kt",
+    "line": 24,
+    "component": "JourneyFrame",
+    "title": "Créer un produit",
+    "preview": "JourneyFrame(\"Créer un produit\",listOf(\"Identité et unité\",\"Détails facultatifs\"),page,busy,error=error,\n        onBack={page=0},onClose=onDismiss,onNext={\n            if(name.isBlank() || unit.isBlan"
+  },
+  {
+    "file": "ProductQuickJourney.kt",
+    "line": 46,
+    "component": "OpalineDialog",
+    "title": "Nom de la catégorie",
+    "preview": "OpalineDialog(onDismissRequest={if(!busy)addCategory=false},title={Text(androidx.compose.ui.res.stringResource(R.string.ui_dcecb6425e9e))},text={OpalineField(categoryName,{categoryName=it},\"Nom de la "
+  },
+  {
+    "file": "ProductQuickJourney.kt",
+    "line": 64,
+    "component": "OpalineDialog",
+    "title": "family_name",
+    "preview": "OpalineDialog(onDismissRequest={if(!busy)onDismiss()},title={Text(androidx.compose.ui.res.stringResource(R.string.ui_76b11087681b))},text={\n        Column(Modifier.heightIn(max=500.dp).verticalScroll("
+  },
+  {
+    "file": "PurchaseOrderWizard.kt",
+    "line": 112,
+    "component": "OpalineDialog",
+    "title": "Fournisseur",
+    "preview": "OpalineDialog(onDismissRequest={if(!busy)dismiss()},title={Text(androidx.compose.ui.res.stringResource(R.string.ui_1524e9e96b23))},text={\n        Column(Modifier.heightIn(max=620.dp).verticalScroll(re"
+  },
+  {
+    "file": "PurchaseWizard.kt",
+    "line": 255,
+    "component": "OpalineDialog",
+    "title": "Enregistrer un achat",
+    "preview": "OpalineDialog(onDismissRequest={if(!busy)dismiss()},title={Text(if(deployed)\"Enregistrer un achat\" else \"${stepTitles[w.page.coerceIn(0,3)]} · ${w.page+1}/4\")},text={\n        Column(Modifier.heightIn("
+  },
+  {
+    "file": "PurchaseWizard.kt",
+    "line": 320,
+    "component": "OpalineDialog",
+    "title": "Nom du produit",
+    "preview": "OpalineDialog(onDismissRequest={if(!busy)onDismiss()},title={Text(androidx.compose.ui.res.stringResource(R.string.ui_aa42c3027789))},text={\n        Column(Modifier.heightIn(max=430.dp).verticalScroll("
+  },
+  {
+    "file": "PurchaseWizard.kt",
+    "line": 350,
+    "component": "OpalineDialog",
+    "title": "Modèle",
+    "preview": "OpalineDialog(onDismissRequest={if(!busy)onDismiss()},title={Text(androidx.compose.ui.res.stringResource(R.string.ui_0c4eb1dd368c))},text={\n        Column(verticalArrangement=Arrangement.spacedBy(10.d"
+  },
+  {
+    "file": "PurchaseWorkspaceComponents.kt",
+    "line": 26,
+    "component": "OpalineDialog",
+    "title": "Rechercher",
+    "preview": "OpalineDialog(onDismissRequest={pickerVisible=false},title={Text(label)},text={\n        Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {\n            Row(horizontalArrangement=Arrangement.spac"
+  },
+  {
+    "file": "ReferenceCatalog.kt",
+    "line": 18,
+    "component": "CatalogEditor",
+    "title": "Ajouter un choix partagé",
+    "preview": "CatalogEditor(if(old==null)\"Ajouter un choix partagé\" else \"Archiver / réactiver le choix\",listOf(\n   CatalogField(\"Type\",old?.getString(\"kind\") ?: \"FORMAT\",listOf(\"FORMAT\" to \"Nom de conditionnement\""
+  },
+  {
+    "file": "SectorScreens.kt",
+    "line": 147,
+    "component": "CatalogEditor",
+    "title": "(dynamique)",
+    "preview": "CatalogEditor(title,fields,help)"
+  },
+  {
+    "file": "SectorScreens.kt",
+    "line": 345,
+    "component": "OpalineDialog",
+    "title": "Photo de l’article sélectionné",
+    "preview": "OpalineDialog(onDismissRequest={ui.photo=null},title={Text(androidx.compose.ui.res.stringResource(R.string.ui_4f4b1975df8a))},text={Image(bitmap.asImageBitmap(),contentDescription=\"Photo de l’article "
+  },
+  {
+    "file": "SectorScreens.kt",
+    "line": 346,
+    "component": "OpalineDialog",
+    "title": "(dynamique)",
+    "preview": "OpalineDialog(onDismissRequest={ui.result=null},title={Text(androidx.compose.ui.res.stringResource(R.string.ui_d44da19bea84))},text={Column(Modifier.heightIn(max=400.dp).verticalScroll(rememberScrollS"
+  },
+  {
+    "file": "SectorScreens.kt",
+    "line": 351,
+    "component": "OpalineDialog",
+    "title": "PACK",
+    "preview": "OpalineDialog(onDismissRequest={if(!busy)onDismiss()},title={Text(if(draft.kind==\"PACK\")\"Composer un pack\" else \"Composer une recette\")},text={Column(Modifier.heightIn(max=440.dp).verticalScroll(remem"
+  },
+  {
+    "file": "SectorScreens.kt",
+    "line": 391,
+    "component": "OpalineDialog",
+    "title": " · ${page+1}/${last+1}",
+    "preview": "OpalineDialog(onDismissRequest={if(!busy)onDismiss()},title={Text(form.title+if(!deployed && last>0)\" · ${page+1}/${last+1}\" else \"\")},text={Column(Modifier.heightIn(max=if(deployed)560.dp else 400.dp"
+  },
+  {
+    "file": "StockScreens.kt",
+    "line": 69,
+    "component": "CatalogEditor",
+    "title": "Périmètre d’inventaire",
+    "preview": "CatalogEditor(\"Périmètre d’inventaire\",listOf(field(\"Titre\"),CatalogField(\"Type\",if(preselect!=null)\"PARTIAL\" else \"FULL\",listOf(\"FULL\" to \"Complet\",\"CATEGORY\" to \"Catégorie\",\"BRAND\" to \"Marque\",\"ZONE"
+  },
+  {
+    "file": "StockScreens.kt",
+    "line": 73,
+    "component": "CatalogEditor",
+    "title": "Lignes à compter",
+    "preview": "CatalogEditor(\"Lignes à compter\",items.map {CatalogField(it.getString(\"name\")+\" · \"+it.getString(\"lot\"),if(it.getString(\"id\")==preselect)\"YES\" else \"NO\",listOf(\"NO\" to \"Exclure\",\"YES\" to \"Inclure\"))})"
+  },
+  {
+    "file": "StockScreens.kt",
+    "line": 74,
+    "component": "CatalogEditor",
+    "title": "Choisir le filtre",
+    "preview": "CatalogEditor(\"Choisir le filtre\",listOf(CatalogField(\"Filtre\",choices=options,required=scope!=\"ZONE\")))"
+  },
+  {
+    "file": "StockScreens.kt",
+    "line": 92,
+    "component": "CatalogEditor",
+    "title": "Initialisation officielle",
+    "preview": "CatalogEditor(\"Initialisation officielle\",products.flatMap {p->listOf(field(\"${p.getString(\"name\")} · quantité en ${p.getString(\"base_unit\")}\",\"0\"),dateField(\"Date d’expiration · facultative\",required"
+  },
+  {
+    "file": "StockScreens.kt",
+    "line": 111,
+    "component": "CatalogEditor",
+    "title": "Isoler pour décision",
+    "preview": "CatalogEditor(\"Isoler pour décision\",listOf(field(\"Quantité · ${item.getString(\"unit\")}\"),CatalogField(\"État source\",\"AVAILABLE\",listOf(\"AVAILABLE\" to \"Disponible\",\"QUARANTINE\" to \"Quarantaine\")),Cata"
+  },
+  {
+    "file": "StockScreens.kt",
+    "line": 112,
+    "component": "CatalogEditor",
+    "title": "Isoler ce stock expiré",
+    "preview": "CatalogEditor(\"Isoler ce stock expiré\",listOf(reason()))"
+  },
+  {
+    "file": "StockScreens.kt",
+    "line": 113,
+    "component": "CatalogEditor",
+    "title": "Zone et emplacement",
+    "preview": "CatalogEditor(\"Zone et emplacement\",listOf(CatalogField(\"Zone\",item.getString(\"zone\")),CatalogField(\"Emplacement\",item.getString(\"bin\")),reason()))"
+  },
+  {
+    "file": "StockScreens.kt",
+    "line": 115,
+    "component": "CatalogEditor",
+    "title": "Mettre en quarantaine",
+    "preview": "CatalogEditor(\"Mettre en quarantaine\",listOf(field(\"Quantité · ${item.getString(\"unit\")}\"),reason()),\"La quantité quitte le vendable et reste tracée dans l’état Quarantaine jusqu’à libération ou décis"
+  },
+  {
+    "file": "StockScreens.kt",
+    "line": 116,
+    "component": "CatalogEditor",
+    "title": "Libérer la quarantaine",
+    "preview": "CatalogEditor(\"Libérer la quarantaine\",listOf(field(\"Quantité · ${item.getString(\"unit\")}\"),reason()),\"Seul un lot non expiré peut redevenir vendable.\")"
+  },
+  {
+    "file": "StockScreens.kt",
+    "line": 119,
+    "component": "CatalogEditor",
+    "title": "Suggestion FEFO",
+    "preview": "CatalogEditor(\"Suggestion FEFO\",listOf(field(\"Quantité recherchée · ${item.getString(\"unit\")}\")),\"Recommande les lots expirant le plus tôt. Ne valide aucune vente et ne change pas la valorisation fina"
+  },
+  {
+    "file": "StockScreens.kt",
+    "line": 141,
+    "component": "CatalogEditor",
+    "title": "Décider cette quantité reçue",
+    "preview": "CatalogEditor(\"Décider cette quantité reçue\",listOf(field(\"Acceptées · ${row.getString(\"unit\")}\",\"0\"),field(\"Refusées · ${row.getString(\"unit\")}\",\"0\"),reason()),\"Au plus ${qtyText(free)} ${row.getStri"
+  },
+  {
+    "file": "StockScreens.kt",
+    "line": 147,
+    "component": "CatalogEditor",
+    "title": "Décision sur la quantité isolée",
+    "preview": "CatalogEditor(\"Décision sur la quantité isolée\",listOf(field(\"Quantité · ${risk.getString(\"unit\")}\",qtyText(risk.getLong(\"remaining\"))),CatalogField(\"Décision\",\"QUARANTINE\",listOf(\"RELEASE\" to \"Réinté"
+  },
+  {
+    "file": "StockScreens.kt",
+    "line": 163,
+    "component": "CatalogEditor",
+    "title": "Destination du transfert",
+    "preview": "CatalogEditor(\"Destination du transfert\",listOf(CatalogField(\"Magasin\",choices=stores.filter {it.id!=repo.actor.store}.map {it.id to it.name},required=true)),\"Les deux magasins doivent appartenir à la"
+  },
+  {
+    "file": "StockScreens.kt",
+    "line": 173,
+    "component": "CatalogEditor",
+    "title": "Annuler et libérer la réservation",
+    "preview": "CatalogEditor(\"Annuler et libérer la réservation\",listOf(reason()))"
+  },
+  {
+    "file": "StockScreens.kt",
+    "line": 175,
+    "component": "CatalogEditor",
+    "title": "Répondre à la demande",
+    "preview": "CatalogEditor(\"Répondre à la demande\",listOf(CatalogField(\"Réponse\",\"ACCEPT\",listOf(\"ACCEPT\" to \"Accepter\",\"REJECT\" to \"Refuser\")),reason()))"
+  },
+  {
+    "file": "StockScreens.kt",
+    "line": 177,
+    "component": "CatalogEditor",
+    "title": "Confirmer l’expédition",
+    "preview": "CatalogEditor(\"Confirmer l’expédition\",listOf(reason()),\"Les quantités réservées passent en transit. Les coûts d’origine connus et les frais sont figés ; le prix de vente destination ne change pas.\")"
+  },
+  {
+    "file": "StockScreens.kt",
+    "line": 183,
+    "component": "CatalogEditor",
+    "title": "Contrôler la réception",
+    "preview": "CatalogEditor(\"Contrôler la réception\",listOf(field(\"Accepté\",\"0\"),field(\"À statuer\",\"0\"),field(\"Quarantaine\",\"0\"),reason()),\"Le manque reste en transit. Une quantité refusée ou douteuse doit être pla"
+  },
+  {
+    "file": "StockScreens.kt",
+    "line": 184,
+    "component": "CatalogEditor",
+    "title": "Constater un incident en transit",
+    "preview": "CatalogEditor(\"Constater un incident en transit\",listOf(field(\"Quantité concernée\"),reason()),\"La quantité quitte le transit et ouvre un dossier à statuer à l’origine. Aucune perte n’est confirmée aut"
+  },
+  {
+    "file": "StockScreens.kt",
+    "line": 198,
+    "component": "CatalogEditor",
+    "title": "Comptage · ${stockBucketLabel(bucket)}",
+    "preview": "CatalogEditor(\"Comptage · ${stockBucketLabel(bucket)}\",listOf(field(\"Quantité comptée · ${line.getString(\"unit\")}\"),reason(),CatalogField(\"Référence\",\"KEEP\",listOf(\"KEEP\" to \"Conserver le relevé initi"
+  },
+  {
+    "file": "StockScreens.kt",
+    "line": 200,
+    "component": "CatalogEditor",
+    "title": "Valider les écarts",
+    "preview": "CatalogEditor(\"Valider les écarts\",listOf(reason()),\"Toutes les lignes doivent être comptées. Un écart à statuer nécessite d’abord de traiter les dossiers puis de recompter.\")"
+  },
+  {
+    "file": "StockScreens.kt",
+    "line": 201,
+    "component": "CatalogEditor",
+    "title": "Annuler l’inventaire",
+    "preview": "CatalogEditor(\"Annuler l’inventaire\",listOf(reason()))"
+  },
+  {
+    "file": "StockScreens.kt",
+    "line": 209,
+    "component": "OpalineDialog",
+    "title": "Mouvements · ${h.getString(",
+    "preview": "OpalineDialog(onDismissRequest={ui.history=null},icon=R.drawable.ic_stock,title={Text(\"Mouvements · ${h.getString(\"name\")}\")},text={\n            Column(verticalArrangement=Arrangement.spacedBy(8.dp)) "
+  },
+  {
+    "file": "StockScreens.kt",
+    "line": 232,
+    "component": "OpalineDialog",
+    "title": "Fiche du produit",
+    "preview": "OpalineDialog(onDismissRequest={ui.productSheet=null},title={Text(sheetData?.name ?: \"Fiche du produit\")},text={\n            Column(Modifier.heightIn(max=520.dp).verticalScroll(rememberScrollState()),"
+  },
+  {
+    "file": "SupplyJourney.kt",
+    "line": 193,
+    "component": "OpalineDialog",
+    "title": "Créer un lot",
+    "preview": "OpalineDialog(onDismissRequest={if(!busy)lotForm=false},title={Text(\"Créer un lot\")},text={OpalineField(lotLabel,{lotLabel=it},\"Libellé du lot *\")},confirmButton={Button(enabled=!busy && lotLabel.isNo"
+  },
+  {
+    "file": "SupplyJourney.kt",
+    "line": 196,
+    "component": "OpalineDialog",
+    "title": "Charge commune au lot",
+    "preview": "OpalineDialog(onDismissRequest={if(!busy)chargeForm=false},title={Text(\"Charge commune au lot\")},text={Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {\n        OpalineField(chargeLabel,{charg"
+  },
+  {
+    "file": "SupplyJourney.kt",
+    "line": 203,
+    "component": "OpalineDialog",
+    "title": "Article ${d.editing+1}",
+    "preview": "OpalineDialog(onDismissRequest={if(!busy)d.lineEditor=false},title={Text(\"Article ${d.editing+1}\")},text={\n        Column(Modifier.heightIn(max=560.dp).verticalScroll(rememberScrollState()),verticalAr"
+  },
+  {
+    "file": "TransferDraft.kt",
+    "line": 38,
+    "component": "OpalineDialog",
+    "title": "Transfert · ${draft.page+1}/3",
+    "preview": "OpalineDialog(onDismissRequest={if(!busy)onDismiss()},title={Text(\"Transfert · ${draft.page+1}/3\")},text={\n        Column(Modifier.heightIn(max=450.dp).verticalScroll(rememberScrollState()),verticalAr"
+  }
+]

@@ -1,0 +1,13 @@
+test_live_session_guard_is_required_in_production (test_access_wiring.AccessWiringTests.test_live_session_guard_is_required_in_production) ... ok
+test_main_binds_live_token_to_commerce (test_access_wiring.AccessWiringTests.test_main_binds_live_token_to_commerce) ... ok
+test_product_guard_not_lost_by_hash_normalization (test_access_wiring.AccessWiringTests.test_product_guard_not_lost_by_hash_normalization) ... ok
+test_reset_requires_owner_and_current_password (test_access_wiring.AccessWiringTests.test_reset_requires_owner_and_current_password) ... ok
+test_role_editor_uses_selected_role_id (test_access_wiring.AccessWiringTests.test_role_editor_uses_selected_role_id) ... ok
+test_same_credential_check_on_sensitive_paths (test_access_wiring.AccessWiringTests.test_same_credential_check_on_sensitive_paths) ... ok
+test_snapshot_uses_permission_scoped_lists (test_access_wiring.AccessWiringTests.test_snapshot_uses_permission_scoped_lists) ... ok
+test_viewmodel_cancellation_and_secret_cleanup (test_access_wiring.AccessWiringTests.test_viewmodel_cancellation_and_secret_cleanup) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.006s
+
+OK

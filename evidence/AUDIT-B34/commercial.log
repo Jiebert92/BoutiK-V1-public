@@ -1,0 +1,26 @@
+test_advance_application_does_not_create_cash (test_commercial_integration.CommercialIntegrationTests.test_advance_application_does_not_create_cash) ... ok
+test_cash_reconciliation_includes_signed_commercial_movements (test_commercial_integration.CommercialIntegrationTests.test_cash_reconciliation_includes_signed_commercial_movements) ... ok
+test_catalogue_not_overwritten_by_negotiation (test_commercial_integration.CommercialIntegrationTests.test_catalogue_not_overwritten_by_negotiation) ... ok
+test_credit_without_return_never_adds_stock (test_commercial_integration.CommercialIntegrationTests.test_credit_without_return_never_adds_stock) ... ok
+test_exception_requires_distinct_permission (test_commercial_integration.CommercialIntegrationTests.test_exception_requires_distinct_permission) ... ok
+test_invoice_status_never_returns_negative_debt (test_commercial_integration.CommercialIntegrationTests.test_invoice_status_never_returns_negative_debt) ... ok
+test_legacy_invoice_browser_uses_current_net (test_commercial_integration.CommercialIntegrationTests.test_legacy_invoice_browser_uses_current_net) ... ok
+test_new_mutations_use_transaction_permission_wrapper (test_commercial_integration.CommercialIntegrationTests.test_new_mutations_use_transaction_permission_wrapper) ... ok
+test_no_worker_mutation_of_compose_workspace (test_commercial_integration.CommercialIntegrationTests.test_no_worker_mutation_of_compose_workspace) ... ok
+test_refund_checks_entitlement_before_cash (test_commercial_integration.CommercialIntegrationTests.test_refund_checks_entitlement_before_cash) ... ok
+test_reservation_deposit_not_double_counted (test_commercial_integration.CommercialIntegrationTests.test_reservation_deposit_not_double_counted) ... ok
+test_reservation_releases_only_on_explicit_command (test_commercial_integration.CommercialIntegrationTests.test_reservation_releases_only_on_explicit_command) ... ok
+test_return_defaults_to_separate_control (test_commercial_integration.CommercialIntegrationTests.test_return_defaults_to_separate_control) ... ok
+test_return_uses_original_line_amount (test_commercial_integration.CommercialIntegrationTests.test_return_uses_original_line_amount) ... ok
+test_sale_and_legacy_settlement_use_net_due (test_commercial_integration.CommercialIntegrationTests.test_sale_and_legacy_settlement_use_net_due) ... ok
+test_share_is_explicit_android_chooser (test_commercial_integration.CommercialIntegrationTests.test_share_is_explicit_android_chooser) ... ok
+test_shared_invoice_keeps_original_customer_label (test_commercial_integration.CommercialIntegrationTests.test_shared_invoice_keeps_original_customer_label) ... ok
+test_shared_invoice_reads_original_quantity (test_commercial_integration.CommercialIntegrationTests.test_shared_invoice_reads_original_quantity) ... ok
+test_state_is_session_owned_and_cleared (test_commercial_integration.CommercialIntegrationTests.test_state_is_session_owned_and_cleared) ... ok
+test_supplier_unknown_costs_are_visible (test_commercial_integration.CommercialIntegrationTests.test_supplier_unknown_costs_are_visible) ... ok
+test_v16_is_active (test_commercial_integration.CommercialIntegrationTests.test_v16_is_active) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 4.414s
+
+OK

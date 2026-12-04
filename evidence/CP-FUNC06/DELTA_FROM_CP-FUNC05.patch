@@ -1,0 +1,191 @@
+--- a/android-client/app/build.gradle.kts
++++ b/android-client/app/build.gradle.kts
+@@ -6,8 +6,8 @@
+         applicationId = "cm.multicommerce.client.riskprototype"
+         minSdk = 26
+         targetSdk = 36
+-        versionCode = 9
+-        versionName = "0.0.9-CP-FUNC05"
++        versionCode = 10
++        versionName = "0.0.10-CP-FUNC06"
+         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+     }
+     buildFeatures { compose = true }
+--- a/android-client/app/src/androidTest/java/cm/multicommerce/client/NativeRepositoryTest.kt
++++ b/android-client/app/src/androidTest/java/cm/multicommerce/client/NativeRepositoryTest.kt
+@@ -121,4 +121,27 @@
+      fails("PERMISSION_DENIED"){other.stockHistory("s")}
+    }
+  }
++ @Test fun quarantineExcludesStockAndReplaysSafely() {
++   val first=repo.quarantineStock("hold","s",3000,false,"Controle")
++   assertEquals(7000L,repo.snapshot().stock.single().available)
++   assertEquals(3000L,repo.snapshot().stock.single().quarantine)
++   assertEquals(first.toString(),repo.quarantineStock("hold","s",3000,false,"Controle").toString())
++ }
++ @Test fun quarantineCanBeReleasedPartially() {
++   repo.quarantineStock("hold","s",3000,false,"Controle")
++   repo.quarantineStock("release","s",1000,true,"Controle termine")
++   assertEquals(8000L,repo.snapshot().stock.single().available)
++   assertEquals(2000L,repo.snapshot().stock.single().quarantine)
++ }
++ @Test fun quarantineReleaseRequiresDedicatedPermission() {
++   repo.quarantineStock("hold","s",3000,false,"Controle")
++   LocalCommerce(ctx,actor.copy(permissions=actor.permissions-"stock.release"),name).use { other ->
++     fails("PERMISSION_DENIED"){other.quarantineStock("release","s",1000,true,"Controle termine")}
++   }
++ }
++ @Test fun quarantineSurvivesReopen() {
++   repo.quarantineStock("hold","s",3000,false,"Controle")
++   repo.close();repo=LocalCommerce(ctx,actor,name)
++   assertEquals(3000L,repo.snapshot().stock.single().quarantine)
++ }
+ }
+--- a/android-client/app/src/main/java/cm/multicommerce/client/LocalCommerce.kt
++++ b/android-client/app/src/main/java/cm/multicommerce/client/LocalCommerce.kt
+@@ -45,7 +45,7 @@
+ data class CartLine(val supply: String,val name: String,val unit: String,val qty: Long,val price: Long) {
+     fun toJson()=json("supply" to supply,"name" to name,"unit" to unit,"qty" to qty,"price" to price)
+ }
+-data class StockItem(val id: String,val name: String,val unit: String,val price: Long,val available: Long,val pending: Long,val expiry: String?)
++data class StockItem(val id: String,val name: String,val unit: String,val price: Long,val available: Long,val pending: Long,val expiry: String?,val quarantine: Long=0L)
+ data class LocalSnapshot(val products: List<Map<String,String?>>,val stock: List<StockItem>,val invoices: List<JSONObject>,val audit: List<Map<String,String?>>,val cash: JSONObject?,val expected: JSONObject?,val draft: JSONObject?,val customers: List<Map<String,String?>>,val receivables: List<Map<String,String?>>,val paymentReceipts: List<JSONObject>)
+ 
+ class CommerceDb(private val ctx: Context,name: String="commerce-risk-02.db"): SQLiteOpenHelper(ctx,name,null,2) {
+@@ -151,6 +151,23 @@
+             }
+         }
+     }
++    @Synchronized fun quarantineStock(op: String,id: String,quantity: Long,release: Boolean,reason: String): JSONObject {
++        bounded(quantity,true);nonblank(reason)
++        return command(if(release)"stock.release" else "stock.hold",op,JSONArray(listOf("QUARANTINE",id,quantity,release,reason))) { at ->
++            val item=supply(id)
++            val source=if(release)"QUARANTINE" else "AVAILABLE"
++            val target=if(release)"AVAILABLE" else "QUARANTINE"
++            val before=stock(id,source)
++            checkRule(quantity<=before,"INSUFFICIENT_SOURCE_STOCK")
++            if(release)checkRule(item["expiry"]==null || !LocalDate.parse(item["expiry"]).isBefore(LocalDate.now()),"EXPIRED_NOT_SELLABLE")
++            bounded(Math.addExact(stock(id,target),quantity))
++            write("INSERT INTO movements VALUES(?,?,?,?,?,?,?)",newId(),op,actor.store,id,source,-quantity,reason)
++            write("INSERT INTO movements VALUES(?,?,?,?,?,?,?)",newId(),op,actor.store,id,target,quantity,reason)
++            json("supply" to id,"available" to stock(id),"quarantine" to stock(id,"QUARANTINE")).also {
++                log(op,at,id,if(release)"QUARANTINE_RELEASED" else "STOCK_QUARANTINED",reason,json("source" to source,"quantity" to before),it)
++            }
++        }
++    }
+     private val readQueries by lazy { JSONObject(contextForReads.assets.open("read_queries.json").bufferedReader().use { it.readText() }) }
+     @Synchronized fun stockHistory(id: String,before: Long=Long.MAX_VALUE,limit: Int=30): JSONObject {
+         auth("stock.read");auth("audit.read");nonblank(id)
+@@ -161,7 +178,7 @@
+             val found=rows(readQueries.getString("history"),actor.store,id,before.toString(),(limit+1).toString())
+             val visible=found.take(limit)
+             val result=json("supply" to id,"name" to item["name"],"unit" to item["unit"],
+-                "available" to stock(id),"pending" to stock(id,"TO_DECIDE"),
++                "available" to stock(id),"pending" to stock(id,"TO_DECIDE"),"quarantine" to stock(id,"QUARANTINE"),
+                 "entries" to JSONArray(visible.map { JSONObject(it) }),
+                 "next" to if(found.size>limit)visible.last().getValue("cursor")!!.toLong() else 0L)
+             db.setTransactionSuccessful();return result
+@@ -282,7 +299,7 @@
+     @Synchronized fun snapshot(): LocalSnapshot {
+         auth("stock.read");auth("sale.read");auth("audit.read");auth("cash.read");auth("accounts.read")
+         val items=rows("SELECT s.id,p.name,p.unit,p.price,s.expiry FROM supplies s JOIN lots l ON l.id=s.lot JOIN products p ON p.id=s.product WHERE l.store=? ORDER BY p.name,s.id",actor.store).map { r ->
+-            val id=r.getValue("id")!!;StockItem(id,r.getValue("name")!!,r.getValue("unit")!!,r.getValue("price")!!.toLong(),stock(id),stock(id,"TO_DECIDE"),r["expiry"])
++            val id=r.getValue("id")!!;StockItem(id,r.getValue("name")!!,r.getValue("unit")!!,r.getValue("price")!!.toLong(),stock(id),stock(id,"TO_DECIDE"),r["expiry"],stock(id,"QUARANTINE"))
+         }
+         val cash=activeCash();val draft=one("SELECT d.*,dc.customer FROM drafts d LEFT JOIN draft_context dc ON dc.id=d.id AND dc.store=d.store AND dc.actor=d.actor WHERE d.store=? AND d.actor=? ORDER BY d.at DESC LIMIT 1",actor.store,actor.id)
+         return LocalSnapshot(rows("SELECT * FROM products ORDER BY name"),items,
+--- a/android-client/app/src/main/java/cm/multicommerce/client/MainActivity.kt
++++ b/android-client/app/src/main/java/cm/multicommerce/client/MainActivity.kt
+@@ -30,7 +30,7 @@
+ import org.json.JSONObject
+ import java.util.concurrent.Executors
+ 
+-val localPermissions=setOf("catalog.write","buy.write","receive.validate","sale.validate","sale.draft","stock.read","stock.count","sale.read","audit.read","cash.open","cash.use","cash.read","cash.close","customers.write","accounts.read","credit.allow","payment.receive")
++val localPermissions=setOf("catalog.write","buy.write","receive.validate","sale.validate","sale.draft","stock.read","stock.count","stock.hold","stock.release","sale.read","audit.read","cash.open","cash.use","cash.read","cash.close","customers.write","accounts.read","credit.allow","payment.receive")
+ val sectorNames=listOf("Bar & Restaurant","Quincaillerie","Mode & Shopping","Téléphonie & High-Tech","Alimentation & Supérette")
+ val sectorImages=listOf(R.drawable.sector_1,R.drawable.sector_2,R.drawable.sector_3,R.drawable.sector_4,R.drawable.sector_0)
+ class MainActivity: ComponentActivity() {
+@@ -224,7 +224,7 @@
+                                     val visibleStock=filterStock(state.stock,stockQuery,StockFilter.entries[stockFilterIndex.coerceIn(0,StockFilter.entries.lastIndex)])
+                                     if(visibleStock.isEmpty())InfoCard("Aucun lot correspondant","Changez le filtre ou la recherche. Aucun stock n’est modifié.",R.drawable.ic_stock)
+                                     visibleStock.forEach { item ->
+-                                        InfoCard(item.name,"Disponible : ${qtyText(item.available)} ${item.unit} · À décider : ${qtyText(item.pending)}\nRéférence : ${item.id}\nExpiration : ${item.expiry ?: "non renseignée"}",R.drawable.ic_stock)
++                                        InfoCard(item.name,"Disponible : ${qtyText(item.available)} ${item.unit} · À décider : ${qtyText(item.pending)} · Quarantaine : ${qtyText(item.quarantine)}\nRéférence : ${item.id}\nExpiration : ${item.expiry ?: "non renseignée"}",R.drawable.ic_stock)
+                                         OutlinedButton(enabled=!busy,onClick={
+                                             val op=newId()
+                                             dialog=FormSpec("Réception · ${item.name}",listOf("Reçu (${item.unit})","Accepté","Refusé","À décider","Motif / constat"),List(5){""}) { v ->
+@@ -232,6 +232,19 @@
+                                                 act({repository.receive(op,item.id,received,accepted,refused,pending,v[4])},{message="Réception validée. Seule la quantité acceptée est vendable."})
+                                             }
+                                         }){Text("Enregistrer une réception")}
++                                        listOf(false,true).forEach { release ->
++                                            val available=if(release)item.quarantine else item.available
++                                            if(available>0)OutlinedButton(enabled=!busy,onClick={
++                                                val op=newId()
++                                                dialog=FormSpec(if(release)"Libérer la quarantaine" else "Mettre en quarantaine",
++                                                    listOf("Quantité (${item.unit}) — maximum ${qtyText(available)}","Motif du contrôle"),listOf("",""),
++                                                    keyboards=listOf(KeyboardType.Decimal,KeyboardType.Text)) { v ->
++                                                    val quantity=parseQty(v[0]);nonblank(v[1])
++                                                    checkRule(quantity<=available,"INSUFFICIENT_SOURCE_STOCK")
++                                                    act({repository.quarantineStock(op,item.id,quantity,release,v[1])},{message=if(release)"Quantité libérée et journalisée." else "Quantité isolée : elle ne peut plus être vendue."})
++                                                }
++                                            }){Text(if(release)"Libérer après contrôle" else "Isoler du stock vendable")}
++                                        }
+                                         TextButton(enabled=!busy,onClick={var result: JSONObject?=null;act({result=repository.stockHistory(item.id)},{history=result})}){Text("Voir les mouvements du lot")}
+                                         OutlinedButton(enabled=!busy,onClick={
+                                             val op=newId();val expected=item.available
+@@ -363,7 +376,11 @@
+                                         InfoCard("Lots expirés","${expired.size} approvisionnements à vérifier. Ils sont exclus du filtre Disponible.",R.drawable.ic_alerts)
+                                         TextButton(onClick={stockQuery="";stockFilterIndex=StockFilter.EXPIRED.ordinal;page=2}){Text("Voir les lots expirés")}
+                                     }
+-                                    if(state.cash!=null && state.stock.none { it.pending>0 } && expired.isEmpty())Text("Aucune alerte issue des contrôles disponibles.")
++                                    if(state.stock.any { it.quarantine>0 }) {
++                                        InfoCard("Stock isolé","Des quantités restent en quarantaine, hors vente.",R.drawable.ic_alerts)
++                                        TextButton(onClick={stockQuery="";stockFilterIndex=StockFilter.QUARANTINE.ordinal;page=2}){Text("Contrôler la quarantaine")}
++                                    }
++                                    if(state.cash!=null && state.stock.none { it.pending>0 || it.quarantine>0 } && expired.isEmpty())Text("Aucune alerte issue des contrôles disponibles.")
+                                 }
+                                 10 -> {
+                                     Text("Votre espace",fontWeight=FontWeight.Bold,fontSize=28.sp)
+@@ -466,6 +483,8 @@
+ }
+ 
+ fun friendly(e: Throwable): String=when {
++    e.message?.contains("INSUFFICIENT_SOURCE_STOCK")==true -> "La quantité dépasse le stock encore disponible dans ce compartiment."
++
+     e.message?.contains("INVALID_DATE_RANGE")==true || e is java.time.format.DateTimeParseException -> "Vérifiez les dates AAAA-MM-JJ et leur ordre."
+ 
+     e.message?.contains("STOCK_CHANGED_RECOUNT_REQUIRED")==true -> "Le stock a changé pendant le comptage. Vérifiez la quantité et recommencez."
+--- a/android-client/app/src/main/java/cm/multicommerce/client/StockFilters.kt
++++ b/android-client/app/src/main/java/cm/multicommerce/client/StockFilters.kt
+@@ -1,7 +1,7 @@
+ package cm.multicommerce.client
+ import java.time.LocalDate
+ 
+-enum class StockFilter(val title: String) { ALL("Tous"), AVAILABLE("Disponible"), PENDING("À décider"), EXPIRED("Expiré"), EMPTY("Épuisé") }
++enum class StockFilter(val title: String) { ALL("Tous"), AVAILABLE("Disponible"), PENDING("À décider"), EXPIRED("Expiré"), EMPTY("Épuisé"), QUARANTINE("Quarantaine") }
+ fun filterStock(items: List<StockItem>,query: String,filter: StockFilter,today: LocalDate=LocalDate.now()): List<StockItem> {
+     val needle=query.trim().take(500)
+     return items.filter { item ->
+@@ -11,7 +11,8 @@
+             StockFilter.AVAILABLE -> item.available>0 && !expired
+             StockFilter.PENDING -> item.pending>0
+             StockFilter.EXPIRED -> expired
+-            StockFilter.EMPTY -> item.available==0L && item.pending==0L
++            StockFilter.QUARANTINE -> item.quarantine>0
++            StockFilter.EMPTY -> item.available==0L && item.pending==0L && item.quarantine==0L
+         }
+     }
+ }
+--- a/android-client/app/src/test/java/cm/multicommerce/client/StockFiltersTest.kt
++++ b/android-client/app/src/test/java/cm/multicommerce/client/StockFiltersTest.kt
+@@ -16,4 +16,9 @@
+  @Test fun emptyExcludesPending(){assertEquals("D",filterStock(items,"",StockFilter.EMPTY,today).single().id)}
+  @Test fun expirationIsStrictlyBeforeToday(){assertEquals("B-REF",filterStock(items,"",StockFilter.EXPIRED,today).single().id)}
+  @Test fun blankAndEmptyList(){assertTrue(filterStock(emptyList()," ",StockFilter.ALL,today).isEmpty())}
++ @Test fun quarantineIsNotEmptyStock() {
++   val isolated=StockItem("Q","Isole","u",100,0,0,null,2000)
++   assertTrue(filterStock(listOf(isolated),"",StockFilter.EMPTY,today).isEmpty())
++   assertEquals("Q",filterStock(listOf(isolated),"",StockFilter.QUARANTINE,today).single().id)
++ }
+ }

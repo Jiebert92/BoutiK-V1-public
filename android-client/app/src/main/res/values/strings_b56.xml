@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="b56_plan">Plan</string>
+    <string name="b56_list">Liste accessible</string>
+    <string name="b56_zoom_out">Réduire</string>
+    <string name="b56_zoom_in">Agrandir</string>
+    <string name="b56_fit">Vue entière</string>
+    <string name="b56_reset">100 %</string>
+    <string name="b56_center">Centrer</string>
+    <string name="b56_left">Gauche</string>
+    <string name="b56_right">Droite</string>
+    <string name="b56_up">Haut</string>
+    <string name="b56_down">Bas</string>
+    <string name="b56_camera_help">Faites défiler le plan ou utilisez les boutons. Le zoom ne déplace aucune table. Utilisez la liste pour des cibles plus grandes.</string>
+    <string name="b56_search_table">Rechercher une table</string>
+    <string name="b56_list_help">Choisissez une table, puis une place. Les actions et permissions sont identiques au plan.</string>
+    <string name="b56_no_table">Aucune table ne correspond à la recherche.</string>
+    <string name="b56_previous">Précédent</string>
+    <string name="b56_next">Suivant</string>
+    <string name="b56_table_actions">Actions de la table %1$s</string>
+    <string name="b56_position">Positionner sans glisser</string>
+    <string name="b56_position_help">Réglez la position puis enregistrez. Les mêmes contrôles de collision et permissions que le plan sont appliqués.</string>
+    <string name="b56_save">Enregistrer</string>
+    <string name="b56_cancel">Annuler</string>
+    <string name="b56_discard_title">Abandonner la saisie ?</string>
+    <string name="b56_discard_help">Le profil enregistré sera rechargé. Vos modifications non enregistrées seront perdues.</string>
+    <string name="b56_reload">Abandonner et recharger</string>
+    <string name="b56_keep">Conserver la saisie</string>
+</resources>

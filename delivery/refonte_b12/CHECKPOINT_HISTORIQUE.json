@@ -1,0 +1,24 @@
+{
+  "version": "0.4.4-AUDIT-B56",
+  "version_code": 64,
+  "database_version": 22,
+  "base": "B34 cumulative",
+  "source_tests": {
+    "total": 620,
+    "passed": 582,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 38
+  },
+  "android_build": "BLOCKED_BEFORE_COMPILATION",
+  "android_lint": "NOT_RUN",
+  "android_instrumentation": "NOT_RUN",
+  "release_status": "NOT_CERTIFIED_ANDROID",
+  "block5": "SOURCE_IMPLEMENTED_DEVICE_ACCEPTANCE_REQUIRED",
+  "block6": "SOURCE_QUALIFICATION_DELIVERED_ANDROID_GATES_OPEN",
+  "open_functional_requirement": "B4 English coverage incomplete",
+  "active_report": "delivery/audit_b56/RAPPORT_BLOCS_5_6.md",
+  "active_audit": "delivery/audit_b56/AUDIT_BOUTIK_COMPLET.md",
+  "active_master": "delivery/audit_b56/BoutiK_Document_Maitre_v12_B56.md",
+  "active_recipe": "delivery/audit_b56/RECETTE_ANDROID_B56.md"
+}
